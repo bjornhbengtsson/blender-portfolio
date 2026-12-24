@@ -37,13 +37,7 @@ Portable mode, options and how to add an addon are in the [toolkit README](toolk
 | [Capabilities](guides/capabilities.md) | What Blender can do, area by area, with where to start |
 | [What's new in 5.x](guides/whats-new-5x.md) | Changes that break or improve scripts |
 | [Learning path](guides/learning-path.md) | Ordered exercises, each with something to show |
-| [Examples](guides/examples) | Small scripts that each render one image |
-
-| [![Quaternion attitude](guides/img/08_quaternion_attitude.jpg)](guides/examples/08_quaternion_attitude.py)<br>Quaternion attitude | [![Exploded assembly](guides/img/02_exploded_view.jpg)](guides/examples/02_exploded_view.py)<br>Exploded assembly | [![Blueprint lines](guides/img/06_blueprint_drone.jpg)](guides/examples/06_blueprint_drone.py)<br>Blueprint lines |
-|:---:|:---:|:---:|
-| [![Smoke volume](guides/img/11_smoke_test_stand.jpg)](guides/examples/11_smoke_test_stand.py)<br>Smoke volume | [![Painterly filter](guides/img/05_painterly_still_life.jpg)](guides/examples/05_painterly_still_life.py)<br>Painterly filter | [![Geometry nodes array](guides/img/01_gn_phased_array.jpg)](guides/examples/01_gn_phased_array.py)<br>Geometry nodes array |
-
-<sub>Example renders use original geometry and synthetic data.</sub>
+| [Examples](guides/examples) | Small scripts, one technique each |
 
 ## Licence
 
