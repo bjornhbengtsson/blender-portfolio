@@ -3,8 +3,8 @@
   python projects/build_index.py            write the root README gallery and each project's README
   python projects/build_index.py --check    change nothing; exit 1 if anything is out of date
 
-To add a project, copy a project folder and edit its project.json. "title" and "summary" are required;
-"loop", "video", "stills" and "repo" are optional. Images are URLs or files in the project folder.
+To add a project, copy a project folder and edit its project.json. Only "title" is required;
+"summary", "loop", "video", "stills" and "repo" are optional. Images are URLs or files in the project folder.
 Newest first: set "order" (higher comes first). Python 3.9+, standard library only.
 """
 import json
@@ -27,7 +27,8 @@ def card(folder, d, base, heading):
     if d.get("loop"):
         img = f'<img src="{src(d["loop"])}" width="100%" alt="{title}">'
         out.append(f'<a href="{escape(link)}">{img}</a>' if link else img)
-    out.append(d["summary"])
+    if d.get("summary"):
+        out.append(d["summary"])
     links = [(name, d.get(key)) for name, key in (("Watch the film", "video"), ("Repo", "repo"))]
     links += [(name, base + page) for name, page in EXTRAS if (folder / page).is_file()]
     if any(url for _, url in links):
