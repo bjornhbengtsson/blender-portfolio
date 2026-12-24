@@ -17,10 +17,10 @@ from flightkit.take import Beat, Event, Take  # noqa: E402
 
 # The one timing table. Beats are lengths in seconds: change one and everything after it moves.
 take = Take(FILM, beats=[
-    Beat("arrive", 2, action="Placeholder: a block drops in", camera="Slow push in"),
+    Beat("arrive", 3, action="Placeholder: a block drops in", camera="Slow push in"),
     Beat("rest", 1, action="It settles", camera="Still", at=(1.0,)),
 ], events=[
-    Event("block lands", "arrive", 2.0),
+    Event("block lands", "arrive", 3.0),
 ], looks=("default",))
 
 

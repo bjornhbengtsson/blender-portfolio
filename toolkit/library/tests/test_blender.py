@@ -273,3 +273,30 @@ def test_titles(take, tmp_path):
     (tmp_path / "titles.json").write_text(json.dumps({"titles": [entry]}))
     with pytest.raises(SystemExit, match="source"):
         titles.load(tmp_path)
+
+
+def test_new_film_runs_as_given(tmp_path):
+    """Start a film the way a new chat does, then draw its sample title."""
+    import shutil
+    import subprocess
+    import sys
+    pytest.importorskip("PIL")
+    root = Path(__file__).resolve().parents[3]
+    copy, target = tmp_path / "brain", tmp_path / "target"
+    target.mkdir()
+    skip = shutil.ignore_patterns(".git", "extensions", "__pycache__", ".pytest_cache")
+    shutil.copytree(root, copy, ignore=skip)
+
+    def run(*args):
+        done = subprocess.run([sys.executable, *map(str, args)], cwd=target, capture_output=True, text=True)
+        assert done.returncode == 0, done.stdout + done.stderr
+
+    run(copy / "projects" / "project.py", "start", "Test film", "--at", target)
+    run("film/scene/film.py", "check")
+    run("film/scene/film.py", "titles")
+    run("film/scene/film.py", "events")
+    from PIL import Image
+    (target / "film" / "storyboard").mkdir()
+    Image.new("RGB", (960, 540)).save(target / "film" / "storyboard" / "01.jpg")
+    run("film/tools/titles/titles.py", "film", "storyboard")
+    assert Image.open(target / "film" / "storyboard" / "titled" / "01.jpg").convert("L").getextrema()[1] > 200
