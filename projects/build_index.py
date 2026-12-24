@@ -25,16 +25,16 @@ def card(folder, d, base, heading):
     title, link = escape(d["title"]), d.get("video") or d.get("repo")
     h = f"h{len(heading)}"
     out = [f'<{h} align="center">{title}</{h}>']
-    if d.get("loop"):
-        img = f'<img src="{src(d["loop"])}" width="100%" alt="{title}">'
-        out.append(f'<a href="{escape(link)}">{img}</a>' if link else img)
-    if d.get("summary"):
-        out.append(d["summary"])
     links = [(name, d.get(key)) for name, key in (("Watch the full film", "video"), ("Visit the Repo", "repo"))]
     links += [(name, base + page) for name, page in EXTRAS if (folder / page).is_file()]
     if any(url for _, url in links):
         row = " · ".join(f'<a href="{escape(url)}">{name}</a>' for name, url in links if url)
         out.append(f'<p align="center">{row}</p>')
+    if d.get("loop"):
+        img = f'<img src="{src(d["loop"])}" width="100%" alt="{title}">'
+        out.append(f'<a href="{escape(link)}">{img}</a>' if link else img)
+    if d.get("summary"):
+        out.append(d["summary"])
     if d.get("stills"):
         out.append(" ".join(f'<img src="{src(s)}" width="49%" alt="{title}, still">' for s in d["stills"]))
     return "\n\n".join(out)
