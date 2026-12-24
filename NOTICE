@@ -73,6 +73,9 @@ Code in this repository is GPL-3.0-or-later (see LICENSE), except as listed here
      https://github.com/ucupumar/ucupaint
      commit b6949a60998a01486035c45fbfa41cefacabeefd
 
-3. Film stills and the flight computer artwork
+3. Fonts in toolkit/titles/fonts/
+   Inter: SIL Open Font License 1.1. DejaVu Sans Mono: Bitstream Vera licence. Texts are in that folder.
+
+4. Film stills and the flight computer artwork
    The README and the pages under projects/ show images hosted in the project's own repository. They are not copied here and not
    covered by this licence. The Sun Devil Rocketry name, logo and board design belong to Sun Devil Rocketry.

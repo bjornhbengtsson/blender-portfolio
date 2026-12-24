@@ -2,7 +2,9 @@
 # From the SquidSat film (squidsat-showcase, film/tools).
 # PcbDoc -> textures (copper / mask / silk / current map) + component meshes, for flightkit.board.add_board
 # python board_prep.py BOARD.PcbDoc OUT_FOLDER
-import sys,os,tempfile,math,heapq,pickle,json,hashlib,numpy as np,cairocffi as cairo,cv2
+import sys,os,tempfile,math,heapq,pickle,json,hashlib,numpy as np,cv2
+try:import cairo                     # pycairo: complete on Windows
+except ImportError:import cairocffi as cairo
 from collections import defaultdict
 from pcb import Pcb,mm
 from OCP.STEPCAFControl import STEPCAFControl_Reader

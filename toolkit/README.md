@@ -7,6 +7,7 @@ works offline: everything it installs is in this folder.
 - `addon-notes/`: one record per addon: source, commit, licence, sha256, how it was tested
 - `library/flightkit/`: our own extension, described below
 - `converters/`: CAD and board files to Blender
+- `titles/`: draws titles over finished renders; fonts included
 - `film-template/`: what a new film starts from
 - `install/`: the installer and its tests
 - [ADDONS.md](ADDONS.md): every addon, by category, including ones to get elsewhere
@@ -109,7 +110,8 @@ Limit: `film` poses each frame without keyframes, so it cannot render motion blu
 ## Converters
 
 [`converters/altium/`](converters/altium) reads a `.PcbDoc` directly. No Altium and no Gerbers needed. Run with ordinary
-Python: `pip install olefile numpy cairocffi opencv-python-headless cadquery-ocp`.
+Python: `pip install olefile numpy opencv-python-headless cadquery-ocp cairocffi` (on Windows `pycairo` instead of
+`cairocffi`).
 
 | Script | Makes |
 | --- | --- |

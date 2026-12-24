@@ -1,0 +1,15 @@
+{
+  "accent": "#FFCC94",
+  "titles": [
+    {
+      "beat": "arrive",
+      "start": 0.5,
+      "anchor": "Cube",
+      "name": "NAME",
+      "subtitle": "What it is",
+      "body": ["One or two short lines on what it does"],
+      "data": ["PART NUMBER   KEY FIGURE"],
+      "source": "placeholder"
+    }
+  ]
+}

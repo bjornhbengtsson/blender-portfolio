@@ -6,6 +6,7 @@
   python projects/project.py build      rewrite the pages after editing a project.json by hand
   python projects/project.py check      change nothing; exit 1 if something is wrong or out of date
   python projects/project.py list
+  python projects/project.py doctor     what this computer can run, and how to install what is missing
 
 Python 3.9+, standard library only. "finish --film" also needs ffmpeg on the PATH.
 
@@ -14,7 +15,9 @@ and "repo" are optional. Images are URLs or files in the project folder. A highe
 Only finished projects are shown on the main page.
 """
 import argparse
+import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -125,7 +128,8 @@ def scaffold(film, title):
         p.write_text(p.read_text(encoding="utf-8").replace("{{TITLE}}", title), encoding="utf-8", newline="\n")
     shutil.copytree(TOOLKIT / "library" / "flightkit", film / "tools" / "flightkit",
                     ignore=shutil.ignore_patterns("__pycache__"))
-    shutil.copytree(TOOLKIT / "converters", film / "tools" / "converters", ignore=shutil.ignore_patterns("__pycache__"))
+    for name in ("converters", "titles"):
+        shutil.copytree(TOOLKIT / name, film / "tools" / name, ignore=shutil.ignore_patterns("__pycache__"))
 
 
 def start(title, at=None):
@@ -199,6 +203,39 @@ def finish(a):
     build()
 
 
+def find_blender():
+    found = shutil.which("blender")
+    if not found and os.name == "nt":
+        root = Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Blender Foundation"
+        found = max((str(p) for p in root.glob("Blender*/blender.exe")), default=None)
+    mac = Path("/Applications/Blender.app/Contents/MacOS/Blender")
+    return found or (str(mac) if mac.is_file() else None)
+
+
+def doctor():
+    def have(*names):
+        return all(importlib.util.find_spec(n) for n in names)
+
+    blender, wheel = find_blender(), have("bpy")
+    print(f"Python {sys.version.split()[0]} on {sys.platform}")
+    gpu = "NVIDIA GPU found" if shutil.which("nvidia-smi") else "no NVIDIA GPU found: use --engine cycles for motion"
+    print(gpu)
+    if blender:
+        print(f'Blender: {blender}\n  run a film with: "{blender}" -b -P film/scene/film.py -- storyboard')
+    if wheel:
+        print("Blender: bpy module\n  run a film with: python film/scene/film.py storyboard")
+    rows = [
+        ("Blender", blender or wheel, "install Blender 5.3, or with Python 3.13: pip install bpy==5.3.1"),
+        ("titles", have("PIL"), "pip install pillow"),
+        ("video and loops", shutil.which("ffmpeg"), "Windows: winget install Gyan.FFmpeg   Mac: brew install ffmpeg"),
+        ("Altium boards", have("olefile", "numpy", "cv2", "OCP") and (have("cairo") or have("cairocffi")),
+         "pip install olefile numpy opencv-python-headless cadquery-ocp " +
+         ("pycairo" if os.name == "nt" else "cairocffi")),
+    ]
+    for name, ok, fix in rows:
+        print(f"{'ok     ' if ok else 'MISSING'} {name}" + ("" if ok else f"   {fix}"))
+
+
 def main():
     p = argparse.ArgumentParser(description="Start, finish and publish portfolio projects. See CLAUDE.md.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -211,13 +248,16 @@ def main():
     f.add_argument("--clips", default="0-10", help="seconds to use, such as 3-6,20-24 (default 0-10)")
     f.add_argument("--video", help="link to the full film")
     f.add_argument("--repo", help="link to the project's own repo")
-    for name, text in (("build", "rewrite the pages"), ("check", "check only"), ("list", "list projects")):
+    for name, text in (("build", "rewrite the pages"), ("check", "check only"), ("list", "list projects"),
+                       ("doctor", "show what this computer can run")):
         sub.add_parser(name, help=text)
     a = p.parse_args()
     if a.cmd == "start":
         start(a.title, a.at)
     elif a.cmd == "finish":
         finish(a)
+    elif a.cmd == "doctor":
+        doctor()
     elif a.cmd == "list":
         for folder, d in load():
             print(f"{d.get('status', '?'):12} {folder.name}")

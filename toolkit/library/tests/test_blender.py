@@ -1,6 +1,8 @@
 """Smoke tests that need bpy."""
 import math
 
+from pathlib import Path
+
 import pytest
 
 bpy = pytest.importorskip("bpy")
@@ -241,3 +243,33 @@ def test_board(empty, tmp_path):
     assert (c1.matrix_world @ c1.data.vertices[2].co).z == pytest.approx(-0.18)      # hangs below the board
     b.current(12.5, 0.5)
     assert {round(f.outputs[0].default_value, 3) for f, _ in b._values} == {12.5}
+
+
+def test_titles(take, tmp_path):
+    import importlib.util
+    import json
+    import sys
+    pytest.importorskip("PIL")
+    from PIL import Image
+    path = Path(__file__).resolve().parents[2] / "titles" / "titles.py"
+    spec = importlib.util.spec_from_file_location("titles", path)
+    titles = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(titles)
+    entry = {"beat": "in", "anchor": "Cube", "name": "CUBE", "data": ["2 m"], "source": "test"}
+    take.beats[0] = take.beats[0]._replace(seconds=3)
+    take.spans, take.seconds = {"in": (0, 3), "hold": (3, 3.5)}, 3.5
+    take.shots["film"] = (take.shots["film"][0], 3.5)
+    (tmp_path / "titles.json").write_text(json.dumps({"titles": [entry]}))
+    data = json.loads(take.export_anchors().read_text())
+    track = data["anchors"]["Cube"]
+    assert len(track) == 36 and track[0][0] < 0.3 and track[30] == pytest.approx([0.5, 0.5], abs=0.01)
+
+    rows, accent, data = titles.load(tmp_path)
+    black = Image.new("RGB", (640, 360))
+    painter = titles.Painter(black.size, accent)
+    assert titles.draw(painter, black.copy(), rows, data, 1.5).getbbox()
+    assert titles.draw(painter, black.copy(), rows, data, 3.2).getbbox() is None      # the title's beat is over
+    del entry["source"]
+    (tmp_path / "titles.json").write_text(json.dumps({"titles": [entry]}))
+    with pytest.raises(SystemExit, match="source"):
+        titles.load(tmp_path)

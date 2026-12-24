@@ -40,6 +40,14 @@ Portable mode, options and how to add an addon are in the [toolkit README](toolk
 | [Learning path](guides/learning-path.md) | Ordered exercises, each with something to show |
 | [Examples](guides/examples) | Small scripts, one technique each |
 
+## Use it with Claude
+
+Paste this repo's link into a new chat and say what to animate:
+
+> Use https://github.com/bjornhbengtsson/blender-portfolio to make an animation of ...
+
+Claude: start with [CLAUDE.md](CLAUDE.md).
+
 ## Licence
 
 Code here is GPL-3.0-or-later, unless a file says otherwise. Vendored addons keep their own licences. Film stills and board artwork belong to the projects they are linked from. See [NOTICE](NOTICE).

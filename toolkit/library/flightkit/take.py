@@ -9,6 +9,7 @@ The commands follow the stages in BLENDER_FILM_WORKFLOW.md:
     motion       the whole film, rough: EEVEE, 640x360, 12 fps
     final        Cycles, 1080p, numbered frames; stops and resumes. --test renders 3 stills first
     video        joins the frames of motion or final into an MP4 (needs ffmpeg)
+    titles       where each title's leader line points, for toolkit/titles/titles.py
     events       storyboard beats and events with exact times and frames, for sound
     check        tests that pose(t) depends only on t
 
@@ -16,6 +17,7 @@ Beats are given by length, so making one longer moves everything after it.
 """
 import argparse
 import csv
+import json
 import subprocess
 from html import escape
 from pathlib import Path
@@ -187,10 +189,37 @@ class Take(Film):
             out.writerows([f"{t:.3f}", round(t * self.fps), name, kind] for t, name, kind in sorted(rows))
         return path
 
+    def export_anchors(self):
+        """Track every anchor in titles.json on screen, once per frame. Nothing is rendered."""
+        import bpy
+        from bpy_extras.object_utils import world_to_camera_view
+        from mathutils import Vector
+        text = json.loads((self.root / "titles.json").read_text(encoding="utf-8"))
+        names = sorted({t["anchor"] for t in text["titles"] if t.get("anchor")})
+        pose = self.build("film", "final")
+        missing = [n for n in names if n not in bpy.data.objects]
+        if missing:
+            raise ValueError(f"no object named {', '.join(missing)}; see bpy.data.objects")
+        tracks, scene = {n: [] for n in names}, bpy.context.scene
+        for i in range(self.frame_count("film", self.fps) + 1):
+            pose(min(i / self.fps / self.seconds, 1.0))
+            bpy.context.view_layer.update()
+            for n in names:
+                o = bpy.data.objects[n]
+                centre = sum((Vector(c) for c in o.bound_box), Vector()) / 8 if o.type == "MESH" else Vector()
+                x, y, depth = world_to_camera_view(scene, scene.camera, o.matrix_world @ centre)
+                tracks[n].append([round(x, 5), round(1 - y, 5)] if depth > 0 else None)
+        path = self.root / "anchors.json"
+        path.write_text(json.dumps({
+            "seconds": self.seconds, "fps": self.fps, "beats": self.spans,
+            "stages": {k: TIERS[k].fps or self.fps for k in ("motion", "final")},
+            "storyboard": {n: t for n, t, _ in self.board()}, "anchors": tracks}), encoding="utf-8")
+        return path
+
     def main(self, argv=None):
         p = argparse.ArgumentParser(description="Render a film stage by stage. See BLENDER_FILM_WORKFLOW.md.")
         sub = p.add_subparsers(dest="stage", required=True)
-        for name in ("storyboard", "looks", "stills", "motion", "final", "video", "events", "check"):
+        for name in ("storyboard", "looks", "stills", "motion", "final", "video", "titles", "events", "check"):
             s = sub.add_parser(name)
             if name in ("storyboard", "looks", "stills"):
                 s.add_argument("--only", nargs="+", type=int, metavar="N", help="storyboard frame numbers")
@@ -227,6 +256,8 @@ class Take(Film):
                 out = self.run(a.stage, a.beat, a.force, a.engine)
             elif a.stage == "video":
                 out = self.video(a.of)
+            elif a.stage == "titles":
+                out = self.export_anchors()
             else:
                 out = self.export_events()
         except (ValueError, FileNotFoundError) as e:

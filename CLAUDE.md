@@ -1,12 +1,20 @@
 # How to use this repo
 
-This repo is two things: Bjorn's Blender portfolio, and the working memory and tools for making the next film. Bjorn may hand it to you beside another project's repo. It works from any folder.
+This repo is Bjorn's Blender portfolio, and the working memory and tools for making the next film. He will often just paste its link into a new chat and say "use this to make an animation of X". That is enough to begin.
+
+## Given only the link
+
+1. Clone it (`git clone https://github.com/bjornhbengtsson/blender-portfolio`), beside the project's repo if there is one. If you can only read web pages, read this file, the workflow and the lessons through raw.githubusercontent.com, and tell him you cannot render here.
+2. Read [BLENDER_FILM_WORKFLOW.md](BLENDER_FILM_WORKFLOW.md) and [LESSONS.md](LESSONS.md). The workflow is Bjorn's and it decides the process. Change its steps only when he says so.
+3. Run `python projects/project.py doctor` and install what it lists as missing, except on Bjorn's own computer, where you ask first.
+4. Get into the film. Do not summarise this repo or explain the workflow back to him. Open with what you understood the film to be, and ask only for what is missing from: the story in one sentence, the source files or repo, a reference and what he likes about it, the length. Offer a default for each.
 
 ## Starting a film
 
-1. Read [BLENDER_FILM_WORKFLOW.md](BLENDER_FILM_WORKFLOW.md) and [LESSONS.md](LESSONS.md). The workflow is Bjorn's and it decides the process. Change its steps only when he says so.
-2. Run `python projects/project.py start "Title" --at PATH_TO_PROJECT_REPO`. Leave out `--at` if the film has no repo of its own.
-3. Fill in `film/BRIEF.md` from what Bjorn gave you. List what is missing or guessed. Stop for approval.
+1. Run `python projects/project.py start "Title" --at PATH_TO_PROJECT_REPO`. Leave out `--at` if the film has no repo of its own. Everything the film needs is copied into its `film/` folder.
+2. Fill in `film/BRIEF.md` from what Bjorn gave you. List what is missing or guessed. Stop for approval.
+
+If you cannot push to a repo from this chat, keep going: send him the storyboard page and files, and say what is not saved to GitHub yet. A cloud workspace does not last.
 
 ## Stages
 
@@ -17,6 +25,7 @@ Run `film/scene/film.py` with `blender -b -P film.py -- STAGE`, or `python film.
 | 3. Storyboard | `storyboard`; redo some with `--only 3 9` | `film/storyboard/index.html` |
 | 4. Look test | `looks --only 2 5 8 11 14` | `film/looks/index.html` |
 | 5. Stills | `stills --only 9` or `--at 12.5` | `film/stills/` |
+| 3 to 7. Titles | `film.py titles`, then `python film/tools/titles/titles.py film STAGE` | `storyboard/titled.html`, `stills/titled/`, `*-titled.mp4` |
 | 6. Motion test | `motion`, then `video motion` | `film/renders/motion.mp4` |
 | 7. Final render | `final --test`, then `final`, then `video final` | 3 stills, then `film/renders/final.mp4` |
 | 8. Audio | `events` | `film/events.csv` |
@@ -25,7 +34,7 @@ Run `film/scene/film.py` with `blender -b -P film.py -- STAGE`, or `python film.
 - Look at every image yourself before showing it. Fix bad framing, hidden subjects and dark shots first.
 - Feedback comes by frame number. Change only what was named, and rerun only those frames.
 - After changing a shot late, use `--beat NAME --force` on `motion` or `final`. If a beat's length changed, every later frame moved, so force the whole run.
-- Titles are drawn in 2D over the render. Never put a number on screen without its source in `BRIEF.md`.
+- Titles live in `film/titles.json` and are drawn over the render, so changing words needs no rerender. Rerun `film.py titles` only after changing timing, camera or anchors. An anchor is an object name, such as `OBC U3` on a board. Every fact needs a `source`.
 - Altium boards: `film/tools/converters/altium/board_prep.py`, then `flightkit.board.add_board`. For another format, check `film/tools/` in earlier films before writing a converter.
 
 ## Getting smarter
