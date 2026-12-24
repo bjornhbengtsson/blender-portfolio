@@ -10,7 +10,7 @@ Blender work by Bjorn Bengtsson: rendered films, visuals and the tools behind th
 
 <a href="https://youtu.be/AqYHhS2tfgw"><img src="https://raw.githubusercontent.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight/main/media/hero.webp" width="100%" alt="Mahony Maiden Flight"></a>
 
-<p align="center"><a href="https://youtu.be/AqYHhS2tfgw">Watch the film</a> · <a href="https://github.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight">Repo</a></p>
+<p align="center"><a href="https://youtu.be/AqYHhS2tfgw">Watch the film</a> · <a href="https://github.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight">Visit the Repo</a></p>
 
 <!-- projects:end -->
 
