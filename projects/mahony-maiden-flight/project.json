@@ -4,7 +4,7 @@
   "loop": "https://raw.githubusercontent.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight/main/media/hero.webp",
   "video": "https://youtu.be/AqYHhS2tfgw",
   "stills": [
-    "https://raw.githubusercontent.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight/main/media/stills/board_rev2.jpg",
+    "https://raw.githubusercontent.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight/main/media/stills/assembly.jpg",
     "https://raw.githubusercontent.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight/main/media/stills/sensor_imu.jpg"
   ],
   "repo": "https://github.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight"

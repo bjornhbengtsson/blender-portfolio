@@ -33,7 +33,7 @@ def card(folder, d, base, heading):
     if any(url for _, url in links):
         out.append(" · ".join(f"[{name}]({url})" for name, url in links if url))
     if d.get("stills"):
-        out.append("\n".join(f'<img src="{src(s)}" width="49%" alt="{title}, still">' for s in d["stills"]))
+        out.append(" ".join(f'<img src="{src(s)}" width="49%" alt="{title}, still">' for s in d["stills"]))
     return "\n\n".join(out)
 
 

@@ -6,5 +6,4 @@ A flight computer assembles itself into a rocket in one continuous shot, then cu
 
 [Watch the film](https://youtu.be/AqYHhS2tfgw) · [Repo](https://github.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight)
 
-<img src="https://raw.githubusercontent.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight/main/media/stills/board_rev2.jpg" width="49%" alt="Mahony Maiden Flight, still">
-<img src="https://raw.githubusercontent.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight/main/media/stills/sensor_imu.jpg" width="49%" alt="Mahony Maiden Flight, still">
+<img src="https://raw.githubusercontent.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight/main/media/stills/assembly.jpg" width="49%" alt="Mahony Maiden Flight, still"> <img src="https://raw.githubusercontent.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight/main/media/stills/sensor_imu.jpg" width="49%" alt="Mahony Maiden Flight, still">
