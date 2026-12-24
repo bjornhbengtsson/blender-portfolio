@@ -23,7 +23,8 @@ def card(folder, d, base, heading):
         return escape(path if path.startswith("https://") else base + path)
 
     title, link = escape(d["title"]), d.get("video") or d.get("repo")
-    out = [f"{heading} {title}"]
+    h = f"h{len(heading)}"
+    out = [f'<{h} align="center">{title}</{h}>']
     if d.get("loop"):
         img = f'<img src="{src(d["loop"])}" width="100%" alt="{title}">'
         out.append(f'<a href="{escape(link)}">{img}</a>' if link else img)
