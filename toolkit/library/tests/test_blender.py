@@ -300,3 +300,30 @@ def test_new_film_runs_as_given(tmp_path):
     Image.new("RGB", (960, 540)).save(target / "film" / "storyboard" / "01.jpg")
     run("film/tools/titles/titles.py", "film", "storyboard")
     assert Image.open(target / "film" / "storyboard" / "titled" / "01.jpg").convert("L").getextrema()[1] > 200
+
+
+@pytest.mark.parametrize("kind", ["desert", "dunes", "mars"])
+def test_landscape(empty, kind):
+    import numpy as np
+
+    from flightkit import nature
+    land = nature.landscape(kind, size=200, res=64, seed=2, flat=8, rocks=60)
+    nature.sky(kind)
+    assert np.isfinite(land.heights).all() and np.ptp(land.heights) > 5
+    assert land.height_at(3, 3) == pytest.approx(0, abs=1e-6)                  # level where the subject stands
+    assert land.obj.data.polygons[0].normal.z > 0
+    assert bpy.context.scene.camera.data.clip_end > 10000
+    for v in land.rocks.data.vertices:
+        assert np.hypot(v.co.x, v.co.y) > 8
+    assert np.array_equal(nature.heights(kind, 200, 64, 2), nature.heights(kind, 200, 64, 2))
+
+
+def test_landscape_from_heights(empty):
+    import numpy as np
+
+    from flightkit import nature
+    slope = np.add.outer(np.arange(5.0), np.zeros(5))
+    land = nature.landscape("desert", size=8, rocks=0, height_map=slope)
+    assert land.height_at(-4, 0) == pytest.approx(0) and land.height_at(1, 0) == pytest.approx(2.5)
+    with pytest.raises(ValueError, match="square"):
+        nature.landscape("desert", height_map=np.zeros((3, 4)))

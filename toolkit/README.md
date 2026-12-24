@@ -79,6 +79,7 @@ Generalised from the film scripts in
 | `film` | shots as functions of u, with a command line | yes |
 | `take` | a whole film from one timing table: storyboard, look test, stills, motion, final, events | yes |
 | `board` | real Altium boards, with copper that lights up along its nets | yes |
+| `nature` | desert, dunes and Mars to put hardware in, or real elevation data | yes |
 | `ui` | Flightkit tab in the viewport sidebar | yes |
 
 Run the demo (or use `python demo.py ...` with the `bpy` wheel):

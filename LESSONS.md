@@ -17,6 +17,7 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - Physics needs its frames stepped in order, so it does not fit `pose(t)`. Bake it to keyframes first, or rendering a single frame shows the wrong pose.
 - Flightkit poses frames without keyframes, so it cannot render motion blur. The Mahony short got it by keying the moving objects at f-1, f and f+1, rendering f, then clearing the keys (`render` in `projects/mahony-short/film/scene/short.py`).
 - A curve that draws itself behind a moving object lags if `bevel_factor_end` follows time. Set the mapping to `SPLINE` and drive it by arc length (Mahony short).
+- Script-made mountains and cliffs looked cheap at film quality. For those use real elevation data, scans or an HDRI (nature tool, December 2026).
 
 ## Rendering
 
