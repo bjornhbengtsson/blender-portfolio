@@ -104,7 +104,7 @@ def pages(found):
     tail = rest.split(END)[1]
     # GitHub strips CSS, so a blank line break is the only way to space the cards out.
     cards = "\n\n<br>\n\n".join(card(f, d, f"projects/{f.name}/") for f, d in found if d["status"] == "finished")
-    out = {README: f"{head}{START}\n\n{cards}\n\n{END}{tail}"}
+    out = {README: f"{head}{START}\n\n{cards}\n\n<br>\n\n<br>\n\n{END}{tail}"}
     out.update({f / "README.md": card(f, d, "") + "\n" for f, d in found})
     return out
 
