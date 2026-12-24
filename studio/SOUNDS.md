@@ -11,7 +11,9 @@ Audio files go in `studio/sounds/` on your own computer. Git ignores that folder
 | Pack | Get it | Good for | Licence | Used in |
 |---|---|---|---|---|
 | SFX Kit by Wyzowl, 320 sounds | `npx sfx-brain-kit@1.0.1 add NAME --out FOLDER` ([site](https://sfx-brain.vercel.app)) | Latches, switches, impacts, whooshes, digital | CC0 | Mahony full film, an earlier soundtrack |
-| Sonniss GDC Game Audio Bundle, a new one most years | sonniss.com; which year was used is not recorded | Field recordings, machines, ambience | [Free in films](https://sonniss.com/gdc-bundle-license), no credit needed. Never share the raw files or train AI on them | Mahony full film, `sound/fable_v14.py` |
+| Nature Sounds, 99Sounds, 83 recordings | [99sounds.org](https://99sounds.org/nature-sounds/), 24-bit WAV, 2.9 GB | Wind, rain, rivers, forest, insects, recorded in Taiwan | [Free in films](https://99sounds.org/license/), no credit needed. Never share the raw files |  |
+| Drones, 99Sounds, 50 sounds | [99sounds.org](https://99sounds.org/drones/), 24-bit WAV, 757 MB | Beds under space and night shots | [Free in films](https://99sounds.org/license/), no credit needed. Never share the raw files |  |
+| Sonniss GDC Game Audio Bundle, a new one most years | sonniss.com; which year was used is not recorded. [2026 bundle](https://gdc.sonniss.com/) | Field recordings, machines, ambience | [Free in films](https://sonniss.com/gdc-bundle-license), no credit needed. Never share the raw files or train AI on them | Mahony full film, `sound/fable_v14.py` |
 
 ## Electrical
 
@@ -33,12 +35,25 @@ Audio files go in `studio/sounds/` on your own computer. Git ignores that folder
 
 | Sound | Pack or link | Sounds like, use for | Licence | Used in |
 |---|---|---|---|---|
+| Rain and thunder, village in Thailand, 35 min | [Felix Blume](https://freesound.org/s/447510), 24-bit 48 kHz | Storm bed. The most downloaded one here | CC0 |  |
+| Summer storm, French countryside, 25 min | [Felix Blume](https://freesound.org/people/felix.blume/sounds/437133/), 24-bit 96 kHz | Open country storm, wind and rolling thunder | CC0 |  |
+| Thunder, 4 channels, 2 min | [BlueDelta](https://freesound.org/s/367222), 24-bit 48 kHz | Low thunder with weight. Surround file: mix to stereo first | CC0 |  |
+| Desert wind, 18 min | [Benbojangles](https://freesound.org/s/457159), 24-bit 96 kHz, binaural | Launch site, desert, open ground | CC0 |  |
 | `cinematic-thunder-big` | SFX Kit | Distant thunder | CC0 | |
 
 ## Space
 
+Real spacecraft recordings are old or narrow-band, so expect noise. Layer them over a clean drone.
+
 | Sound | Pack or link | Sounds like, use for | Licence | Used in |
 |---|---|---|---|---|
+| Earth's plasma waves, Van Allen Probes | [University of Iowa](https://space.physics.uiowa.edu/plasma-wave/rbsp/audio/) | Chirps and whistles. Real for anything in Earth orbit | [CC BY 4.0](https://space-audio.org/citation.html). Credit: "Original space audio recordings provided courtesy of NASA and The University of Iowa" |  |
+| Voyager 1 in interstellar space | [University of Iowa](https://space.physics.uiowa.edu/plasma-wave/voyager/v1pws_interstellar_2014.html) | Plasma tones, deep space | [CC BY 4.0](https://space-audio.org/citation.html). Credit: "Original space audio recordings provided courtesy of NASA and The University of Iowa" |  |
+| Juno at Jupiter | [University of Iowa](https://space.physics.uiowa.edu/plasma-wave/juno/audio/) | Planet flyby | [CC BY 4.0](https://space-audio.org/citation.html). Credit: "Original space audio recordings provided courtesy of NASA and The University of Iowa" |  |
+| Wind on Mars, Perseverance and Ingenuity | [NASA](https://www.nasa.gov/sounds-from-beyond/) | Low wind, rover and helicopter | [NASA media rules](https://www.nasa.gov/nasa-brand-center/images-and-media/): credit NASA, never suggest it endorses anything |  |
+| Drones, atmospheric folder | 99Sounds Drones, above | Clean bed under the recordings | [Free in films](https://99sounds.org/license/), no credit needed. Never share the raw files |  |
+
+Passed over: the National Park Service library is public domain, but its files are MP3.
 
 ## Impacts and camera moves
 
