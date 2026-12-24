@@ -2,7 +2,7 @@
 
 <a href="https://youtu.be/AqYHhS2tfgw"><img src="https://raw.githubusercontent.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight/main/media/hero.webp" width="100%" alt="Mahony Maiden Flight"></a>
 
-A flight computer assembles itself into a rocket in one continuous shot, then cuts to the real launch with live flight data.
+A flight computer assembles itself into a rocket in one continuous shot, then cuts to the real launch with its logged flight data on screen.
 
 [Watch the film](https://youtu.be/AqYHhS2tfgw) · [Repo](https://github.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight)
 

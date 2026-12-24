@@ -1,6 +1,6 @@
 {
   "title": "Mahony Maiden Flight",
-  "summary": "A flight computer assembles itself into a rocket in one continuous shot, then cuts to the real launch with live flight data.",
+  "summary": "A flight computer assembles itself into a rocket in one continuous shot, then cuts to the real launch with its logged flight data on screen.",
   "loop": "https://raw.githubusercontent.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight/main/media/hero.webp",
   "video": "https://youtu.be/AqYHhS2tfgw",
   "stills": [
