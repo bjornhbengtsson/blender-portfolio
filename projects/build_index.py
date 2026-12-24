@@ -26,12 +26,14 @@ def card(folder, d, base):
     links = [(name, d.get(key)) for name, key in (("Watch the full film", "video"), ("Visit the Repo", "repo"))]
     links += [(name, base + page) for name, page in EXTRAS if (folder / page).is_file()]
     row = " · ".join(f'<a href="{escape(url)}">{name}</a>' for name, url in links if url)
-    # Links live inside the heading: GitHub strips CSS, and a separate paragraph adds a fixed gap.
-    small = f"<br><sub><sub>{row}</sub></sub>" if row else ""
-    out = [f'<h3 align="center">{title}{small}</h3>']
-    if d.get("loop"):
-        img = f'<img src="{src(d["loop"])}" width="100%" alt="{title}">'
-        out.append(f'<a href="{escape(link)}">{img}</a>' if link else img)
+    small = f"<sub>{row}</sub>" if row else ""
+    out = [f'<h3 align="center">{title}</h3>']
+    img = f'<img src="{src(d["loop"])}" width="100%" alt="{title}">' if d.get("loop") else ""
+    if img and link:
+        img = f'<a href="{escape(link)}">{img}</a>'
+    # One paragraph for both: GitHub strips CSS, and separate paragraphs add a fixed gap.
+    if img or small:
+        out.append('<p align="center">' + "<br>".join(x for x in (img, small) if x) + "</p>")
     if d.get("summary"):
         out.append(d["summary"])
     if d.get("stills"):
