@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="104" font-family="sans-serif" font-size="12">
+<rect width="100%" height="100%" fill="#121214"/>
+<rect x="6" y="6" width="108" height="56" fill="#000000" stroke="#46464A"/><text x="6" y="79" fill="#ECECEC">#000000</text><text x="6" y="95" fill="#96969B">void</text>
+<rect x="126" y="6" width="108" height="56" fill="#4E4F51" stroke="#46464A"/><text x="126" y="79" fill="#ECECEC">#4E4F51</text><text x="126" y="95" fill="#96969B">board</text>
+<rect x="246" y="6" width="108" height="56" fill="#B0B0B0" stroke="#46464A"/><text x="246" y="79" fill="#ECECEC">#B0B0B0</text><text x="246" y="95" fill="#96969B">silkscreen</text>
+<rect x="366" y="6" width="108" height="56" fill="#B57609" stroke="#46464A"/><text x="366" y="79" fill="#ECECEC">#B57609</text><text x="366" y="95" fill="#96969B">live trace</text>
+<rect x="486" y="6" width="108" height="56" fill="#EEDFD1" stroke="#46464A"/><text x="486" y="79" fill="#ECECEC">#EEDFD1</text><text x="486" y="95" fill="#96969B">chip outline</text>
+<rect x="606" y="6" width="108" height="56" fill="#FC9630" stroke="#46464A"/><text x="606" y="79" fill="#ECECEC">#FC9630</text><text x="606" y="95" fill="#96969B">data</text>
+<rect x="726" y="6" width="108" height="56" fill="#B79355" stroke="#46464A"/><text x="726" y="79" fill="#ECECEC">#B79355</text><text x="726" y="95" fill="#96969B">gold plating</text>
+<rect x="846" y="6" width="108" height="56" fill="#02386D" stroke="#46464A"/><text x="846" y="79" fill="#ECECEC">#02386D</text><text x="846" y="95" fill="#96969B">airframe</text>
+<rect x="966" y="6" width="108" height="56" fill="#A8A69B" stroke="#46464A"/><text x="966" y="79" fill="#ECECEC">#A8A69B</text><text x="966" y="95" fill="#96969B">desert</text>
+<rect x="1086" y="6" width="108" height="56" fill="#FFFFFF" stroke="#46464A"/><text x="1086" y="79" fill="#ECECEC">#FFFFFF</text><text x="1086" y="95" fill="#96969B">labels</text>
+</svg>

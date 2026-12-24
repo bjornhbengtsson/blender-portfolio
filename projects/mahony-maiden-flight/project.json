@@ -1,0 +1,16 @@
+{
+  "title": "Mahony Maiden Flight",
+  "slug": "mahony-maiden-flight",
+  "status": "finished",
+  "year": 2026,
+  "tools": [
+    "Blender",
+    "Python",
+    "NumPy",
+    "OpenCV",
+    "Cairo"
+  ],
+  "own_repo": "https://github.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight",
+  "hero": "https://raw.githubusercontent.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight/main/media/stills/board_rev2.jpg",
+  "summary": "A 71-second film: one unbroken move from the logo on a flight computer to the finished rocket, then real launch footage with flight data on screen."
+}

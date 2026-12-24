@@ -1,0 +1,73 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+    paths: ['toolkit/**', '.github/workflows/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Hashes, licences and ADDONS.md
+        run: python toolkit/install/build_docs.py --check
+
+  toolkit:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]   # macOS minutes cost 10x on private repos
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"   # the bpy 5.3 wheels are for 3.13 only
+      - name: Libraries bpy links to
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1 libsm6 libxfixes3 libxi6 libxkbcommon0 libxrender1
+      - run: python -m pip install bpy==5.3.1 pytest
+      - name: Keep Blender's user files in a temporary folder
+        run: echo "BLENDER_USER_RESOURCES=$RUNNER_TEMP/blender-user" >> "$GITHUB_ENV"
+      - run: python -m pytest toolkit
+      - name: Install everything, twice
+        run: |
+          python toolkit/install/install.py --dry-run
+          python toolkit/install/install.py
+          python toolkit/install/install.py
+      # Real Blender is not on the runner. install.py ignores what comes before "--",
+      # so a script that calls Python can stand in for the executable.
+      - name: install.sh
+        if: runner.os != 'Windows'
+        run: |
+          printf '#!/bin/sh\nexec python "%s" "$@"\n' "$PWD/toolkit/install/install.py" > "$RUNNER_TEMP/blender"
+          chmod +x "$RUNNER_TEMP/blender"
+          toolkit/install/install.sh --blender "$RUNNER_TEMP/blender" --dry-run --only flightkit
+      - name: install.ps1
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $shim = Join-Path $env:RUNNER_TEMP 'blender.cmd'
+          Set-Content -Path $shim -Encoding ascii -Value "@python `"$PWD\toolkit\install\install.py`" %*"
+          .\toolkit\install\install.ps1 -Blender $shim --dry-run --only flightkit
+          exit $LASTEXITCODE

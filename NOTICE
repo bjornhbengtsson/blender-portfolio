@@ -1,0 +1,78 @@
+Blender portfolio
+Copyright (c) 2026 Bjorn Bengtsson
+
+Code in this repository is GPL-3.0-or-later (see LICENSE), except as listed here.
+
+1. toolkit/library/flightkit/
+   GPL-3.0-or-later. Parts derive from BSD-3-Clause code in
+   https://github.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight
+   Copyright (c) 2025 Sun Devil Rocketry, (c) 2026 Bjorn Bengtsson.
+   The BSD notice is kept in flightkit/LICENSES/.
+
+2. Third-party addons in toolkit/extensions/
+   Each belongs to its authors and keeps its licence inside the zip. Python code is unmodified; tests, docs and
+   media were removed. CAD Sketcher also had two musllinux solver wheels and their manifest lines removed.
+
+   3MF Import/Export 2.8.0, GPL-3.0-or-later AND AGPL-3.0-or-later
+     https://github.com/Clonephaze/3MF-Blender-Add-on---Maintained
+     commit b715c9af6e4ab57106756782e20a5c671f67f27b
+
+   Bool Tool 2.1.0, GPL-3.0-or-later
+     https://github.com/nickberckley/bool_tool
+     commit a5635e5bc769e07c34bff6075f148f0d57d64f3f
+
+   CAD Sketcher 0.32.2, GPL-3.0-or-later
+     https://github.com/hlorus/CAD_Sketcher
+     commit 6cba5414f20b0f9852edc645fe12bd954d09425a
+
+   CAD-Helper 0.8.0, GPL-3.0-or-later
+     https://github.com/AchimA/CAD-Helper
+     commit a3b8750a21bb00d1a831e0796dd12777b84184e1
+
+   Camera Shakify 0.5.1, GPL-3.0-or-later AND CC0-1.0
+     https://github.com/EatTheFuture/camera_shakify
+     commit a59d9f91dd899dd5e8539dec1e7d5d2c69516920
+
+   Jiggle Physics 4.5.4, GPL-3.0-or-later
+     https://github.com/naelstrof/blender-jiggle-physics
+     commit 5d33724e0c859d27cbe67e957d951f1669839042
+
+   JSBSim Viewer 0.2.3, GPL-3.0-or-later
+     https://github.com/RenanMsV/JSBSim-Viewer
+     commit d22fc7a0dd1de595b76f23696a85fc9ef1a83f65
+
+   Keymesh 2.3.2, GPL-3.0-or-later
+     https://github.com/nickberckley/Keymesh
+     commit c472022a96affe0f50aedab297c503d1b85375ad
+
+   LinkForge 1.6.1, GPL-3.0-or-later AND Apache-2.0 AND MIT
+     https://github.com/arounamounchili/linkforge
+     commit f50e769d22253284af0e954fba816e2cc3a6e0ee
+
+   Mio3 UV 2.2.0, GPL-3.0-or-later
+     https://github.com/mio3io/mio3_uv
+     commit 5a1a21260259f38866370f401afbdcb768e9ca04
+
+   ND 2.2.1, GPL-3.0-or-later
+     https://github.com/hugemenace/nd
+     commit f83e6f5ef751be6efe0093835fbb6697dd26d84c
+
+   Node To Python 4.3.0, GPL-3.0-or-later
+     https://github.com/BrendanParmer/NodeToPython
+     commit 8515dd0558f9838f225481a60e910bd18d5d2b75
+
+   Paint System 2.1.19, GPL-3.0-or-later
+     https://github.com/natapol2547/paintsystem
+     commit 918eec2bb164d0dedf949c0c986368bf57760996
+
+   Render Commander 1.4.0, GPL-3.0-or-later
+     https://github.com/n4dirp/Render-Commander
+     commit 43a17d864866f2a6a02b5ba3d1f5fa1d2d51ad66
+
+   Ucupaint 3.0.2, GPL-3.0-or-later
+     https://github.com/ucupumar/ucupaint
+     commit b6949a60998a01486035c45fbfa41cefacabeefd
+
+3. Film stills and the flight computer artwork
+   Pages under projects/ show images hosted in the project's own repository. They are not copied here and not
+   covered by this licence. The Sun Devil Rocketry name, logo and board design belong to Sun Devil Rocketry.
