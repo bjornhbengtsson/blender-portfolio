@@ -6,7 +6,9 @@ Rules for this file: one line each, only things that happened, say where. If a l
 
 ## Source data
 
-- Altium and KiCad STEP files: Blender cannot read STEP. Convert to GLB with `cascadio` (Mahony film), or import with STEPper Reborn, which ran on 5.3.1. pcb2blender refuses 5.3.1.
+- Altium boards: use `toolkit/converters/altium/board_prep.py`, then `flightkit.board`. It needs only the PcbDoc. On SquidSat's DANT board its placement matched the official STEP for 140 of 141 bodies within 0.15 mm.
+- A footprint without a 3D body leaves bare pads. SquidSat's RP2350 was missing this way. `board_prep.py` lists them; add a simple package and say so.
+- KiCad boards and other STEP files: Blender cannot read STEP. Convert to GLB with `cascadio` (Mahony film), or import with STEPper Reborn, which ran on 5.3.1. pcb2blender refuses 5.3.1.
 - URDF export from LinkForge 1.6.1 wrote a 0.1 m collision cylinder as 1 m while collisions were hidden. Show collisions first.
 
 ## Scene and motion

@@ -6,6 +6,8 @@ works offline: everything it installs is in this folder.
 - `extensions/`: vendored addon zips, with their licences inside
 - `addon-notes/`: one record per addon: source, commit, licence, sha256, how it was tested
 - `library/flightkit/`: our own extension, described below
+- `converters/`: CAD and board files to Blender
+- `film-template/`: what a new film starts from
 - `install/`: the installer and its tests
 - [ADDONS.md](ADDONS.md): every addon, by category, including ones to get elsewhere
 
@@ -75,6 +77,7 @@ Generalised from the film scripts in
 | `playback` | attitude log to keyframes | yes |
 | `film` | shots as functions of u, with a command line | yes |
 | `take` | a whole film from one timing table: storyboard, look test, stills, motion, final, events | yes |
+| `board` | real Altium boards, with copper that lights up along its nets | yes |
 | `ui` | Flightkit tab in the viewport sidebar | yes |
 
 Run the demo (or use `python demo.py ...` with the `bpy` wheel):
@@ -102,6 +105,17 @@ What changed from the film scripts:
 - `--check` tests that a shot depends only on u.
 
 Limit: `film` poses each frame without keyframes, so it cannot render motion blur.
+
+## Converters
+
+[`converters/altium/`](converters/altium) reads a `.PcbDoc` directly. No Altium and no Gerbers needed. Run with ordinary
+Python: `pip install olefile numpy cairocffi opencv-python-headless cadquery-ocp`.
+
+| Script | Makes |
+| --- | --- |
+| `pcb.py BOARD.PcbDoc` | a summary: size, layers, part and net counts |
+| `board_prep.py BOARD.PcbDoc OUT_FOLDER` | textures, 3D parts and a net map for `flightkit.board`; lists parts with no 3D body |
+| `step_export.py BOARD.PcbDoc OUT.step "Title"` | a coloured STEP for fit checks and rendering, not fabrication |
 
 ## Add an addon
 

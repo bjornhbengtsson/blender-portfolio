@@ -118,13 +118,14 @@ def build(check=False):
 
 
 def scaffold(film, title):
-    """Copy the film template and a snapshot of Flightkit, so the film still renders after Flightkit changes."""
+    """Copy the film template and a snapshot of the tools, so the film still renders after they change."""
     shutil.copytree(TOOLKIT / "film-template", film)
     (film / "gitignore").rename(film / ".gitignore")
     for p in (film / "BRIEF.md", film / "scene" / "film.py"):
         p.write_text(p.read_text(encoding="utf-8").replace("{{TITLE}}", title), encoding="utf-8", newline="\n")
     shutil.copytree(TOOLKIT / "library" / "flightkit", film / "tools" / "flightkit",
                     ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(TOOLKIT / "converters", film / "tools" / "converters", ignore=shutil.ignore_patterns("__pycache__"))
 
 
 def start(title, at=None):

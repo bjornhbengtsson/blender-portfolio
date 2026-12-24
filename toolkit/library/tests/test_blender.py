@@ -207,3 +207,37 @@ def test_take_runs_one_beat(take, monkeypatch):
     assert [round(u * 1.5, 3) for u in done] == [1.0, 1.1, 1.2, 1.3, 1.4]
     take.run("final")
     assert len(done) == 15
+
+
+def test_board(empty, tmp_path):
+    """A 40 x 20 mm board with one part on each side; the outline runs clockwise, as Altium's can."""
+    import pickle
+
+    import numpy as np
+
+    from flightkit import board
+    folder = tmp_path / "DEMO"
+    folder.mkdir()
+    for side in ("top", "bot"):
+        for kind in ("masks", "hole", "dist", "net"):
+            img = bpy.data.images.new(kind, 8, 8)
+            img.filepath_raw, img.file_format = str(folder / f"{side}_{kind}.png"), "PNG"
+            img.save()
+    tri = [((0.5, 0.5, 0.5), np.array([[0, 0, 0], [2, 0, 0], [0, 2, 1.0]]), np.array([[0, 1, 2]]))]
+    outline = np.array([[-20, -10], [-20, 10], [20, 10], [20, -10], [-20, -10.0]])
+    data = {"outline": outline, "size": [40, 20], "parts": [
+        {"ref": "U1", "x": 5, "y": 0, "bot": False, "meshes": tri},
+        {"ref": "C1", "x": 5, "y": 0, "bot": True, "meshes": tri}]}
+    (folder / "board.pkl").write_bytes(pickle.dumps(data))
+
+    b = board.add_board(folder)
+    bpy.context.view_layer.update()
+    assert tuple(b.pcb.dimensions) == pytest.approx((4, 2, 0.16))
+    top, bottom = b.pcb.data.polygons[1], b.pcb.data.polygons[0]
+    assert top.normal.z > 0.99 and bottom.normal.z < -0.99
+    assert [m.name for m in b.pcb.data.materials][top.material_index] == "DEMO top"
+    (u1,), (c1,) = b.parts["U1"], b.parts["C1"]
+    assert u1.matrix_world.translation.z == pytest.approx(0.08)
+    assert (c1.matrix_world @ c1.data.vertices[2].co).z == pytest.approx(-0.18)      # hangs below the board
+    b.current(12.5, 0.5)
+    assert {round(f.outputs[0].default_value, 3) for f, _ in b._values} == {12.5}

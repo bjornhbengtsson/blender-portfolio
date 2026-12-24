@@ -26,7 +26,7 @@ Run `film/scene/film.py` with `blender -b -P film.py -- STAGE`, or `python film.
 - Feedback comes by frame number. Change only what was named, and rerun only those frames.
 - After changing a shot late, use `--beat NAME --force` on `motion` or `final`. If a beat's length changed, every later frame moved, so force the whole run.
 - Titles are drawn in 2D over the render. Never put a number on screen without its source in `BRIEF.md`.
-- For a new CAD, Altium or other converter, check `film/tools/` in earlier projects first.
+- Altium boards: `film/tools/converters/altium/board_prep.py`, then `flightkit.board.add_board`. For another format, check `film/tools/` in earlier films before writing a converter.
 
 ## Getting smarter
 
