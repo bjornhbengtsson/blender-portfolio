@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "flightkit"
-version = "0.1.0"
+version = "0.2.0"
 name = "Flightkit"
 tagline = "Scripted shots, exploded assemblies and attitude playback"
 maintainer = "Bjorn Bengtsson <https://github.com/bjornhbengtsson>"

@@ -34,6 +34,7 @@ Portable mode, options and how to add an addon are in the [toolkit README](toolk
 
 | | |
 |---|---|
+| [Film workflow](BLENDER_FILM_WORKFLOW.md) | From brief to sound, one approval at a time |
 | [Capabilities](guides/capabilities.md) | What Blender can do, area by area, with where to start |
 | [What's new in 5.x](guides/whats-new-5x.md) | Changes that break or improve scripts |
 | [Learning path](guides/learning-path.md) | Ordered exercises, each with something to show |

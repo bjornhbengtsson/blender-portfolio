@@ -1,0 +1,26 @@
+# Lessons
+
+What this repo has learned about making films with Blender and Claude. Read it at the start of every film. Lessons about one film's story or shots go at the end of [BLENDER_FILM_WORKFLOW.md](BLENDER_FILM_WORKFLOW.md); reusable technical ones go here.
+
+Rules for this file: one line each, only things that happened, say where. If a lesson can become code or a check, build that instead and delete the line. Replace a lesson that turns out wrong.
+
+## Source data
+
+- Altium and KiCad STEP files: Blender cannot read STEP. Convert to GLB with `cascadio` (Mahony film), or import with STEPper Reborn, which ran on 5.3.1. pcb2blender refuses 5.3.1.
+- URDF export from LinkForge 1.6.1 wrote a 0.1 m collision cylinder as 1 m while collisions were hidden. Show collisions first.
+
+## Scene and motion
+
+- Setting a geometry nodes input with `modifier["Socket_2"] = x` raises TypeError from Blender 5.2. The replacement is in [what's new in 5.x](guides/whats-new-5x.md).
+- Physics needs its frames stepped in order, so it does not fit `pose(t)`. Bake it to keyframes first, or rendering a single frame shows the wrong pose.
+- Flightkit poses frames without keyframes, so it cannot render motion blur.
+
+## Rendering
+
+- Without a GPU (Claude's cloud workspace), EEVEE is software only: a 320x180 cube took 20 s. There, run `motion --engine cycles`, or run the motion test on the laptop.
+- The built-in smoke and liquid solver aborts in the `bpy` module on 5.3.1. Use the desktop app, or the small solver in [example 11](guides/examples/11_smoke_test_stand.py).
+- Grease Pencil lines did not show in a final render through `bpy` 5.3.1. Use Freestyle, or the Line Art modifier exported to SVG.
+
+## Publishing
+
+- GitHub removes CSS from READMEs. To close the gap between an image and its links, put both in one paragraph (`projects/project.py` does).

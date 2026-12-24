@@ -1,6 +1,7 @@
-"""Start, finish and publish portfolio projects. The procedure is in WORKFLOW.md.
+"""Start, finish and publish portfolio projects. The film process is in BLENDER_FILM_WORKFLOW.md.
 
-  python projects/project.py start "Walk cycle"
+  python projects/project.py start "Walk cycle"                      film files go in projects/walk-cycle/film
+  python projects/project.py start "Walk cycle" --at ../robot-repo   film files go in that repo instead
   python projects/project.py finish walk-cycle --film film.mp4 --clips 3-6,20-24 --video URL --repo URL
   python projects/project.py build      rewrite the pages after editing a project.json by hand
   python projects/project.py check      change nothing; exit 1 if something is wrong or out of date
@@ -27,8 +28,9 @@ README = HERE.parent / "README.md"
 START, END = "<!-- projects:start -->", "<!-- projects:end -->"
 EXTRAS = [("Mood board", "moodboard.md"), ("References", "references.md")]   # linked only if the file exists
 STATUSES = ("in-progress", "finished")
-MAX_LOOP_MB, MAX_FILE_MB = 6, 10
-WORK = "work"                                                                # ignored by git
+MAX_LOOP_MB, MAX_FILE_MB = 6, 50
+RENDERS = "renders"                                                          # ignored by git
+TOOLKIT = HERE.parent / "toolkit"
 
 
 def load():
@@ -86,7 +88,7 @@ def problems(found):
         if d.get("status") == "finished" and not d.get("loop"):
             bad("a finished project needs a loop")
         for p in folder.rglob("*"):
-            if p.is_file() and WORK not in p.relative_to(folder).parts:
+            if p.is_file() and RENDERS not in p.relative_to(folder).parts:
                 limit = MAX_LOOP_MB if p.name == d.get("loop") else MAX_FILE_MB
                 if p.stat().st_size > limit * 1e6:
                     bad(f"{p.name} is {p.stat().st_size / 1e6:.1f} MB, over the {limit} MB limit")
@@ -115,19 +117,34 @@ def build(check=False):
     print(f"OK: {len(found)} project(s), {len(stale)} page(s) changed")
 
 
-def start(title):
-    title = " ".join(title.split())
+def scaffold(film, title):
+    """Copy the film template and a snapshot of Flightkit, so the film still renders after Flightkit changes."""
+    shutil.copytree(TOOLKIT / "film-template", film)
+    (film / "gitignore").rename(film / ".gitignore")
+    for p in (film / "BRIEF.md", film / "scene" / "film.py"):
+        p.write_text(p.read_text(encoding="utf-8").replace("{{TITLE}}", title), encoding="utf-8", newline="\n")
+    shutil.copytree(TOOLKIT / "library" / "flightkit", film / "tools" / "flightkit",
+                    ignore=shutil.ignore_patterns("__pycache__"))
+
+
+def start(title, at=None):
+    title = " ".join(title.replace('"', "'").replace("\\", "/").split())
     ascii_title = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode().lower()
     slug = re.sub(r"[^a-z0-9]+", "-", ascii_title).strip("-")
     if not slug:
         sys.exit("The title needs at least one letter or digit.")
     folder = HERE / slug
-    if folder.exists():
-        sys.exit(f"Already exists, nothing changed: {folder}")
-    (folder / WORK).mkdir(parents=True)
+    if at and not at.is_dir():
+        sys.exit(f"Folder not found: {at}")
+    film = (at.resolve() if at else folder) / "film"
+    for p in (folder, film):
+        if p.exists():
+            sys.exit(f"Already exists, nothing changed: {p}")
+    folder.mkdir()
+    scaffold(film, title)
     save(folder, {"title": title, "status": "in-progress"})
     build()
-    print(f"Started projects/{slug}. Keep .blend files and renders in projects/{slug}/{WORK}/ (git ignores it).")
+    print(f"Started {slug}. Fill in {film / 'BRIEF.md'} first.")
 
 
 def make_loop(film, clips, out):
@@ -182,10 +199,11 @@ def finish(a):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Start, finish and publish portfolio projects. See WORKFLOW.md.")
+    p = argparse.ArgumentParser(description="Start, finish and publish portfolio projects. See CLAUDE.md.")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("start", help="create a project folder; it stays off the main page")
     s.add_argument("title")
+    s.add_argument("--at", type=Path, help="the project's own repo; film/ is created there")
     f = sub.add_parser("finish", help="make the loop, add the links and show it on the main page")
     f.add_argument("slug", help="the project's folder name")
     f.add_argument("--film", type=Path, help="rendered film to cut the loop from")
@@ -196,7 +214,7 @@ def main():
         sub.add_parser(name, help=text)
     a = p.parse_args()
     if a.cmd == "start":
-        start(a.title)
+        start(a.title, a.at)
     elif a.cmd == "finish":
         finish(a)
     elif a.cmd == "list":

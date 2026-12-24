@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Flightkit demo: two shots built from primitives, no imported assets.
 
-    blender -b -P demo.py -- --shot assemble --still 0 0.5 1 --tier look --out out
+    blender -b -P demo.py -- --shot assemble --still 0 0.5 1 --tier storyboard --out out
     blender -b -P demo.py -- --shot attitude --frames --tier grey --out out/attitude
 
 With the bpy wheel, use `python demo.py --shot ...` instead.

@@ -67,8 +67,12 @@ class Film:
     def frame_count(self, shot, fps=None):
         return max(round(self.shots[shot][1] * (fps or self.fps)), 1)
 
-    def build(self, shot, tier="grey", engine="cycles", fps=None):
-        new_scene(tier, engine, fps or self.fps, self.background)
+    def _u(self, i, count, fps):
+        return i / max(count - 1, 1)
+
+    def build(self, shot, tier="grey", engine=None, fps=None):
+        t = TIERS[tier]
+        new_scene(tier, engine or t.engine, fps or t.fps or self.fps, self.background)
         return self.shots[shot][0]()
 
     def check(self, shot):
@@ -89,15 +93,18 @@ class Film:
     @staticmethod
     def _render(pose, u, path):
         # write under another name first, so an interrupted frame is never kept
-        part = path[:-4] + ".part.png"
+        part = path[:-4] + ".part" + path[-4:]
         pose(u)
         scene = bpy.context.scene
-        scene.render.image_settings.file_format = "PNG"
+        image = scene.render.image_settings
+        image.file_format = "JPEG" if path.endswith(".jpg") else "PNG"
+        if image.file_format == "JPEG":
+            image.quality = 88
         scene.render.filepath = part
         bpy.ops.render.render(write_still=True)
         os.replace(part, path)
 
-    def stills(self, shot, at, out, tier="grey", engine="cycles"):
+    def stills(self, shot, at, out, tier="grey", engine=None):
         if any(not 0 <= u <= 1 for u in at):
             raise ValueError("stills are placed by u, from 0 to 1")
         os.makedirs(out, exist_ok=True)
@@ -107,14 +114,15 @@ class Film:
             self._render(pose, u, path)
         return paths
 
-    def frames(self, shot, out, first=0, last=None, tier="grey", engine="cycles", fps=None, force=False):
+    def frames(self, shot, out, first=0, last=None, tier="grey", engine=None,
+               fps=None, force=False):
         """Render frames first to last, inclusive. Finished frames are skipped.
 
         The folder records its settings, so a different shot or tier is refused
         instead of being mixed in. It cannot tell that your code changed: use
         force after editing a shot.
         """
-        fps = fps or self.fps
+        engine, fps = engine or TIERS[tier].engine, fps or TIERS[tier].fps or self.fps
         count = self.frame_count(shot, fps)
         last = count - 1 if last is None else last
         if not 0 <= first <= last < count:
@@ -134,7 +142,7 @@ class Film:
         if todo:
             pose = self.build(shot, tier, engine, fps)
             for i, path in todo:
-                self._render(pose, i / max(count - 1, 1), path)
+                self._render(pose, self._u(i, count, fps), path)
         return paths
 
     def main(self, argv=None):
@@ -146,8 +154,8 @@ class Film:
                           help="render the shot, or only frames FIRST LAST")
         what.add_argument("--check", action="store_true", help="test that the pose depends only on u")
         p.add_argument("--tier", choices=TIERS, default="grey")
-        p.add_argument("--engine", choices=("cycles", "eevee"), default="cycles")
-        p.add_argument("--fps", type=int, default=self.fps)
+        p.add_argument("--engine", choices=("cycles", "eevee"), help="default: the tier's own")
+        p.add_argument("--fps", type=int, help="default: the tier's own, or the film's")
         p.add_argument("--out", default="out")
         p.add_argument("--force", action="store_true", help="render frames that already exist")
         a = p.parse_args(script_args() if argv is None else argv)

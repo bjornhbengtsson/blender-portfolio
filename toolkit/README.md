@@ -69,23 +69,24 @@ Generalised from the film scripts in
 | --- | --- | --- |
 | `curves` | easing, ramps, keyframe curves that do not overshoot | no |
 | `attitude` | quaternion maths, attitude CSV, NED/ENU and FRD/FLU conversion | no |
-| `tiers` | render sizes and samples: grey, play, look, final | no |
+| `tiers` | render size, samples, engine and rate for each film stage | no |
 | `scene` | materials, area lights, camera aim with roll, render setup | yes |
 | `explode` | pull an assembly apart and settle it in a wave | yes |
 | `playback` | attitude log to keyframes | yes |
 | `film` | shots as functions of u, with a command line | yes |
+| `take` | a whole film from one timing table: storyboard, look test, stills, motion, final, events | yes |
 | `ui` | Flightkit tab in the viewport sidebar | yes |
 
 Run the demo (or use `python demo.py ...` with the `bpy` wheel):
 
 ```sh
 cd toolkit/library/demo
-blender -b -P demo.py -- --shot assemble --still 0 0.5 1 --tier look --out out
+blender -b -P demo.py -- --shot assemble --still 0 0.5 1 --tier storyboard --out out
 blender -b -P demo.py -- --shot attitude --frames --tier grey --out out/attitude
 ```
 
 In your own script, put `toolkit/library` on `sys.path` and `import flightkit`, or use
-`from bl_ext.user_default import flightkit` once it is installed. `film.py` starts with a template. A log needs a header row with
+`from bl_ext.user_default import flightkit` once it is installed. For a whole film, use the template from `projects/project.py start`. A log needs a header row with
 `t, qw, qx, qy, qz`; other names, time units and frames are options.
 
 What changed from the film scripts:
