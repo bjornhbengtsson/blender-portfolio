@@ -1,6 +1,6 @@
 # Blender portfolio
 
-Blender work by Bjorn Bengtsson: rendered films and visuals for flight hardware and robotics, and the tools behind them.
+Blender work by Bjorn Bengtsson: rendered films, visuals and the tools behind them.
 
 ## Projects
 
