@@ -11,7 +11,7 @@
 Python 3.9+, standard library only. "finish --film" also needs ffmpeg on the PATH.
 
 project.json: "title" and "status" ("in-progress" or "finished") are required. "summary", "loop", "video", "stills"
-and "repo" are optional. Images are URLs or files in the project folder. A higher "order" comes first on the page.
+and "repo" are optional, and so is "video_text", which replaces "Watch the full film". Images are URLs or files in the project folder. A higher "order" comes first on the page.
 Only finished projects are shown on the main page.
 """
 import argparse
@@ -55,9 +55,10 @@ def card(folder, d, base):
         return escape(path if is_url(path) else base + path)
 
     title, link = escape(d["title"]), d.get("video") or d.get("repo")
-    links = [(name, d.get(key)) for name, key in (("Watch the full film", "video"), ("Visit the Repo", "repo"))]
+    links = [(name, d.get(key)) for name, key in ((d.get("video_text", "Watch the full film"), "video"),
+                                                ("Visit the Repo", "repo"))]
     links += [(name, base + page) for name, page in EXTRAS if (folder / page).is_file()]
-    row = " · ".join(f'<a href="{escape(url)}">{name}</a>' for name, url in links if url)
+    row = " · ".join(f'<a href="{escape(url)}">{escape(name)}</a>' for name, url in links if url)
     small = f"<sub>{row}</sub>" if row else ""
     out = [f'<h3 align="center">{title}</h3>']
     img = f'<img src="{src(d["loop"])}" width="100%" alt="{title}">' if d.get("loop") else ""
