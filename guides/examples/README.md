@@ -1,6 +1,6 @@
 # Examples
 
-Self-contained scripts. All geometry is original and all data is synthetic. Images are 960x540, Cycles, 32 samples at most, rendered by the script beside them on two shared CPU cores with no GPU.
+Self-contained scripts. All geometry is original and all data is synthetic. Images are 960x540, Cycles, 32 samples at most. Times are for two shared CPU cores with no GPU.
 
 ```
 pip install bpy==5.3.1 numpy          # Python 3.13
