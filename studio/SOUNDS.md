@@ -11,7 +11,7 @@ Audio files go in `studio/sounds/` on your own computer. Git ignores that folder
 | Pack | Get it | Good for | Licence | Used in |
 |---|---|---|---|---|
 | SFX Kit by Wyzowl, 320 sounds | `npx sfx-brain-kit@1.0.1 add NAME --out FOLDER` ([site](https://sfx-brain.vercel.app)) | Latches, switches, impacts, whooshes, digital | CC0 | Mahony full film, an earlier soundtrack |
-| Sonniss GDC Game Audio Bundle | [sonniss.com](https://sonniss.com/gameaudiogdc) | Field recordings, machines, ambience | `check`: which year was used is not recorded | Mahony full film, `sound/fable_v14.py` |
+| Sonniss GDC Game Audio Bundle, a new one most years | sonniss.com; which year was used is not recorded | Field recordings, machines, ambience | [Free in films](https://sonniss.com/gdc-bundle-license), no credit needed. Never share the raw files or train AI on them | Mahony full film, `sound/fable_v14.py` |
 
 ## Electrical
 
