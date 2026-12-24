@@ -32,7 +32,8 @@ def card(folder, d, base, heading):
     links = [(name, d.get(key)) for name, key in (("Watch the film", "video"), ("Repo", "repo"))]
     links += [(name, base + page) for name, page in EXTRAS if (folder / page).is_file()]
     if any(url for _, url in links):
-        out.append(" · ".join(f"[{name}]({url})" for name, url in links if url))
+        row = " · ".join(f'<a href="{escape(url)}">{name}</a>' for name, url in links if url)
+        out.append(f'<p align="center">{row}</p>')
     if d.get("stills"):
         out.append(" ".join(f'<img src="{src(s)}" width="49%" alt="{title}, still">' for s in d["stills"]))
     return "\n\n".join(out)
