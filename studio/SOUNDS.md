@@ -35,7 +35,7 @@ Audio files go in `studio/sounds/` on your own computer. Git ignores that folder
 
 | Sound | Pack or link | Sounds like, use for | Licence | Used in |
 |---|---|---|---|---|
-| Rain and thunder, village in Thailand, 35 min | [Felix Blume](https://freesound.org/s/447510), 24-bit 48 kHz | Storm bed. The most downloaded one here | CC0 |  |
+| Rain and thunder, village in Thailand, 35 min | [Felix Blume](https://freesound.org/s/447510), 24-bit 48 kHz | Storm bed | CC0 |  |
 | Summer storm, French countryside, 25 min | [Felix Blume](https://freesound.org/people/felix.blume/sounds/437133/), 24-bit 96 kHz | Open country storm, wind and rolling thunder | CC0 |  |
 | Thunder, 4 channels, 2 min | [BlueDelta](https://freesound.org/s/367222), 24-bit 48 kHz | Low thunder with weight. Surround file: mix to stereo first | CC0 |  |
 | Desert wind, 18 min | [Benbojangles](https://freesound.org/s/457159), 24-bit 96 kHz, binaural | Launch site, desert, open ground | CC0 |  |
@@ -43,7 +43,7 @@ Audio files go in `studio/sounds/` on your own computer. Git ignores that folder
 
 ## Space
 
-Real spacecraft recordings are old or narrow-band, so expect noise. Layer them over a clean drone.
+Real spacecraft recordings can be noisy and thin. Layer them over a clean drone.
 
 | Sound | Pack or link | Sounds like, use for | Licence | Used in |
 |---|---|---|---|---|
