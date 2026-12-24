@@ -6,24 +6,18 @@ Blender work by Bjorn Bengtsson: rendered films and visuals for flight hardware 
 
 <!-- projects:start -->
 
-### <a href="projects/mahony-maiden-flight/README.md">Mahony Maiden Flight</a>
+### Mahony Maiden Flight
 
-<a href="projects/mahony-maiden-flight/README.md"><img src="https://raw.githubusercontent.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight/main/media/stills/board_rev2.jpg" width="640" alt="Mahony Maiden Flight"></a>
+<a href="https://youtu.be/AqYHhS2tfgw"><img src="https://raw.githubusercontent.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight/main/media/hero.webp" width="100%" alt="Mahony Maiden Flight"></a>
 
-A 71-second film: one unbroken move from the logo on a flight computer to the finished rocket, then real launch footage with flight data on screen.
+A flight computer assembles itself into a rocket in one continuous shot, then cuts to the real launch with live flight data.
 
-<sub>finished · 2026 · Blender · Python · NumPy · OpenCV · Cairo</sub>
+[Watch the film](https://youtu.be/AqYHhS2tfgw) · [Repo](https://github.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight)
 
-[case study](projects/mahony-maiden-flight/README.md) · [mood board](projects/mahony-maiden-flight/moodboard.md) · [references](projects/mahony-maiden-flight/references.md) · [inspirations](projects/mahony-maiden-flight/inspirations.md) · [project repo](https://github.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight)
+<img src="https://raw.githubusercontent.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight/main/media/stills/board_rev2.jpg" width="49%" alt="Mahony Maiden Flight, still">
+<img src="https://raw.githubusercontent.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight/main/media/stills/sensor_imu.jpg" width="49%" alt="Mahony Maiden Flight, still">
 
 <!-- projects:end -->
-
-Each project has a mood board, references and inspirations. Larger ones also have their own repo. To start a new one:
-
-```sh
-python projects/new_project.py "Project title"
-python projects/build_index.py
-```
 
 ## Toolkit
 
