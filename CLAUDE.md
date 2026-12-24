@@ -37,6 +37,12 @@ Run `film/scene/film.py` with `blender -b -P film.py -- STAGE`, or `python film.
 - Titles live in `film/titles.json` and are drawn over the render, so changing words needs no rerender. Rerun `film.py titles` only after changing timing, camera or anchors. An anchor is an object name, such as `OBC U3` on a board. Every fact needs a `source`.
 - Altium boards: `film/tools/converters/altium/board_prep.py`, then `flightkit.board.add_board`. For another format, check `film/tools/` in earlier films before writing a converter.
 
+## Behind the scenes
+
+- [studio/REFERENCES.md](studio/REFERENCES.md): when Bjorn gives a reference, log it under the project with what he likes about it.
+- [studio/SOUNDS.md](studio/SOUNDS.md): look here first for sound. Log every pack or sound that is tried and liked, with its licence and where it was used. Never publish one marked `check`. Audio files go in `studio/sounds/`, which git ignores.
+- Keep both off the main README and the project cards.
+
 ## Getting smarter
 
 After each film, and whenever something had to be redone:

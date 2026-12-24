@@ -29,7 +29,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 README = HERE.parent / "README.md"
 START, END = "<!-- projects:start -->", "<!-- projects:end -->"
-EXTRAS = [("Mood board", "moodboard.md"), ("References", "references.md")]   # linked only if the file exists
+EXTRAS = [("Mood board", "moodboard.md")]   # linked only if the file exists
 STATUSES = ("in-progress", "finished")
 MAX_LOOP_MB, MAX_FILE_MB = 6, 50
 RENDERS = "renders"                                                          # ignored by git
