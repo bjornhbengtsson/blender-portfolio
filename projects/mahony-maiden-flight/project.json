@@ -1,5 +1,7 @@
 {
   "title": "Mahony Maiden Flight",
+  "status": "finished",
+  "order": 1,
   "loop": "https://raw.githubusercontent.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight/main/media/hero.webp",
   "video": "https://youtu.be/AqYHhS2tfgw",
   "repo": "https://github.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight"
