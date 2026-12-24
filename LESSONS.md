@@ -15,14 +15,17 @@ Rules for this file: one line each, only things that happened, say where. If a l
 
 - Setting a geometry nodes input with `modifier["Socket_2"] = x` raises TypeError from Blender 5.2. The replacement is in [what's new in 5.x](guides/whats-new-5x.md).
 - Physics needs its frames stepped in order, so it does not fit `pose(t)`. Bake it to keyframes first, or rendering a single frame shows the wrong pose.
-- Flightkit poses frames without keyframes, so it cannot render motion blur.
+- Flightkit poses frames without keyframes, so it cannot render motion blur. The Mahony short got it by keying the moving objects at f-1, f and f+1, rendering f, then clearing the keys (`render` in `projects/mahony-short/film/scene/short.py`).
+- A curve that draws itself behind a moving object lags if `bevel_factor_end` follows time. Set the mapping to `SPLINE` and drive it by arc length (Mahony short).
 
 ## Rendering
 
 - Without a GPU (Claude's cloud workspace), EEVEE is software only: a 320x180 cube took 20 s. There, run `motion --engine cycles`, or run the motion test on the laptop.
 - The built-in smoke and liquid solver aborts in the `bpy` module on 5.3.1. Use the desktop app, or the small solver in [example 11](guides/examples/11_smoke_test_stand.py).
 - Grease Pencil lines did not show in a final render through `bpy` 5.3.1. Use Freestyle, or the Line Art modifier exported to SVG.
+- Glowing see-through shells: turn off their shadow, diffuse and glossy visibility. An x-ray frame of the Mahony short went from 33-44 s to about 18 s on two CPU cores.
 
 ## Publishing
 
+- A vertical film is far too tall at full page width. The Mahony short's loop is three moments side by side.
 - GitHub removes CSS from READMEs. To close the gap between an image and its links, put both in one paragraph (`projects/project.py` does).

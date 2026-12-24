@@ -118,3 +118,5 @@ Tell me what is missing or guessed.
 ## Improve this next time
 
 Add a line after each film: what took longest, what was redone, and which stage should have caught it.
+
+- Mahony short: on-screen words were cut after the final encode, and a callout sound went through three versions before the first one won. Approve every title at the stills stage, and pick sounds from two or three short clips, not from full films.
