@@ -18,18 +18,17 @@ START, END = "<!-- projects:start -->", "<!-- projects:end -->"
 EXTRAS = [("Mood board", "moodboard.md"), ("References", "references.md")]   # linked only if the file exists
 
 
-def card(folder, d, base, heading):
+def card(folder, d, base):
     def src(path):
         return escape(path if path.startswith("https://") else base + path)
 
     title, link = escape(d["title"]), d.get("video") or d.get("repo")
-    h = f"h{len(heading)}"
-    out = [f'<{h} align="center">{title}</{h}>']
     links = [(name, d.get(key)) for name, key in (("Watch the full film", "video"), ("Visit the Repo", "repo"))]
     links += [(name, base + page) for name, page in EXTRAS if (folder / page).is_file()]
-    if any(url for _, url in links):
-        row = " · ".join(f'<a href="{escape(url)}">{name}</a>' for name, url in links if url)
-        out.append(f'<p align="center"><sub>{row}</sub></p>')
+    row = " · ".join(f'<a href="{escape(url)}">{name}</a>' for name, url in links if url)
+    # Links live inside the heading: GitHub strips CSS, and a separate paragraph adds a fixed gap.
+    small = f"<br><sub><sub>{row}</sub></sub>" if row else ""
+    out = [f'<h3 align="center">{title}{small}</h3>']
     if d.get("loop"):
         img = f'<img src="{src(d["loop"])}" width="100%" alt="{title}">'
         out.append(f'<a href="{escape(link)}">{img}</a>' if link else img)
@@ -46,9 +45,9 @@ def main():
     text = README.read_text(encoding="utf-8")
     head, rest = text.split(START)
     tail = rest.split(END)[1]
-    cards = "\n\n".join(card(f, d, f"projects/{f.name}/", "###") for f, d in found)
+    cards = "\n\n".join(card(f, d, f"projects/{f.name}/") for f, d in found)
     pages = {README: f"{head}{START}\n\n{cards}\n\n{END}{tail}"}
-    pages.update({f / "README.md": card(f, d, "", "#") + "\n" for f, d in found})
+    pages.update({f / "README.md": card(f, d, "") + "\n" for f, d in found})
 
     stale = [p for p, new in pages.items() if not p.is_file() or p.read_text(encoding="utf-8") != new]
     if "--check" in sys.argv and stale:
