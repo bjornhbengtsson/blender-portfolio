@@ -1,0 +1,69 @@
+# The LORD is my Shepherd
+
+- **Story:** The painting wakes at sunrise. We walk in behind the Shepherd, his flock grazes around him, and it settles back into oil on canvas.
+- **Length:** 20 seconds, 16:9, 30 fps (proposed)
+- **Reference:** none given. Proposed: a slow, quiet push in, with real depth between the layers. No fast moves, no cuts.
+- **Must show:** the Shepherd, the flock, the sun, and the brushwork. Every pixel of paint is Bjorn's; nothing is redrawn in another style.
+- **Ending:** the camera pulls back until the canvas edge shows, still and lit in a dark room. The feeling is rest.
+
+## Direction from Bjorn, 2026-12-24
+
+- First a still, then one 7 second shot from the painting's own viewpoint. The full brief and storyboard come after that.
+- Setting: a hillside in the Galilee, morning.
+- The Shepherd walks forward and his robe flows. Soft wind, slow clouds, sheep shuffling and grazing.
+- Painterly throughout: realistic, but the paint itself is animated.
+- Nature sound only, no music: wind, wind on grass, birds, sheep, grazing, wool, wind in the robe. Serene.
+
+## Beats (first proposal, to be redone after the 7 second shot)
+
+| Seconds | Beat | What happens |
+|---|---|---|
+| 0-3 | Canvas | Raking light over the brushstrokes, close on the sky |
+| 3-8 | Wakes | The sun brightens, clouds drift, the hills separate in depth |
+| 8-14 | Flock | Camera glides low past the sheep. A few graze; grass and robe stir |
+| 14-17 | Shepherd | Rise behind his shoulder and look out over the flock to the sun |
+| 17-20 | Rest | Pull back to the framed view. Everything stills into the painting |
+
+## Source data
+
+| What | File and revision | Checked against |
+|---|---|---|
+| Painting, preview | `The LORD is my Shepherd.jpeg` from the website, 1024x607 | data.js: oil on canvas, 60x48 in, 2025, Psalm 23 |
+| Painting, full quality | `The-Lordis-My-Shepherd.tif`, 10309x6185 | 171.8 dpi gives 60x36 in |
+
+## Text on screen
+
+| Text or number | Source |
+|---|---|
+| The LORD is my Shepherd / Psalm 23 (last 2 seconds only) | data.js |
+
+## Missing or guessed
+
+- Size: the site says 60x48 in; the TIFF says 60x36. The site needs correcting.
+- Paint hidden behind the Shepherd and sheep has to be filled in from the paint around it. Camera moves stay small enough that little of it shows.
+- Brushstroke relief is estimated from the photo, not measured.
+
+## Sound sources
+
+From the public library of github.com/remvze/moodist, whose README lists its sounds as Pixabay Content License or CC0 without saying which is which: wind, wind-in-trees, birds, sheep, walk-on-leaves. The robe rustle is made in `scene/4_sound.py` from the speed of the simulated cloth. The birds are not checked to be Galilee species.
+
+## Logged ideas (Bjorn)
+
+- **2026-12-25, opening shot:** the whole film opens on a close-up of a sheep, then moves out from there.
+- **2026-12-25, hem reveal:** after the sheep close-up opening, at some point the camera pans back and we see the Hebrew text on the hem of his robe, clearly legible. (Text: מלך המלכים ואדני האדנים, "King of kings and Lord of lords", Revelation 19:16.)
+- **2026-12-25, next steps:** clay walking scene first (Shepherd in nature amid his flock, form only), and a clay bust still with the wind blowing through his hair. Hair decided: option E (original beard, wavier hair).
+- **2026-12-25, OPENING SHOT (replaces the sheep-first opening):** open on the hem of his robe, close enough to read the Hebrew; he walks on through grass flowing in the wind; the shot then goes close on a sheep lying still in the grass, very peaceful.
+
+- **Staging (Bjorn, 25 Dec):** no path. Wild uncut grass like the painting. The flock is tight around him and he is with them, never walking away from them. Sheep are Awassi (native fat-tailed breed), face warmed toward Bjorn's own sheep painting.
+
+- **Twelve sheep (Bjorn, 25 Dec):** the flock is twelve, like the twelve disciples, each with its own personality. John: loving, leans into him. Peter: stubborn and bold, stands out in front. Others: Matriarch, Newborn, Ram, Sleeper, Mop, Curious, Chubby, Shy, Cheeky, the Lost one.
+
+## Where it stands (end of 25 December 2026)
+
+Working in clay: form, then movement, then texture and value, then colour, then light.
+
+- **Decided:** the Shepherd's form and face; hair option E; the hem lettering; wild grass and no path; twelve sheep.
+- **Movement:** sheep walk, graze, blink, smile and catch the wind. His walk is rebuilt on real recorded walking, after a movement critic's review. Not yet approved by Bjorn.
+- **His direction for the walk:** loving, strong, bold, courageous, gentle, compassionate, weathered by the elements, drawn from scripture. His free hand is relaxed.
+- **Next:** approve the walk; the opening shot (hem, walking on through the grass, the Sleeper lying still); then texture and value.
+- **Later:** a single-shot film of the Shepherd being made.

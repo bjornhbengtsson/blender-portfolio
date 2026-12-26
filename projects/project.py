@@ -12,7 +12,7 @@ Python 3.9+, standard library only. "finish --film" also needs ffmpeg on the PAT
 
 project.json: "title" and "status" ("in-progress" or "finished") are required. "summary", "loop", "video", "stills"
 and "repo" are optional, and so is "video_text", which replaces "Watch the full film". Images are URLs or files in the project folder. A higher "order" comes first on the page.
-Only finished projects are shown on the main page.
+Only finished projects are shown on the main page, unless "show" is true.
 """
 import argparse
 import importlib.util
@@ -29,7 +29,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 README = HERE.parent / "README.md"
 START, END = "<!-- projects:start -->", "<!-- projects:end -->"
-EXTRAS = [("Mood board", "moodboard.md")]   # linked only if the file exists
+EXTRAS = [("Stills", "stills.md"), ("Mood board", "moodboard.md")]   # linked only if the file exists
 STATUSES = ("in-progress", "finished")
 MAX_LOOP_MB, MAX_FILE_MB = 6, 50
 RENDERS = "renders"                                                          # ignored by git
@@ -54,7 +54,8 @@ def card(folder, d, base):
     def src(path):
         return escape(path if is_url(path) else base + path)
 
-    title, link = escape(d["title"]), d.get("video") or d.get("repo")
+    pages_ = [base + page for _, page in EXTRAS if (folder / page).is_file()]
+    title, link = escape(d["title"]), d.get("video") or d.get("repo") or next(iter(pages_), None)
     links = [(name, d.get(key)) for name, key in ((d.get("video_text", "Watch the full film"), "video"),
                                                 ("Visit the Repo", "repo"))]
     links += [(name, base + page) for name, page in EXTRAS if (folder / page).is_file()]
@@ -103,7 +104,7 @@ def pages(found):
     head, rest = README.read_text(encoding="utf-8").split(START)
     tail = rest.split(END)[1]
     # GitHub strips CSS, so a blank line break is the only way to space the cards out.
-    cards = "\n\n<br>\n\n".join(card(f, d, f"projects/{f.name}/") for f, d in found if d["status"] == "finished")
+    cards = "\n\n<br>\n\n".join(card(f, d, f"projects/{f.name}/") for f, d in found if d["status"] == "finished" or d.get("show"))
     out = {README: f"{head}{START}\n\n{cards}\n\n<br>\n\n<br>\n\n{END}{tail}"}
     out.update({f / "README.md": card(f, d, "") + "\n" for f, d in found})
     return out
