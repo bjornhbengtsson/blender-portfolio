@@ -63,7 +63,13 @@ From the public library of github.com/remvze/moodist, whose README lists its sou
 Working in clay: form, then movement, then texture and value, then colour, then light.
 
 - **Decided:** the Shepherd's form and face; hair option E; the hem lettering; wild grass and no path; twelve sheep.
-- **Movement:** sheep walk, graze, blink, smile and catch the wind. His walk is rebuilt on real recorded walking, after a movement critic's review. Not yet approved by Bjorn.
+- **Movement:** sheep walk, graze, blink, smile and catch the wind. His walk is rebuilt on real recorded walking, with quiet hips, a straight staff wrist and a natural free arm. **Approved by Bjorn, 26 December.**
 - **His direction for the walk:** loving, strong, bold, courageous, gentle, compassionate, weathered by the elements, drawn from scripture. His free hand is relaxed.
-- **Next:** approve the walk; the opening shot (hem, walking on through the grass, the Sleeper lying still); then texture and value.
+- **Next:** the opening shot (hem, walking on through the grass, the Sleeper lying still); then texture and value.
 - **Later:** a single-shot film of the Shepherd being made.
+
+## Opening shot, in Bjorn's words (26 December 2026)
+
+> Start with opening shot of the hem of the garment. You can read the Hebrew King of Kings and Lord of Lords, softly blowing in the wind. The camera's panning, sees him walking in the grass. Camera continues to pan to see the face of the sheep sleeping, resting, very still, opening its eyes and looking to watch him as he walks by. The camera continues to pan, pulling back just over another sheep, you get a close-up of the wool, and it continues to pull back until you get that shot of similar composition to my painting.
+
+Decisions from the question session go below.

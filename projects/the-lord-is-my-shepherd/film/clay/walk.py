@@ -2,7 +2,7 @@
 import sys; sys.path.insert(0,'.')
 import numpy as np, man, pose
 import gaitdata as GD; from gaitdata import sig
-FPS=24; CYC=36; STRIDE=1.17; PRE=36; NCYC=5; N=PRE+NCYC*CYC; LEG=.87; LIFT=.011; RAISE=.010
+FPS=24; CYC=36; STRIDE=1.10; PRE=72; NCYC=5; N=PRE+NCYC*CYC; LEG=.87; LIFT=.011; RAISE=.010
 n1=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-12); sm=lambda x:(lambda t:t*t*(3-2*t))(np.clip(x,0,1)); rx,ry,rz=pose.rx,pose.ry,pose.rz
 V0=np.load('body0.npy'); B=man.base()[1]['body']; ub=np.unique(B); RG=pose.Rig(V0); A0,c0,ax0=pose.figure(RG); C0,T0=RG(A0); zf=C0[ub][:,2].min(); OFF=np.array([0,0,-zf+LIFT])      # rig space -> figure space
 def fk(a,root=(0,0,0)):
@@ -49,7 +49,7 @@ ORDER=RG.order
 def _hand():
     """a hand at rest: fingers lie together, each a little more curled than the one before, thumb loose beside them"""
     from scipy.spatial.transform import Rotation as Ro; h,t=RG.head,RG.tail; ac=n1(h['finger2-1.L']-h['finger5-1.L']); d0=n1(t['finger3-1.L']-h['finger3-1.L']); pn=n1(np.cross(d0,ac)); pn=pn if pn[2]<0 else -pn; flat=lambda v:n1(v-pn*(v@pn)); m=flat(d0)
-    CU={2:(.20,.30,.16),3:(.28,.38,.20),4:(.36,.44,.24),5:(.42,.46,.26)}; TH=(.10,.16,.20)
+    CU={2:(.04,.26,.15),3:(.09,.32,.18),4:(.15,.36,.20),5:(.19,.38,.22)}; TH=(.10,.16,.20)
     def at(e):
         o={}
         for f_ in (2,3,4,5):
@@ -60,26 +60,38 @@ def _hand():
         return o
     return at
 HAND=_hand()
+def rot(u,g):
+    from scipy.spatial.transform import Rotation as Ro; return Ro.from_rotvec(n1(np.asarray(u,float))*g).as_matrix()
+def _hx(s_):
+    """forearm axis, palm normal, thumb direction at rest"""
+    h,t_=RG.head,RG.tail; ac=n1(h['finger2-1.'+s_]-h['finger5-1.'+s_]); d0=n1(h['finger3-1.'+s_]-h['wrist.'+s_]); pn=n1(np.cross(d0,ac)); pn=pn if pn[2]<0 else -pn; u=n1(h['wrist.'+s_]-h['lowerarm01.'+s_]); pn=n1(pn-u*(pn@u)); c=np.cross(pn,u); return u,pn,c*np.sign(c@ac)
+UL,PNL,ACL=_hx('L'); UR,PNR,ACR=_hx('R'); SW0=(GD.MEAN['swL'].max()+GD.MEAN['swL'].min())/2; SWA=np.ptp(GD.MEAN['swL'])/2
+FRE=dict(el0=.68,el=1.62,ro0=-.25,ro=.12,ex0=.12,ex=.115,dv0=.02,dv=.080,tw0=-.12)
+def twist(R,u):
+    from scipy.spatial.transform import Rotation as Ro; q_=Ro.from_matrix(R).as_quat(); g=2*np.arctan2(q_[:3]@u,q_[3]); return (g+np.pi)%(2*np.pi)-np.pi
+# the staff: where the hand rides, where it plants, how the grip turns about the wood
+SF=dict(dn=.12,gx=.085,g0=-.480,g1=-.300,b0=-.655,px=-.45,py=.35,pz=-1.,r0=0.,rc=0.,rs=0.,k0=0.,kc=0.,ks=0.,lx=-.015)
+if __import__('os').path.exists('staff_fit.json'): SF.update(__import__('json').load(open('staff_fit.json')))
 def gait(f):
     """bone matrices at frame f (f may be fractional); body travels toward -Y"""
     t=f/CYC; ph={'R':t%1.,'L':(t+.5)%1.}; yb=-v*f; w=2*np.pi*t; a={k:x.copy() for k,x in A0.items()}
     # pelvis: bob, sway over the standing foot, yaw and list; chest answers the other way
     q=lambda k:sig(k,t); m=lambda k:q(k)-GD.MEAN[k].mean(); K_=.88; sec=f/FPS
-    py,pl,pp=m('pel_yaw')*K_,m('pel_list')*.62,m('pel_pit')*.7+.062; cy,cl,cp=m('chest_yaw')*K_+.26*ease(sec-.20,LOOK),m('chest_list')*.8,m('chest_pit')*.8
+    sway=m('x'); py,pl,pp=m('pel_yaw')*.38,m('pel_list')*.20,m('pel_pit')*.7+.062; cy,cl,cp=m('chest_yaw')*.80+.26*ease(sec-.20,LOOK),m('chest_list')*.3+.95*sway,m('chest_pit')*.8
     a['root']=rz(py)@ry(pl)@rx(pp); dy,dl,dp=cy-py,cl-pl,cp-m('pel_pit')*.7
     for k,u,b in (('spine05',.20,-.01),('spine04',.22,0.),('spine03',.24,-.03),('spine02',.22,-.045),('spine01',.12,-.03)): a[k]=rz(dy*u)@ry(dl*u)@rx(dp*u+b)
     hy=m('head_yaw')*.55+ease(sec,LOOK)*1.05-cy; hl=m('head_list')*.6-cl; hp_=m('head_pit')*.6+ease(sec,NOD)-cp
     a['neck01']=rx(.03+hp_*.25)@rz(hy*.28)@ry(hl*.3); a['neck02']=rz(.03+hy*.30)@ry(hl*.3)@rx(hp_*.25); a['head']=rz(.05+hy*.42)@rx(.140+hp_*.50)@ry(.015+hl*.4)
     # the free arm: hangs, swings against the left leg, elbow and wrist follow late; palm falls in toward the thigh
-    sw_=(q('swL')+.03)*.78-.20; el=q('elL')-GD.MEAN['elL'].mean(); lag=sig('swL',t-.06); I3=np.eye(3)
-    a['clavicle.L']=rz(-.10*sw_)@A0['clavicle.L']; a['upperarm01.L']=rx(-sw_)@ry(-.195)@A0['upperarm01.L']; a['lowerarm01.L']=rx(.60-el*.75-.05*lag)@A0['lowerarm01.L']; a['lowerarm02.L']=slerp(A0['lowerarm02.L'],I3,.30); 
-    a.update(HAND(.05*np.sin(w-.9)))
-    a['wrist.L']=rx(.16*(lag+.03)-.03)@slerp(A0['wrist.L'],I3,.38)
-    r=RG.head['root']; root=np.array([m('x')*LEG*.80,yb-q('fwd')*LEG*.8,PZ+m('z')*LEG*.60]); T=fk(a,root)
+    # shoulder leads; elbow, forearm, wrist and fingers each follow a little later. Ranges from adults walking: elbow 23 deg, forearm roll 14, wrist 12 up and down and 9 side to side
+    sL=lambda d:(sig('swL',t-d)-SW0)/SWA; sw_=(q('swL')+.03)*.78-.20; el=(sig('elL',t-.02)-GD.MEAN['elL'].mean())*FRE['el']
+    a['clavicle.L']=rz(-.10*sw_)@A0['clavicle.L']; a['upperarm01.L']=rx(-sw_)@ry(-.195)@A0['upperarm01.L']; a['lowerarm01.L']=rx(FRE['el0']-el)@A0['lowerarm01.L']
+    a['lowerarm02.L']=rot(UL,FRE['ro0']+FRE['ro']*sL(.07)); a['wrist.L']=rot(np.cross(UL,ACL),FRE['dv0']+FRE['dv']*sL(.10))@rot(np.cross(UL,-PNL),FRE['ex0']+FRE['ex']*sL(.13))@rot(UL,FRE['tw0']); a.update(HAND(.09*sL(.18)))
+    r=RG.head['root']; root=np.array([sway*LEG*.36,yb-q('fwd')*LEG*.8,PZ+m('z')*LEG*.80]); T=fk(a,root)
     FM={}; TP={}
     hp=(J(T,'upperleg01.L')+J(T,'upperleg01.R'))/2
     for s_ in 'LR':
-        p,lift,sw=foot(ph[s_]); n=np.floor(t+(0 if s_=='R' else .5)); tc=(n-(0 if s_=='R' else .5))*CYC; Y=lambda k:-v*(tc+k*CYC)-.290; e=sw; j0,j1=jit(n,s_),jit(n+1,s_); y=(Y(0)+j0[1])*(1-e)+(Y(1)+j1[1])*e; jx=j0[0]*(1-e)+j1[0]*e; th=np.radians(p); piv=HEEL[s_] if p>0 else BALL[s_]; Rp=rx(-th); base=np.array([(-.062 if s_=='R' else .062)+jx-F0[s_][0],y-F0[s_][1]+hip0[1],lift]); Mf=np.eye(4); Mf[:3,:3]=Rp; Mf[:3,3]=piv-Rp@piv+base; W=(Mf@np.r_[FA[s_],1])[:3]; FM[s_]=(Mf,Rp,rx)
+        p,lift,sw=foot(ph[s_]); n=np.floor(t+(0 if s_=='R' else .5)); tc=(n-(0 if s_=='R' else .5))*CYC; Y=lambda k:-v*(tc+k*CYC)-SF.get('yo',.252); e=sw; j0,j1=jit(n,s_),jit(n+1,s_); y=(Y(0)+j0[1])*(1-e)+(Y(1)+j1[1])*e; jx=j0[0]*(1-e)+j1[0]*e; th=np.radians(p); piv=HEEL[s_] if p>0 else BALL[s_]; Rp=rx(-th); base=np.array([(-.084 if s_=='R' else .084)+jx-F0[s_][0],y-F0[s_][1]+hip0[1],lift]); Mf=np.eye(4); Mf[:3,:3]=Rp; Mf[:3,3]=piv-Rp@piv+base; W=(Mf@np.r_[FA[s_],1])[:3]; FM[s_]=(Mf,Rp,rx)
         k1,k2='upperleg01.'+s_,'lowerleg01.'+s_; H=J(T,k1); H0,M0,W0=J(T0,k1),J(T0,k2),F0[s_]; l1,l2=np.linalg.norm(M0-H0),np.linalg.norm(W0-M0); REACH.append(np.linalg.norm(W-H)/(l1+l2)); M,W2=two(H,W,l1,l2,np.array([.10*(1 if s_=='L' else -1),-1.,.25])); n0=np.cross(M0-H0,W0-M0)
         # bend plane of the stand can be thin; use a sideways axis instead
         X0=np.array([1.,0,0]); Xt=n1(np.cross(np.array([0,0,1.]),n1(np.r_[(M-(H+W2)/2)[:2],0]+[0,-1e-3,0]))); Xt=Xt if Xt[0]>0 else -Xt
@@ -89,17 +101,20 @@ def gait(f):
         for q in range(1,6): k=f'toe{q}-1.{s_}'; a[k]=Rf.T@(rx(-np.radians(tp))@T0[k][:3,:3])
     T=fk(a,root)
     # staff: planted with the left foot, leaning as he passes, then swung forward
-    ps=ph['L']; PL=.62; Lg=(c0[2]-zf)/ax0[2]; gx=c0[0]+.085; rel=lambda q:np.interp(q,[0,PL,1],[-.480,-.300,-.480]); 
-    if ps<=PL: base=np.array([gx-.015,yb+v*ps*CYC-.655,zf]); gy=yb+(-.480+.180*sm(ps/PL)*.55+.180*(ps/PL)*.45)
+    ps=ph['L']; PL=.62; Lg=(c0[2]-zf)/ax0[2]-SF['dn']; gx=c0[0]+SF['gx']; g0_,g1_,b_=SF['g0'],SF['g1'],SF['b0']; bx=gx+SF['lx']
+    if ps<=PL: base=np.array([bx,yb+v*ps*CYC+b_,zf]); u_=ps/PL; gy=yb+g0_+(g1_-g0_)*(.55*sm(u_)+.45*u_)
     else:
-        q=(ps-PL)/(1-PL); e=sm(q); b0=v*PL*CYC-.655; base=np.array([gx-.015,yb+b0*(1-e)+(-.655)*e,zf+.075*np.sin(np.pi*q)]); gy=yb-.300*(1-e)-.480*e
-    g=np.array([gx,gy,0.]); g[2]=base[2]+np.sqrt(max(Lg**2-(g[0]-base[0])**2-(g[1]-base[1])**2,.5)); axs=n1(g-base); Rs=pose.turn(ax0,axs).as_matrix(); ks,ke,kw='upperarm01.R','lowerarm01.R','wrist.R'; W0=J(T0,kw); W=g+Rs@(W0-c0); H=J(T,ks); H0,M0=J(T0,ks),J(T0,ke); l1,l2=np.linalg.norm(M0-H0),np.linalg.norm(W0-M0); M,W2=two(H,W,l1,l2,np.array([-.45,.35,-1.])); Ra,Rb=limb(T,a,ks,ke,H,M,W2,H0,M0,W0); g=g+(W2-W); a[kw]=Rb.T@Rs@T0[kw][:3,:3]; T=fk(a,root)
+        q_=(ps-PL)/(1-PL); e=sm(q_); base=np.array([bx,yb+(v*PL*CYC+b_)*(1-e)+b_*e,zf+.075*np.sin(np.pi*q_)]); gy=yb+g1_*(1-e)+g0_*e
+    g=np.array([gx,gy,0.]); g[2]=base[2]+np.sqrt(max(Lg**2-(g[0]-base[0])**2-(g[1]-base[1])**2,.5)); axs=n1(g-base); w2=2*np.pi*ps; psi=SF['r0']+SF['rc']*np.cos(w2)+SF['rs']*np.sin(w2); slk=np.clip(SF['k0']+SF['kc']*np.cos(w2)+SF['ks']*np.sin(w2),-.14,.14)
+    Rs=pose.turn(ax0,axs).as_matrix(); Rh=rot(axs,psi)@Rs; pn_=n1(Rh@T0['wrist.R'][:3,:3]@PNR); Rh=rot(pn_-axs*(pn_@axs),slk)@Rh                  # the hand may turn about the staff, and the staff may lean a little in the grip
+    ks,ke,kf,kw='upperarm01.R','lowerarm01.R','lowerarm02.R','wrist.R'; W0=J(T0,kw); W=g+Rh@(W0-c0); H=J(T,ks); H0,M0=J(T0,ks),J(T0,ke); l1,l2=np.linalg.norm(M0-H0),np.linalg.norm(W0-M0); M,W2=two(H,W,l1,l2,np.array([SF['px'],SF['py'],SF['pz']])); Ra,Rb=limb(T,a,ks,ke,H,M,W2,H0,M0,W0); d_=W2-W; g=g+d_
+    Rw=Rh@T0[kw][:3,:3]; tw=twist(Rb.T@Rw,UR); a[kf]=rot(UR,tw*.88); a[kw]=(Rb@a[kf]).T@Rw; T=fk(a,root)      # the forearm bones do the turning, the wrist stays quiet
     for s_ in 'LR':                                         # feet go exactly where the ground says
         Mf=FM[s_][0]; T['foot.'+s_]=Mf@T0['foot.'+s_]
         for k in ORDER:
             if k.startswith('toe') and k.endswith(s_):
                 b1=k if k.split('-')[1][0]=='1' else k.split('-')[0]+'-1.'+s_; p=(Mf@np.r_[J(T0,b1),1])[:3]; Rt=rx(-np.radians(TP[s_])); X=np.eye(4); X[:3,:3]=Rt; X[:3,3]=p-Rt@J(T0,b1); T[k]=X@T0[k]
-    Ms=np.eye(4); Ms[:3,:3]=Rs; Ms[:3,3]=g-Rs@c0; T['staff']=Ms
+    top=base+d_+axs*(Lg+SF['dn']); Ms=np.eye(4); Ms[:3,:3]=Rs; Ms[:3,3]=top-Rs@c0; T['staff']=Ms
     return T,np.linalg.norm(W2-W)
 for _ in range(12):                                          # stand as tall as the longest reach allows
     REACH.clear(); [gait(f) for f in range(0,2*CYC,3)]; m_=max(REACH); PZ+=(.9925-m_)*.75

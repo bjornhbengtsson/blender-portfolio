@@ -126,6 +126,7 @@ if __name__=='__main__':
             if bt=='solo':
                 cam_=os.environ.get('CAM','front'); u=f/(K.NCYC*K.CYC); dof.aperture_fstop=5.6
                 if cam_=='front': az=np.radians(34-22*u); D=5.6-.5*u; look(O,(D*np.sin(az),y-D*np.cos(az),1.02),(.02,y-.05,.92),50); dof.focus_distance=D
+                elif cam_=='arms': look(O,(1.25,y-3.3,1.22),(-.02,y-.10,1.10),50); dof.focus_distance=3.4; dof.aperture_fstop=8.
                 else: look(O,(5.6,y-.55,.98),(0,y-.05,.90),50); dof.focus_distance=5.6
             if bt=='all': look(O,(.02,y-7.0,1.50),(.02,y-.25,.82),41); dof.use_dof=False
             if bt=='all' and os.environ.get('CAM')=='john': look(O,(1.25,y-3.9,1.12),(.34,y-.05,1.06),50); dof.use_dof=True; dof.focus_distance=3.95; dof.aperture_fstop=4.
