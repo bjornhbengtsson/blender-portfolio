@@ -18,6 +18,8 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - Flightkit poses frames without keyframes, so it cannot render motion blur. The Mahony short got it by keying the moving objects at f-1, f and f+1, rendering f, then clearing the keys (`render` in `projects/mahony-short/film/scene/short.py`).
 - A curve that draws itself behind a moving object lags if `bevel_factor_end` follows time. Set the mapping to `SPLINE` and drive it by arc length (Mahony short).
 - Script-made mountains and cliffs looked cheap at film quality. For those use real elevation data, scans or an HDRI (nature tool, December 2026).
+- A flat painting can become a 3D scene that still matches it exactly: project each cut-out layer back out from the painter's viewpoint to its own depth (The LORD is my Shepherd, `scene/2_layers.py`). Fill what was hidden by copying real strokes, and leave the figure's painted glow out of the fill.
+- Cloth wind looks dead on a fine mesh: at 9,000 vertices strengths of 40 and 160 gave the same result, 7,000 gave a gentle breeze. Aim it into the cloth, not along it (same film).
 
 ## Rendering
 
