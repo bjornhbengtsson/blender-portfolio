@@ -2,3 +2,8 @@ renders/
 __pycache__/
 *.blend1
 *.blend2
+sheep/cache/
+clay/walk_*.npy
+clay/figure_w4.npz
+clay/ewes/
+clay/land_cache*

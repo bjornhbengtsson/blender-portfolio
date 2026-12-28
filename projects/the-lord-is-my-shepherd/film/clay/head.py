@@ -1,7 +1,7 @@
 """The Shepherd's head. Scan-based form, then secondary and tertiary sculpting as separate layers. Units metres."""
 import numpy as np, bpy, gnmh as g, studio as S
 from scipy.spatial import cKDTree
-X = np.load("picks.npy"); IDN = 1.10 * (.72 * X[7] + .28 * X[5])
+X = np.load(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'picks.npy')); IDN = 1.10 * (.72 * X[7] + .28 * X[5])
 LMF = np.loadtxt(g.D + "repo/gnm/shape/data/landmarks/head_sparse_68.txt")
 def lm(V): return (V[LMF[:, ::2].astype(int)] * LMF[:, 1::2][..., None]).sum(1)
 def subdivide(V, F, n):

@@ -65,11 +65,11 @@ def sheep(i,f):
 GR={}
 def grass(f):
     """gusts roll across the slope; blades bend from the root, tips most; bodies part the grass"""
-    t=f/24.; q=np.stack([GR['x']+1.5*t,GR['y']-1.15*t],-1); g=.55+.75*noise(q/1.7,41)+.35*noise(q/.6,42); fl=.16*np.sin(t*9+GR['x']*7+GR['y']*5); b=(np.clip(g,.05,1.5)*.50+fl*np.clip(g,0,1))*GR['s']; tt=np.linspace(0,1,5)[None,:]**1.6; o=GR['P'].copy(); d=(b*GR['L'])[:,None]*tt; o[...,0]-=.74*d; o[...,1]+=.60*d; o[...,2]-=.34*np.abs(b)[:,None]*d
+    t=f/24.; q=np.stack([GR['x']+1.5*t,GR['y']-1.15*t],-1); g=.55+.75*noise(q/1.7,41)+.35*noise(q/.6,42); fl=.16*np.sin(t*9+GR['x']*7+GR['y']*5); b=(np.clip(g,.05,1.5)*.50+fl*np.clip(g,0,1))*GR['s']; tt=np.linspace(0,1,GR['P'].shape[1])[None,:]**1.6; o=GR['P'].copy(); d=(b*GR['L'])[:,None]*tt; o[...,0]-=.74*d; o[...,1]+=.60*d; o[...,2]-=.34*np.abs(b)[:,None]*d
     x,y=GR['x'],GR['y']; pr=np.zeros((len(x),2)); fl_=np.zeros(len(x)); my=-K.v*f
     for (cx,cy),yaw,rx,ry,k in [((-.03,my+.05),0,.24,.34,.75)]+[(spot(i,f),SH[i][2],.23*SH[i][5],.52*SH[i][5],1. if SH[i][3]=='rest' else .55) for i in range(len(SH))]:
         m=(np.abs(x-cx)<.9)&(np.abs(y-cy)<1.0); dx,dy=x[m]-cx,y[m]-cy; c,s=np.cos(-yaw),np.sin(-yaw); u,v=dx*c-dy*s,dx*s+dy*c; r=np.hypot(u/rx,v/ry)+1e-3; w=k*(1-sm(r,.75,1.45)); pr[m]+=np.stack([dx,dy],-1)/(np.hypot(dx,dy)[:,None]+.05)*w[:,None]; fl_[m]=np.maximum(fl_[m],w)
-    tr=.45*(1-sm(np.abs(x+.03),.12,.40))*sm(y-my,.1,.7); fl_=np.maximum(fl_,tr); h=o[...,2]-o[:,:1,2]; o[...,:2]+=(pr*GR['L'][:,None]*.55)[:,None]*tt[...,None]; o[...,2]=o[:,:1,2]+h*(1-.80*fl_)[:,None]; return o
+    tr=float(os.environ.get('TRAIL','.45'))*(1-sm(np.abs(x+.03),.12,.40))*sm(y-my,.1,.7); fl_=np.maximum(fl_,tr); h=o[...,2]-o[:,:1,2]; o[...,:2]+=(pr*GR['L'][:,None]*.55)[:,None]*tt[...,None]; o[...,2]=o[:,:1,2]+h*(1-.80*fl_)[:,None]; return o
 def lying(P,drop):
     """folds a standing sheep down onto the grass, forelegs tucked under"""
     P=P.copy(); z_=P[:,2]-drop; k=np.clip((.27-P[:,2])/.27,0,1); P[:,2]=np.where(z_>.05,z_,.05*np.exp(np.minimum(z_-.05,0)/.10)); P[:,0]+=np.where(P[:,0]>0,.13,.02)*k; P[:,1]*=1+.13*np.clip((.33-z_)/.33,0,1); return P

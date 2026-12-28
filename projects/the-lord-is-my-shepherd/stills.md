@@ -1,10 +1,45 @@
 # The LORD is my Shepherd, stills
 
-A short film in progress, from my oil painting *The LORD is my Shepherd*. Everything here is grey clay: form and movement first, then texture, colour and light.
+A short film in progress, from my oil painting *The LORD is my Shepherd*. Form and movement came first in grey clay; colour and light are now under way.
 
-<img src="hero.jpg" width="100%" alt="The Shepherd among his twelve sheep">
+<img src="hero.jpg" width="100%" alt="The final frame, composed like the painting">
 
-[The making of](#the-making-of) · [The Shepherd](#the-shepherd) · [Close-ups](#close-ups) · [The twelve sheep](#the-twelve-sheep) · [Sheep in motion](#sheep-in-motion)
+[In colour](#in-colour) · [The flock in colour](#the-flock-in-colour) · [Storyboard](#storyboard) · [The making of](#the-making-of) · [The Shepherd](#the-shepherd) · [Close-ups](#close-ups) · [The twelve in clay](#the-twelve-sheep-in-clay) · [Sheep in motion](#sheep-in-motion)
+
+## In colour
+
+The frame at the top is the end of the shot, built in 3D from the outlines, folds and light of the painting.
+
+He steps off through the wild grass.
+
+<img src="stills/he-steps-off.jpg" width="100%" alt="The Shepherd walking through golden grass, from behind">
+
+John, looking at his Shepherd.
+
+<img src="stills/john-looks-at-him.jpg" width="100%" alt="John the sheep looking up from among the flock">
+
+## The flock in colour
+
+Long Awassi wool, and coat patterns the breed really has. The round, dark eye comes from my own painting of the Lamb.
+
+| | |
+|---|---|
+| <img src="stills/sheep-colour/01-matriarch.jpg" alt="Matriarch"><br>**Matriarch.** Full chestnut collar. | <img src="stills/sheep-colour/02-newborn.jpg" alt="Newborn"><br>**Newborn.** White curls, brown socks. |
+| <img src="stills/sheep-colour/03-ram.jpg" alt="Ram"><br>**Ram.** Dark patch, open horns. | <img src="stills/sheep-colour/04-sleeper.jpg" alt="Sleeper"><br>**Sleeper.** Plain cream. |
+| <img src="stills/sheep-colour/05-mop.jpg" alt="Mop"><br>**Mop.** Long and golden. | <img src="stills/sheep-colour/06-curious.jpg" alt="Curious"><br>**Curious.** White, red throat. |
+| <img src="stills/sheep-colour/07-chubby.jpg" alt="Chubby"><br>**Chubby.** Ivory, small collar. | <img src="stills/sheep-colour/08-shy.jpg" alt="Shy"><br>**Shy.** Brown all over. |
+| <img src="stills/sheep-colour/09-cheeky.jpg" alt="Cheeky"><br>**Cheeky.** Red collar and rump. | <img src="stills/sheep-colour/10-lost-one.jpg" alt="Lost one"><br>**Lost one.** Grey. |
+| <img src="stills/sheep-colour/11-john.jpg" alt="John"><br>**John.** White blaze, small chestnut collar. | <img src="stills/sheep-colour/12-peter.jpg" alt="Peter"><br>**Peter.** Gold, dark collar, small horns. |
+
+Five designs came first. The second was chosen, with a kinder eye.
+
+<img src="stills/sheep-five-styles.jpg" width="100%" alt="Five sheep designs from realistic to stylized">
+
+## Storyboard
+
+One unbroken shot, about 24 seconds: his hem, the walk, John waking, Mop's wool, and the painting. These boards still use the first clay sheep.
+
+<img src="stills/opening-shot-storyboard.jpg" width="100%" alt="Six clay storyboard frames of the opening shot">
 
 ## The making of
 
@@ -26,6 +61,8 @@ The Shepherd so far, built up from his saved sculpting stages in a single shot.
 
 ### With the flock
 
+<img src="stills/clay-flock.jpg" width="100%" alt="The Shepherd among his twelve sheep, in clay">
+
 <img src="stills/shepherd-and-john.jpg" width="100%" alt="John leaning into the Shepherd's robe">
 
 <img src="stills/shepherd-and-peter.jpg" width="100%" alt="Peter out in front, the Shepherd behind him">
@@ -45,7 +82,7 @@ The hem reads מלך המלכים ואדני האדנים, "King of kings and Lo
 
 <img src="stills/sandals.jpg" width="100%" alt="His sandals">
 
-## The twelve sheep
+## The twelve sheep, in clay
 
 Twelve, like the disciples, each with its own character. They are Awassi, the breed native to Israel.
 
@@ -66,4 +103,4 @@ Twelve, like the disciples, each with its own character. They are Awassi, the br
 | <a href="stills/video/sheep-expressions.mp4"><img src="stills/video/sheep-expressions.gif" alt="Expressions: the Lost one, from timid to at peace"></a><br>Expressions: the Lost one, from timid to at peace | <a href="stills/video/sheep-wind.mp4"><img src="stills/video/sheep-wind.gif" alt="Wind in the wool: Mop"></a><br>Wind in the wool: Mop |
 | <a href="stills/video/sheep-john.mp4"><img src="stills/video/sheep-john.gif" alt="John melts and leans in"></a><br>John melts and leans in | <a href="stills/video/sheep-peter.mp4"><img src="stills/video/sheep-peter.gif" alt="Peter stamps and won’t be moved"></a><br>Peter stamps and won’t be moved |
 
-<sub>To open the models in Blender or rebuild them, see [the clay stage](film/clay/README.md).</sub>
+<sub>To open the models in Blender or rebuild them, see [the clay stage](film/clay/README.md), [the colour scene](film/scene3d/README.md) and [the sheep](film/sheep/README.md).</sub>
