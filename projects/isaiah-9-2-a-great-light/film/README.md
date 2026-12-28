@@ -5,7 +5,7 @@ One continuous shot, 17 s, 1920x1080, 30 fps. Cycles with OptiX, Blender 5.3. Th
 ```bash
 blender -b -P scene/film.py -- stills --at 4.4 17.0     # preview stills
 blender -b -P scene/film.py -- final --test             # three final-quality stills
-blender -b -P scene/film.py -- final                    # 510 frames; stops and resumes
+blender -b -P scene/film.py -- final                    # 540 frames; stops and resumes
 python tools/verse.py . final                           # lays the verse over the last two seconds, writes renders/final.mp4
 python scene/sound.py renders/sound.wav                 # wind, water, thunder, birds and music, all synthesised
 ffmpeg -i renders/final.mp4 -i renders/sound.wav -c:v copy -c:a aac -b:a 256k renders/final-sound.mp4

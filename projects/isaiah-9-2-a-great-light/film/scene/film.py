@@ -38,7 +38,7 @@ take = Take(FILM, beats=[
          camera="Still rising, drifting right"),
     Beat("upon them", 3.4, at=(0.15, 0.8), action="It reaches the family, then fills everything. The verse",
          camera="Settles to rest"),
-    Beat("stillness", 2.0, at=(0.6,), action="Nothing moves but the leaves and the water. The verse comes in and rests",
+    Beat("stillness", 3.0, at=(0.6,), action="Nothing moves but the leaves and the water. The verse comes in and rests",
          camera="At rest"),
 ], events=[
     Event("out of the cleft", "the deep", 3.2),

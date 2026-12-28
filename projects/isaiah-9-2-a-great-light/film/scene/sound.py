@@ -13,7 +13,7 @@ Timed to the beats in film.py (events.csv).   python sound.py OUT.wav [LAYERS_FO
 import sys, os, wave, numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 
-SR = 48000; SEC = 17.0; N = int(SEC * SR); T = np.arange(N) / SR; rs = np.random.RandomState(92)
+SR = 48000; SEC = 18.0; N = int(SEC * SR); T = np.arange(N) / SR; rs = np.random.RandomState(92)
 hz = lambda m: 440.0 * 2 ** ((m - 69) / 12)
 
 def band(x, lo=None, hi=None, o=2):
@@ -72,7 +72,7 @@ def phrase(base, notes):
         out[int(t0 * SR):int(t0 * SR) + n] += (np.sin(ph) + .22 * np.sin(2 * ph)) * np.sin(np.pi * t / dur) ** 1.3; t0 += dur + rs.uniform(.02, .07)
     return out
 b = np.zeros((N, 2))
-for t0, base, p, g in ((11.3, 2300, -.6, .7), (12.7, 2500, -.6, 1), (13.2, 2000, -.3, .7), (14.1, 2400, -.6, .9), (14.8, 1950, -.3, .8), (15.6, 2550, -.6, 1), (16.1, 2050, -.3, .7), (16.5, 2350, -.6, .6)):
+for t0, base, p, g in ((11.3, 2300, -.6, .7), (12.7, 2500, -.6, 1), (13.2, 2000, -.3, .7), (14.1, 2400, -.6, .9), (14.8, 1950, -.3, .8), (15.6, 2550, -.6, 1), (16.1, 2050, -.3, .7), (16.5, 2350, -.6, .6), (17.15, 2100, -.3, .6)):
     put(b, phrase(base, rs.randint(3, 6)), t0, g, p)
 mix["birds"] = rev(b, OPEN, .3) * .042
 
@@ -93,10 +93,10 @@ pad += chord(((34, 1), (46, .7), (53, .7), (58, .6), (62, .5)), 6.0, 8.2, .9, 1.
 pad += chord(((36, 1), (48, .7), (55, .7), (60, .6), (64, .55)), 8.2, 9.1, .8, 1.0, 7)                  # C: the rout
 pad += chord(((33, 1), (45, .7), (52, .6), (57, .55), (60, .5)), 9.1, 10.2, .6, 1.0, 4, .8)             # A minor: the dark surges back
 pad += chord(((36, 1), (43, .7), (55, .7), (60, .6), (64, .6), (67, .4)), 10.2, 11.9, .8, 1.2, 8)       # C again, rising
-pad += chord(((38, 1), (45, .8), (50, .7), (57, .7), (62, .7), (66, .75), (69, .5), (74, .3)), 11.9, 15.4, .7, 2.6, 9, 1.15)   # D major: the light
-swell = .25 + .30 * sm(5.6, 6.6) + .45 * sm(11.3, 12.6) - .35 * sm(14.6, 16.8)
+pad += chord(((38, 1), (45, .8), (50, .7), (57, .7), (62, .7), (66, .75), (69, .5), (74, .3)), 11.9, 16.2, .7, 2.8, 9, 1.15)   # D major: the light
+swell = .25 + .30 * sm(5.6, 6.6) + .45 * sm(11.3, 12.6) - .35 * sm(15.2, 17.7)
 mix["pad"] = rev(band(pad, 40, 7000), HALL, .5) * swell[:, None] * .046
-mix["deep"] = pan(np.sin(2 * np.pi * hz(26) * T) * (sm(11.5, 12.6) * (1 - sm(13.5, 16.0)) * .8 + .25 * inside), 0) * .050     # low D under the arrival
+mix["deep"] = pan(np.sin(2 * np.pi * hz(26) * T) * (sm(11.5, 12.6) * (1 - sm(13.5, 16.8)) * .8 + .25 * inside), 0) * .050     # low D under the arrival
 
 def voice(m, t0, dur, g=1.0):
     """A plain wooden-flute voice: nearly a sine, a little breath, vibrato that comes in late."""
