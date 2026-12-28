@@ -3,5 +3,6 @@
   "status": "in-progress",
   "show": true,
   "loop": "loop.webp",
-  "order": 4
+  "order": 4,
+  "video": "https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/isaiah-9-2-a-great-light/final.mp4"
 }
