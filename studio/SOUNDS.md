@@ -68,3 +68,4 @@ Passed over: the National Park Service library is public domain, but its files a
 |---|---|---|
 | Real launch audio, onboard camera | `media/onboard_raw.mp4` in the Mahony repo | Mahony full film and Short |
 | Synthesised score: drone, ticks, struck steel | `projects/mahony-short/film/scene/cold_music.py` | Mahony Short |
+| Synthesised nature and score: cave air, drips, wind, thunder, river, leaves, bulbuls, string pad, flute voice, harp | `projects/isaiah-9-2-a-great-light/film/scene/sound.py` | Isaiah 9:2, A Great Light |
