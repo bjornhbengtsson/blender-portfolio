@@ -1,9 +1,9 @@
 # Isaiah 9:2, A Great Light: source
 
-One continuous shot, 17 s, 1920x1080, 30 fps. Cycles with OptiX, Blender 5.3. There is no .blend: `scene/film.py` builds the whole scene and poses every frame from its time.
+One continuous shot, 18 s, 1920x1080, 30 fps. Cycles with OptiX, Blender 5.3. There is no .blend: `scene/film.py` builds the whole scene and poses every frame from its time.
 
 ```bash
-blender -b -P scene/film.py -- stills --at 4.4 17.0     # preview stills
+blender -b -P scene/film.py -- stills --at 4.4 18.0     # preview stills
 blender -b -P scene/film.py -- final --test             # three final-quality stills
 blender -b -P scene/film.py -- final                    # 540 frames; stops and resumes
 python tools/verse.py . final                           # lays the verse over the last two seconds, writes renders/final.mp4
