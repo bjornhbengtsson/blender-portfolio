@@ -6,6 +6,12 @@ Blender work by Bjorn Bengtsson: rendered films, visuals and tools.
 
 <!-- projects:start -->
 
+<h3 align="center">Isaiah 9:2, A Great Light</h3>
+
+<p align="center"><img src="projects/isaiah-9-2-a-great-light/loop.webp" width="100%" alt="Isaiah 9:2, A Great Light"></p>
+
+<br>
+
 <h3 align="center">The LORD is my Shepherd</h3>
 
 <p align="center"><a href="projects/the-lord-is-my-shepherd/stills.md"><img src="projects/the-lord-is-my-shepherd/hero.jpg" width="100%" alt="The LORD is my Shepherd"></a><br><sub><a href="projects/the-lord-is-my-shepherd/stills.md">Stills</a></sub></p>
