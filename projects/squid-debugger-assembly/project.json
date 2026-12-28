@@ -1,0 +1,8 @@
+{
+  "title": "Squid Debugger Assembly",
+  "status": "finished",
+  "loop": "loop.webp",
+  "video": "https://github.com/bjornhbengtsson/squid-debugger/blob/main/media/squid_debugger_film.mp4",
+  "repo": "https://github.com/bjornhbengtsson/squid-debugger",
+  "order": 5
+}

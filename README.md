@@ -6,6 +6,12 @@ Blender work by Bjorn Bengtsson: rendered films, visuals and tools.
 
 <!-- projects:start -->
 
+<h3 align="center">Squid Debugger Assembly</h3>
+
+<p align="center"><a href="https://github.com/bjornhbengtsson/squid-debugger/blob/main/media/squid_debugger_film.mp4"><img src="projects/squid-debugger-assembly/loop.webp" width="100%" alt="Squid Debugger Assembly"></a><br><sub><a href="https://github.com/bjornhbengtsson/squid-debugger/blob/main/media/squid_debugger_film.mp4">Watch the full film</a> · <a href="https://github.com/bjornhbengtsson/squid-debugger">Visit the Repo</a></sub></p>
+
+<br>
+
 <h3 align="center">Isaiah 9:2, A Great Light</h3>
 
 <p align="center"><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/isaiah-9-2-a-great-light/final.mp4"><img src="projects/isaiah-9-2-a-great-light/loop.webp" width="100%" alt="Isaiah 9:2, A Great Light"></a><br><sub><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/isaiah-9-2-a-great-light/final.mp4">Watch the full film</a></sub></p>
