@@ -8,6 +8,7 @@ works offline: everything it installs is in this folder.
 - `library/flightkit/`: our own extension, described below
 - `converters/`: CAD and board files to Blender
 - `titles/`: draws titles over finished renders; fonts included
+- `sound/`: plays free orchestra recordings in tune, with panning, reverb and noise tools for a score
 - `film-template/`: what a new film starts from
 - `install/`: the installer and its tests
 - [ADDONS.md](ADDONS.md): every addon, by category, including ones to get elsewhere

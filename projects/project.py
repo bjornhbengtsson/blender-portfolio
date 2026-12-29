@@ -138,8 +138,8 @@ def scaffold(film, title):
         p.write_text(p.read_text(encoding="utf-8").replace("{{TITLE}}", title), encoding="utf-8", newline="\n")
     shutil.copytree(TOOLKIT / "library" / "flightkit", film / "tools" / "flightkit",
                     ignore=shutil.ignore_patterns("__pycache__"))
-    for name in ("converters", "titles"):
-        shutil.copytree(TOOLKIT / name, film / "tools" / name, ignore=shutil.ignore_patterns("__pycache__"))
+    for name in ("converters", "titles", "sound"):
+        shutil.copytree(TOOLKIT / name, film / "tools" / name, ignore=shutil.ignore_patterns("__pycache__", "test_*"))
 
 
 def start(title, at=None):
@@ -237,6 +237,7 @@ def doctor():
     rows = [
         ("Blender", blender or wheel, "install Blender 5.3, or with Python 3.13: pip install bpy==5.3.1"),
         ("titles", have("PIL"), "pip install pillow"),
+        ("scores", have("numpy", "scipy"), "pip install numpy scipy"),
         ("video and loops", shutil.which("ffmpeg"), "Windows: winget install Gyan.FFmpeg   Mac: brew install ffmpeg"),
         ("Altium boards", have("olefile", "numpy", "cv2", "OCP") and (have("cairo") or have("cairocffi")),
          "pip install olefile numpy opencv-python-headless cadquery-ocp " +

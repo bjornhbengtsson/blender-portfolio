@@ -22,6 +22,7 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - Cloth wind looks dead on a fine mesh: at 9,000 vertices strengths of 40 and 160 gave the same result, 7,000 gave a gentle breeze. Aim it into the cloth, not along it (same film).
 - To match a painting in 3D, solve the camera first: turn places on the canvas into rays and stand the trees, rocks and figure where the rays land, then pick each plant from the painted colour at its spot (`where` and `paint_of` in the deer film's `scene/film.py`).
 - A legged walk holds up when each hoof is planted in the world and the legs bend to reach it, driven by metres walked and not by time (`scene/gait.py`, same film). Blur the skin weights over near neighbours or the haunch tears.
+- Pick the part a pose offset moves by its distance to that part, not by a height or a plane: the deer's tail flick also caught the hock behind it (`scene/deer.py`, same film).
 - Marching-cubes shells can come out facing inward. Shading looks normal, but hair grown on them vanishes inside. Check the sign of the volume (same film).
 - When light runs on several boards and cables, give it one speed and one spacing in mm. Tuned one by one they looked hurried and mismatched (SquidSat bus short).
 - Titles can use the board's own lettering. Altium's default silkscreen font is pen strokes on a grid with capitals 6 units high, and the Gerbers hold every stroke, so letters can be read back exactly and drawn over the finished frames with no rerender (SquidSat bus short).
@@ -39,7 +40,8 @@ Rules for this file: one line each, only things that happened, say where. If a l
 ## Sound
 
 - Sound made without listening has to be measured: loudness scene by scene, each stem alone, and each event's level above 200 Hz, which is what a phone plays. On SquidSat the biggest impacts only differed below 60 Hz until that check (`sound/analyze.py`).
-- Free instrument recordings are not all in tune or named for the right octave. In VCSL the glockenspiel was 8 to 24 cents sharp and the harp up to 30 flat; `sound/sampler.py` in the SquidSat project measures each recording and corrects it.
+- Free instrument recordings are not all in tune or named for the right octave. `toolkit/sound/players.py` measures each one and corrects it, and starts soft bowed notes once they have bloomed, since those take 1 to 2 s to speak. It needs only numpy and scipy, and `project.py start` copies it into the film.
+- To change one scene of a score and nothing else, fix the output gain and keep the random numbers in step, then compare the old and new mix sample by sample. Otherwise loudness matching lifts every other scene (deer film, `sound/score.py`).
 - A ringing tone bed of narrow resonators between 1 and 3.5 kHz sat 20 dB over the music and buried the theme at the film's high point (SquidSat). Keep such beds 10 dB under the score.
 - For a cut to silence, close the reverb's input before the cut and render the next scene's reverb separately. Muting only the output let the old tail come back when the mute opened (SquidSat, 1:11).
 - A sound effect with a clear pitch must use the score's notes at that moment. A D3 tone over a C# bass beat audibly on SquidSat's antenna flips.

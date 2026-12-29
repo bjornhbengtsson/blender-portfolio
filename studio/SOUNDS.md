@@ -20,6 +20,8 @@ Every new film starts from these and improves on them. When a film makes one bet
 | A board powering up, a title typing on | `digital-power-up`, `digital-power-down`, `data-tick` | `power_up` and `title_on`, same file |
 | A board or camera swinging past | `reverse-whoosh-long-soft` into `whoosh-slow-soft`, quiet | `assembly`, same file |
 | Mission score | French horns and violins on the theme, celli off the string in 3+3+2, timpani, piano. No glockenspiel, chimes, tambourine or shaker: they sound like Christmas | `projects/squidsat-mission/sound/music.py` |
+| Reverent film: a painting, scripture, an animal | Harp plays one note on each footfall, soft low strings, one horn call at the high point, solo violin alone for the quiet moment. No climax at the end: the violin steps down and home, and the horn call returns on single harp strings | `projects/deer-at-first-light/film/sound/score.py` |
+| Outdoors: wind, leaves, a far bird, hooves on leaves and granite | Wind and leaves follow the same gust as the plants in the picture; the chickadee sings notes of the chord; the first crack of each step is exactly on the landing | the same file |
 | Dark synth score, horn call A D E | Synthesised horn, pads and sub | `film/sound/score.py` in the squid-debugger repo; `projects/mahony-short/film/scene/cold_music.py` |
 
 ## Packs
@@ -30,8 +32,8 @@ Every new film starts from these and improves on them. When a film makes one bet
 | Nature Sounds, 99Sounds, 83 recordings | [99sounds.org](https://99sounds.org/nature-sounds/), 24-bit WAV, 2.9 GB | Wind, rain, rivers, forest, insects, recorded in Taiwan | [Free in films](https://99sounds.org/license/), no credit needed. Never share the raw files |  |
 | Drones, 99Sounds, 50 sounds | [99sounds.org](https://99sounds.org/drones/), 24-bit WAV, 757 MB | Beds under space and night shots | [Free in films](https://99sounds.org/license/), no credit needed. Never share the raw files |  |
 | Sonniss GDC Game Audio Bundle, a new one most years | sonniss.com; which year was used is not recorded. [2026 bundle](https://gdc.sonniss.com/) | Field recordings, machines, ambience | [Free in films](https://sonniss.com/gdc-bundle-license), no credit needed. Never share the raw files or train AI on them | Mahony full film, `sound/fable_v14.py` |
-| Versilian Community Sample Library (VCSL) | [github.com/sgossner/VCSL](https://github.com/sgossner/VCSL); `sampler.py` in the SquidSat project fetches only the files it needs | Marimba, piano, harp, glockenspiel, vibraphone, tubular bells, timpani, claps, shakers, frame drum, cajon, cymbals, wine glasses, woodblock, thumb pianos (up to 0.6 semitone off, so measure them) | CC0 | SquidSat Mission; SquidSat bus short |
-| VSCO 2 Community Edition | [github.com/sgossner/VSCO-2-CE](https://github.com/sgossner/VSCO-2-CE), fetched the same way | Violin, viola and cello sections, sustained, pizzicato and spiccato, French horn, solo bass, slit drums | CC0 | SquidSat Mission; SquidSat bus short |
+| Versilian Community Sample Library (VCSL) | [github.com/sgossner/VCSL](https://github.com/sgossner/VCSL); `sampler.py` in the SquidSat project fetches only the files it needs | Marimba, piano, harp, glockenspiel, vibraphone, tubular bells, timpani, claps, shakers, frame drum, cajon, cymbals, wine glasses, woodblock, thumb pianos (up to 0.6 semitone off, so measure them) | CC0 | SquidSat Mission; SquidSat bus short; Hinds' Feet on High Places |
+| VSCO 2 Community Edition | [github.com/sgossner/VSCO-2-CE](https://github.com/sgossner/VSCO-2-CE), fetched the same way | Violin, viola and cello sections, sustained, pizzicato and spiccato, French horn, solo bass, slit drums | CC0 | SquidSat Mission; SquidSat bus short; Hinds' Feet on High Places |
 
 ## Electrical
 
@@ -88,3 +90,4 @@ Passed over: the National Park Service library is public domain, but its files a
 | Synthesised score: drone, ticks, struck steel | `projects/mahony-short/film/scene/cold_music.py` | Mahony Short |
 | Synthesised nature and score: cave air, drips, wind, thunder, river, leaves, bulbuls, string pad, flute voice, harp | `projects/isaiah-9-2-a-great-light/film/scene/sound.py` | Isaiah 9:2, A Great Light |
 | Score on sampled instruments, and every effect from a struck-object model: part landings, connectors, rails, relays, board power-ups, station air, deployment, radio calls, payloads | `projects/squidsat-mission/sound/` | SquidSat Mission |
+| Score on recorded harp, strings, horn, timpani and wine glasses; synthesised wind, leaves, chickadee and hoof falls | `projects/deer-at-first-light/film/sound/` | Hinds' Feet on High Places |
