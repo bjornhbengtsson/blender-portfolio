@@ -45,25 +45,29 @@ Run `film/scene/film.py` with `blender -b -P film.py -- STAGE`, or `python film.
 
 ## Getting smarter
 
-After each film, and whenever something had to be redone:
+**Every session that uses this repo uploads what it learned here before it ends.** Do it without being asked, when the film is approved or when Bjorn wraps up, even if the film is not finished. Also do it whenever something had to be redone:
 
 1. Add a line to "Improve this next time" in the workflow: what took longest, what was redone, which stage should have caught it.
 2. Put any reusable code back into `toolkit/library/flightkit/`, with a test. Films keep their own copy, so old ones still render.
 3. Put what is left into `LESSONS.md`, by its rules.
 
-Show Bjorn these changes before pushing them.
+4. Test it (`python -m pytest toolkit` if the toolkit changed), commit, pull the latest `main`, and push to `main`. Then tell Bjorn in a few lines what was added. His approval is not needed first.
+
+This repo is public. Leave out anything private, export-controlled, under an NDA or not licensed for sharing, and ask Bjorn if unsure. If nothing new was learned, say so and push nothing. If you cannot push, send him the changed files and say they are not saved to GitHub yet.
 
 ## Finishing and publishing
 
+**Every finished film goes into the projects section, in the same style as the others.** When Bjorn approves the final film, start these steps without being asked:
+
 1. Ask Bjorn to confirm, and do not answer for him: he has the rights to everything shown; nothing is private, export-controlled or under an NDA; numbers are real or labelled as simulated.
-2. When the film is on YouTube: `python projects/project.py finish SLUG --film film/renders/final.mp4 --clips 3-6,20-24 --video URL --repo URL`. It cuts the loop and puts the project first on the main page.
-3. `python projects/project.py check`, commit, push, look at the page.
+2. Ask for the film's link (YouTube, or the video in the project's own repo). If the film was not begun with `project.py start`, run that first to make its project folder. Then run `python projects/project.py finish SLUG --film film/renders/final.mp4 --clips 3-6,20-24 --video URL --repo URL`, leaving out `--repo` if there is none. It cuts the loop and puts the project first on the main page.
+3. `python projects/project.py check`, commit, pull the latest `main`, push to `main`, and look at the page. The new card must match the ones around it: title, loop, links.
 
 ## House rules
 
 - Project cards are title, loop and links. No case studies, summaries, stills or mood boards unless Bjorn asks. Never hand-edit the cards; edit `project.json` and run `project.py build`.
 - No filler or stock-looking images. Only show work Bjorn made.
 - Renders are not committed. Scene files, storyboards and approved stills are, up to 50 MB each.
-- Push when Bjorn asks for a change to be published, not on your own.
+- Push on your own only for the two uploads above: what the session learned, and a finished film once Bjorn has approved it and answered step 1 of publishing. Push anything else when he asks.
 - Do not buy anything. Paid addons are links only.
 - After changing `toolkit/addon-notes/`, run `python toolkit/install/build_docs.py`.
