@@ -17,6 +17,8 @@ How to make an engineering film from real CAD, one approval at a time.
 
 Don't start a stage until the one before it is approved. If a later stage breaks something, go back to the cheapest stage that can fix it.
 
+A video about how a finished film was made follows [the behind the scenes workflow](BEHIND_THE_SCENES_WORKFLOW.md).
+
 ## 1. Brief
 
 Write down:
