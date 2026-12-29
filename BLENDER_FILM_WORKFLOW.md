@@ -64,6 +64,7 @@ Write down:
 
 ## 7. Final render
 
+- Choose where it runs by score, not by habit: [Where to render](guides/where-to-render.md).
 - Use Cycles with OptiX. EEVEE and Cycles light scenes differently, so render 3 Cycles stills before the full run.
 - Render numbered image files, never straight to video. A crash then costs one frame.
 - Make the script skip finished frames, so it can stop and resume.
@@ -120,3 +121,4 @@ Tell me what is missing or guessed.
 Add a line after each film: what took longest, what was redone, and which stage should have caught it.
 
 - Mahony short: on-screen words were cut after the final encode, and a callout sound went through three versions before the first one won. Approve every title at the stills stage, and pick sounds from two or three short clips, not from full films.
+- Hinds' Feet on High Places: the first storyboard was made before asking what the painting was about, and all of it was redone when the verse arrived. Ask for a painting's meaning, scripture and title in the brief.
