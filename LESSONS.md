@@ -24,6 +24,7 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - A legged walk holds up when each hoof is planted in the world and the legs bend to reach it, driven by metres walked and not by time (`scene/gait.py`, same film). Blur the skin weights over near neighbours or the haunch tears.
 - Marching-cubes shells can come out facing inward. Shading looks normal, but hair grown on them vanishes inside. Check the sign of the volume (same film).
 - When light runs on several boards and cables, give it one speed and one spacing in mm. Tuned one by one they looked hurried and mismatched (SquidSat bus short).
+- Titles can use the board's own lettering. Altium's default silkscreen font is pen strokes on a grid with capitals 6 units high, and the Gerbers hold every stroke, so letters can be read back exactly and drawn over the finished frames with no rerender (SquidSat bus short).
 
 ## Rendering
 
