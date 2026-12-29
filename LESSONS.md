@@ -20,9 +20,13 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - Script-made mountains and cliffs looked cheap at film quality. For those use real elevation data, scans or an HDRI (nature tool, December 2026).
 - A flat painting can become a 3D scene that still matches it exactly: project each cut-out layer back out from the painter's viewpoint to its own depth (The LORD is my Shepherd, `scene/2_layers.py`). Fill what was hidden by copying real strokes, and leave the figure's painted glow out of the fill.
 - Cloth wind looks dead on a fine mesh: at 9,000 vertices strengths of 40 and 160 gave the same result, 7,000 gave a gentle breeze. Aim it into the cloth, not along it (same film).
+- To match a painting in 3D, solve the camera first: turn places on the canvas into rays and stand the trees, rocks and figure where the rays land, then pick each plant from the painted colour at its spot (`where` and `paint_of` in the deer film's `scene/film.py`).
+- A legged walk holds up when each hoof is planted in the world and the legs bend to reach it, driven by metres walked and not by time (`scene/gait.py`, same film). Blur the skin weights over near neighbours or the haunch tears.
+- Marching-cubes shells can come out facing inward. Shading looks normal, but hair grown on them vanishes inside. Check the sign of the volume (same film).
 
 ## Rendering
 
+- Blender's own Python has no scipy. Work out anything that needs it once, save it as `.npz`, and test with scipy blocked before handing a film to the PC (deer film).
 - Without a GPU (Claude's cloud workspace), EEVEE is software only: a 320x180 cube took 20 s. There, run `motion --engine cycles`, or run the motion test on the laptop.
 - The built-in smoke and liquid solver aborts in the `bpy` module on 5.3.1. Use the desktop app, or the small solver in [example 11](guides/examples/11_smoke_test_stand.py).
 - Grease Pencil lines did not show in a final render through `bpy` 5.3.1. Use Freestyle, or the Line Art modifier exported to SVG.

@@ -37,6 +37,10 @@ Run `film/scene/film.py` with `blender -b -P film.py -- STAGE`, or `python film.
 - Titles live in `film/titles.json` and are drawn over the render, so changing words needs no rerender. Rerun `film.py titles` only after changing timing, camera or anchors. An anchor is an object name, such as `OBC U3` on a board. Every fact needs a `source`.
 - Altium boards: `film/tools/converters/altium/board_prep.py`, then `flightkit.board.add_board`. For another format, check `film/tools/` in earlier films before writing a converter.
 
+## Where to render
+
+Before any render of more than a few minutes, time one real frame and run `python projects/render.py decide`. It weighs the cloud chat (what Bjorn has on his phone) against his PC. Tell him the answer and the reason in one line, then go ahead; his choice wins. For the PC, `render.py handoff` prepares it: the film goes on its own branch, with a message for him to paste. The method and the weights are in [guides/where-to-render.md](guides/where-to-render.md).
+
 ## Behind the scenes
 
 - [studio/REFERENCES.md](studio/REFERENCES.md): when Bjorn gives a reference, log it under the project with what he likes about it.
@@ -68,6 +72,6 @@ This repo is public. Leave out anything private, export-controlled, under an NDA
 - Project cards are title, loop and links. No case studies, summaries, stills or mood boards unless Bjorn asks. Never hand-edit the cards; edit `project.json` and run `project.py build`.
 - No filler or stock-looking images. Only show work Bjorn made.
 - Renders are not committed. Scene files, storyboards and approved stills are, up to 50 MB each.
-- Push on your own only for the two uploads above: what the session learned, and a finished film once Bjorn has approved it and answered step 1 of publishing. Push anything else when he asks.
+- Push on your own only for the two uploads above, what the session learned and a finished film once Bjorn has approved it and answered step 1 of publishing, and for a film's own branch when handing it to the PC. Push anything else when he asks.
 - Do not buy anything. Paid addons are links only.
 - After changing `toolkit/addon-notes/`, run `python toolkit/install/build_docs.py`.
