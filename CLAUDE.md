@@ -44,6 +44,7 @@ Before any render of more than a few minutes, time one real frame and run `pytho
 ## Behind the scenes
 
 - [studio/REFERENCES.md](studio/REFERENCES.md): when Bjorn gives a reference, log it under the project with what he likes about it.
+- **Sound builds on the last film; it never starts from nothing.** Before making any sound for a film: read [studio/SOUNDS.md](studio/SOUNDS.md), open the sound script of the most recent film of the same kind (the table "Sounds that worked" there says which), and start from its sounds and recipes. Change one only to make it better, and write the better version back into that table. If a sound or pack the log names cannot be reached, stop and tell Bjorn; do not quietly synthesise a replacement. Sounds whose licence allows sharing (CC0) go in `studio/sound-kit/`, so every session has them.
 - [studio/SOUNDS.md](studio/SOUNDS.md): look here first for sound. Log every pack or sound that is tried and liked, with its licence and where it was used. Never publish one marked `check`. Audio files go in `studio/sounds/`, which git ignores.
 - Keep both off the main README and the project cards.
 

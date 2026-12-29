@@ -1,4 +1,7 @@
-"""Sound effects for the SquidSat film: mechanical, electrical, station and space. All synthesised here.
+"""Sound effects for the SquidSat film: mechanical, electrical, station and space.
+
+Built on the Squid Debugger film's sounds (film/sound/score.py in the squid-debugger repo): its SFX Kit latches, switches and
+locks for every part and mechanism, and its travelling mains hum and fizz for current in the traces. The rest is synthesised here.
 
 Times come from the cue list (minutes:seconds:frames at 30 fps) and from measuring the picture itself:
 motion.npy holds how much each frame differs from the one before, so parts land when the picture moves.
@@ -23,7 +26,7 @@ ROUTE = {  # layer: (dry, room send, void send)
     "station": (1.0, 0.0, 0.0), "space": (1.0, 0.0, 0.25), "stars": (0.7, 0.0, 0.9), "deploy": (1.0, 0.0, 0.10), "radio": (1.0, 0.0, 0.40),
     "payload": (1.0, 0.10, 0.20), "zoom": (1.0, 0.05, 0.18),
 }
-GAIN = {"electric": 2.0, "payload": 0.62, "zoom": 0.8, "mech": 1.8, "deploy": 1.8}                    # balance found by measuring the mix against the score
+GAIN = {"electric": 2.0, "payload": 0.62, "zoom": 0.8, "mech": 1.1, "deploy": 1.0}                    # balance found by measuring the mix against the score
 LY = {k: np.zeros((N, 2), dtype=np.float32) for k in ROUTE}
 
 
@@ -44,16 +47,29 @@ def modal(freqs, amps, t60s, dur, vel=0.7, hard=0.9):
     return y
 
 
+# ---------------------------------------------------------------- recordings: the SFX Kit, as the Squid Debugger film used it
+import soundfile as _sf
+from scipy.signal import resample_poly as _rsp
+from sampler import ROOT as _ROOT
+_kit = {}
+
+
+def kit(name, rate=1.0):
+    """One recording from the SFX Kit (CC0), mono, peak 1, played faster or slower by rate."""
+    if name not in _kit:
+        shared = os.path.join(HERE, "..", "..", "..", "studio", "sound-kit", name + ".wav")      # the portfolio's shared CC0 kit
+        x, sr = _sf.read(shared if os.path.exists(shared) else os.path.join(_ROOT, "sfxkit", name + ".wav")); x = x.mean(1) if x.ndim > 1 else x
+        g = int(np.gcd(sr, SR)); x = _rsp(x, SR // g, sr // g); _kit[name] = x / np.abs(x).max()
+    x = _kit[name]
+    if rate == 1.0: return x.copy()
+    return np.interp(np.arange(0, len(x) - 1, rate), np.arange(len(x)), x)
+
+
 def smd(size=0.2, vel=0.7):
-    """A surface-mount part seating on FR4: the part's own bright body, the board answering lower, sometimes a second pad. Mono."""
-    base = rs.uniform(4500, 8000) * (1.15 - 0.9 * size); r = np.array([1, 1.47, 2.09, 2.83, 3.9]) * rs.uniform(0.94, 1.06, 5)
-    dur = 0.04 + 0.08 * size
-    x = modal(base * r, [1, .7, .5, .35, .2], (0.006 + 0.03 * size) / r, dur, vel)
-    fb = rs.uniform(650, 1400) * (1.2 - 0.7 * size)
-    x += (0.15 + 0.9 * size) * modal(fb * np.array([1, 1.62, 2.31, 3.4]), [1, .6, .45, .3], [0.022, 0.015, 0.011, 0.008], dur, vel, 0.5)
-    k = int(0.0007 * SR); x[:k] += band(noise(k), 5000, None) * np.hanning(2 * k)[k:] * 0.6 * vel * np.abs(x).max()
-    if rs.uniform() < 0.35:
-        d = int(rs.uniform(0.003, 0.009) * SR); x[d:] += 0.5 * x[:-d]
+    """A part seating on the board: a soft latch click or a light switch, smaller parts pitched higher (Squid Debugger's rain of parts). Mono."""
+    r = rs.uniform(0.86, 1.22) * (1.25 - 0.4 * min(size, 1.0))
+    x = kit("click-latch-soft" if rs.uniform() < 0.55 else "mechanical-switch-light", r)
+    if vel < 0.45: x = band(x, None, 2500 + 9000 * vel)                  # a gentle landing is duller
     return peak(fade(x, 0.0001, 0.003))
 
 
@@ -80,31 +96,28 @@ def rail(f0, t60=0.5, vel=0.85, thud=110.0):
 
 
 def connector(vel=0.8, tok=220.0):
-    """Two board connectors mating: pins scrape in, the plastic snaps, the board says 'tok'. Mono."""
-    ns = int(rs.uniform(0.06, 0.09) * SR); n = ns + int(0.16 * SR); x = np.zeros(n)
-    sc = bp(noise(ns + 200), rs.uniform(2500, 5000), 2.0)[200:]; env = np.zeros(ns)
-    for i in np.sort(rs.randint(0, ns, rs.randint(20, 40))): env[i:i + 70] += rs.uniform(0.3, 1) * np.hanning(140)[70:70 + len(env[i:i + 70])]
-    x[:ns] += sc * env * np.linspace(0.2, 1, ns) * 0.35
-    snap = modal(np.array([1100, 1900, 2700, 4300]) * rs.uniform(0.92, 1.08), [1, .8, .6, .5], [0.025] * 4, 0.12, vel)
-    x[ns:ns + len(snap)] += snap; c = int(0.001 * SR); x[ns:ns + c] += noise(c) * np.linspace(0.5, 0, c)
-    t = np.arange(n - ns) / SR; x[ns:] += 0.5 * np.sin(TAU * tok * t) * np.exp(-6.91 * t / 0.06)
-    return peak(x), ns / SR                                              # the clip, and how long the scrape lasts before the snap
+    """A connector or large part seating: heavy latch with a light switch on top (Squid Debugger's J and P parts). Mono."""
+    r = rs.uniform(0.86, 1.22); lead = 0.01
+    a = kit("mechanical-latch-heavy", r * 1.15); b = kit("mechanical-switch-light", r)
+    x = np.zeros(len(a) + int(lead * SR)); x[:len(a)] += a; i = int(lead * SR); x[i:i + len(b)] += b
+    return peak(x), lead
 
 
 def latch(vel=0.8):
-    """Preload click, hard snap, and the little spring singing after it. Mono."""
-    n = int(0.12 * SR); x = np.zeros(n); a = smd(0.4, 0.3); x[:len(a)] += a * 0.3
-    i = int(rs.uniform(0.022, 0.030) * SR); b = smd(0.5, vel); x[i:i + len(b)] += b[:n - i]
-    tz = modal(rs.uniform(5000, 8000, 5), [1, .8, .7, .5, .4], [0.015] * 5, 0.05, vel); x[i:i + len(tz)] += tz * 0.25
-    return peak(x)
+    """A latch closing: the heavy latch recording, or the light one for small mechanisms. Mono."""
+    return peak(kit("mechanical-latch-heavy" if vel >= 0.85 else "mechanical-latch-light", rs.uniform(0.92, 1.18)))
+
+
+def lock(rate=0.8):
+    """The heaviest seat: the lock recording slowed, a latch just after (Squid Debugger's Pico). Mono."""
+    a = kit("mechanical-lock-heavy", rate); b = kit("mechanical-latch-heavy", 1.0); i = int(0.08 * SR)
+    x = np.zeros(max(len(a), i + len(b))); x[:len(a)] += a; x[i:i + len(b)] += 0.55 * b
+    return peak(band(x, 120, None))                                      # the click and the body, not the thump under it
 
 
 def relay():
     """Coil 'thup', then the armature bouncing on its contact. Mono."""
-    n = int(0.09 * SR); t = np.arange(n) / SR; x = 0.6 * np.sin(TAU * 150 * t) * np.exp(-t / 0.012); i = 0
-    for k in range(rs.randint(2, 4)):
-        c = smd(0.3, 0.7 * 0.6 ** k); x[i:i + len(c)] += c[:n - i] * 0.8 ** k; i += int(rs.uniform(0.004, 0.009) * SR)
-    return peak(x)
+    return peak(kit("mechanical-switch-heavy", rs.uniform(0.95, 1.25)))
 
 
 # ---------------------------------------------------------------- air and motors
@@ -269,8 +282,7 @@ def title_on(T, k):
     T = T + 0.13                                                          # the text starts writing four frames after the cut
     add("electric", whoosh(0.38, 2500, 7000, 2.0, -0.8, -0.1, 1.2, 0.5, 0.0), T - 0.02, 0.22)
     for i in range(14):
-        add("electric", chirp(rs.uniform(3000, 6000), 0.004), T + 0.03 + i * 0.034 + rs.uniform(-0.004, 0.004), 0.10, -0.65 + i * 0.02)
-        add("electric", smd(0.05, 0.3), T + 0.03 + i * 0.034, D(-26), -0.65 + i * 0.02)
+        add("electric", kit("data-tick", rs.uniform(0.9, 1.3)), T + 0.03 + i * 0.034 + rs.uniform(-0.004, 0.004), 0.09, -0.65 + i * 0.02)
 
 
 def power_up(name, T, k, dur=6.0):
@@ -278,7 +290,7 @@ def power_up(name, T, k, dur=6.0):
     n = int(0.7 * SR); t = np.arange(n) / SR
     thump = soft(np.sin(TAU * np.cumsum(52 + 70 * np.exp(-t / 0.05)) / SR) * np.exp(-t / 0.16), 2.5)
     add("electric", thump, T, 0.19)
-    add("electric", charge(0.42, 110.0, 220.0, -0.6, 0.6), T - 0.02, 0.20)                  # the energise sweep
+    add("electric", band(kit("digital-power-up"), 150, None), T - 0.05, 0.16); add("electric", charge(0.42, 110.0, 220.0, -0.6, 0.6), T - 0.02, 0.06)                  # the energise sweep
     zrange = {"BATTERY": (250, 1400), "EPS": (400, 2600), "OBC": (900, 5200), "CONN": (500, 3000), "DANT": (700, 4200)}[name]
     b = 0
     st = {"BATTERY": 1.0, "OBC": 0.25}.get(name, 0.5)                    # battery in quarters, the computer in sixteenths, the rest in eighths
@@ -289,14 +301,23 @@ def power_up(name, T, k, dur=6.0):
             lo, hi = zrange[0] * rs.uniform(0.8, 1.3), zrange[1] * rs.uniform(0.7, 1.2)
             zd = {"BATTERY": (0.16, 0.30), "EPS": (0.09, 0.16), "OBC": (0.025, 0.055), "CONN": (0.07, 0.13), "DANT": (0.05, 0.11)}[name]
             zn = rs.choice({"BATTERY": (73.42, 110.0), "EPS": (110.0, 146.83), "OBC": (293.66, 440.0, 587.33), "CONN": (146.83, 220.0), "DANT": (220.0, 329.63)}[name])
-            add("electric", zip_(rs.uniform(*zd), lo, hi, p0, p1, note=zn), tb, 0.10 * (1.0 if b % 2 == 0 else 0.6))
+            add("electric", zip_(rs.uniform(*zd), lo, hi, p0, p1, note=zn), tb, 0.045 * (1.0 if b % 2 == 0 else 0.6))
         b += 1
     m = int((dur + 0.4) * SR); tm = np.arange(m) / SR; env = sm(0, 0.5, tm) * (1 - sm(dur - 0.5, dur + 0.3, tm))
     breathe = 0.75 + 0.25 * np.sin(TAU * (1 / BEAT) * tm - np.pi / 2)
     add("electric", arc(dur, 5 + 2 * k, 2 * f("D2")) * env[:int(dur * SR), None], T, 0.03)
     add("moves", whoosh(1.5, 200, 1500, 0.8, 0.0, rs.choice([-0.8, 0.8]), 2.2, 0.75, 0.9, knee=0.5)[:, :] * 1.0, T + dur - 1.45, 0.20)   # the board leaves
-    add("electric", charge(0.4, 110.0, 220.0, 0.4, -0.4, up=False), T + dur - 0.45, 0.09)                    # power down
+    add("electric", band(kit("digital-power-down"), 150, None), T + dur - 0.75, 0.07)                    # power down
 
+    wave = 4 * BEAT; w = 0
+    while w * wave < dur - 0.2:
+        wn = int(min(wave, dur - w * wave) * SR); q = np.arange(wn) / SR; base = (73.42, 73.42, 110.0, 73.42, 110.0)[k]
+        swell = sm(0, 0.7, q) * np.exp(-q / 1.5) * (1 - sm(wn / SR - 0.15, wn / SR, q))
+        hum = sum(np.sin(TAU * base * h * q + h) / h ** 1.1 for h in (1, 2, 3, 4, 6, 8))
+        fizz = band(noise(wn), 2600, 8000) * (0.5 + 0.5 * np.sign(np.sin(TAU * base * q)))
+        d = 1 if w % 2 == 0 else -1
+        add("electric", pan((hum * 0.055 + band(fizz, None, 5200) * 0.045) * swell, np.linspace(0.85 * d, -0.85 * d, wn)), T + w * wave, 1.7)
+        w += 1
     if name == "BATTERY":                                               # cells: a deep slow throb, a charge whine climbing, six cells balancing
         x = soft(np.sin(TAU * 55 * tm) * 1.6, 2.0) * breathe * env
         add("electric", x, T, 0.055)
@@ -321,7 +342,7 @@ def power_up(name, T, k, dur=6.0):
         kk = 0; tb = T + 0.6
         while tb < T + 5.6:
             if rs.uniform() < 0.75:
-                add("electric", chirp(rs.uniform(2500, 7500), rs.uniform(0.002, 0.004)), tb, 0.085 * rs.uniform(0.5, 1), rs.uniform(-0.8, 0.8))
+                add("electric", kit("data-tick", rs.uniform(0.8, 1.6)), tb, 0.085 * rs.uniform(0.5, 1), rs.uniform(-0.8, 0.8))
             if kk % 4 == 0: add("electric", smd(0.05, 0.5), tb, D(-22), 0.5)                         # the clock
             if kk % 16 == 8: add("electric", bitnoise(0.12, 3400), tb, 0.05, -0.4)
             tb += BEAT / 8; kk += 1
@@ -359,9 +380,11 @@ def assembly():
 
     for k, (name, t0, T) in enumerate(BOARDS):
         a, b, bigs = LAND[name]; land_parts(name, a, b, bigs)
-        if k: add("moves", whoosh(1.6, 180, 1200, 0.8, rs.choice([-0.8, 0.8]), 0.0, 1.6, 0.5, 0.9, knee=0.3), t0 + 0.27, 0.26)   # the next bare board swings in
+        if k:                                                           # the next bare board swings in: the debugger film's reverse whoosh into a slow one
+            sd = rs.choice([-0.7, 0.7]); rv = kit("reverse-whoosh-long-soft")
+            add("moves", rv, t0 + 0.95 - len(rv) / SR, 0.10, sd); add("moves", kit("whoosh-slow-soft"), t0 + 0.55, 0.16, sd * 0.3)
         if name == "DANT":                                              # two board-size plates meet, then the board keeps turning
-            add("parts", rail(260, 0.3, 0.8), 39.36, D(-6)); add("moves", whoosh(0.8, 250, 1200, 1.0, -0.4, 0.4, 1.5, 0.5, 0.6), 39.4, 0.35)
+            add("parts", lock(1.0), 39.36 - 0.03, D(-7), 0.0); add("moves", whoosh(0.8, 250, 1200, 1.0, -0.4, 0.4, 1.5, 0.5, 0.6), 39.4, 0.35)
         title_on(T, k); power_up(name, T, k)
 
     # --- 0:46 the long pull-back: all five boards
@@ -369,12 +392,13 @@ def assembly():
     for i in range(5):
         add("moves", whoosh(0.6, 300, 1300, 1.5, 0, (-0.7, 0.5, -0.3, 0.7, 0.0)[i], 2, 0.6, 0.8, knee=0.5), 46.9 + i * 0.45, 0.45)
     # --- 0:50 the boards slide together into one stack
-    add("moves", whoosh(3.3, 200, 900, 1.0, -0.3, 0.3, 1.5, 0.8, 0.8), 50.3, 0.15)
+    add("moves", whoosh(3.3, 200, 900, 1.0, -0.3, 0.3, 1.5, 0.8, 0.8), 50.3, 0.12)
+    for i in range(4): add("mech", band(kit("mechanical-slider-light", 0.55), None, 5000), 52.3 + 0.38 * i, D(-24 + 2 * i), -0.3 + 0.2 * i)
     for tm in np.sort(rs.uniform(52.6, 53.7, 7)):                        # pins finding their sockets as the gaps close
         add("mech", smd(0.15, 0.4), tm, D(-27 + 4 * (tm - 52.0) / 1.7), rs.uniform(-0.4, 0.4))
     for i, tm in enumerate(STACK_FLAM):                                   # four connectors seat almost together
         c, lead = connector(0.85, 190 + 20 * i); add("mech", c, tm - lead, D(-10 + 0.7 * i), -0.2 + 0.13 * i)
-    c, lead = connector(0.95, 150); add("mech", c, STACK_LOCK - lead, D(-5), 0.0); add("mech", latch(0.9), STACK_LOCK + 0.01, D(-9), 0.0)
+    add("mech", lock(0.9), STACK_LOCK - 0.03, D(-5), 0.0)
     # --- 0:54 wires climb, without stopping, to 1:05: a wire drawn through a grommet, one red (left), one white (right)
     for wi, pp in enumerate((-0.45, 0.45)):                               # a soft sleeve sliding: breath-like, rising, never ratcheting
         dur = 10.9; n = int(dur * SR); u = np.arange(n) / n
@@ -388,19 +412,18 @@ def assembly():
     for i in range(4):
         p = (-0.8, 0.8, -0.4, 0.4)[i]; add("moves", whoosh(0.85, 1500, 5200, 3.0, p, p * 0.3, 2.0, 0.8, 0.3, knee=0.4), 58.03 + 0.05 * i, 0.34)
     for i, tm in enumerate(RAILS):
-        add("mech", rail(1250 + 170 * i, 0.16 + 0.02 * i, 0.75, 240), tm, D((-11, -10, -9, -8)[i]), (-0.6, 0.6, -0.3, 0.3)[i] * 0 if False else None); add("mech", latch(0.8), tm + 0.004, D(-12), (-0.6, 0.6, -0.3, 0.3)[i])
+        add("mech", lock(1.0 + 0.06 * i), tm, D(-8), (-0.6, 0.6, -0.3, 0.3)[i])
     for tm in (59.08, 59.22):                                             # the rods run home
         add("mech", whoosh(0.22, 2500, 6000, 2.0, -0.3, 0.3, 2.0, 0.8, 0.0), tm, 0.10); add("mech", smd(0.3, 0.6), tm + 0.22, D(-16), 0)
-    add("mech", rail(820, 0.28, 0.9, 190), PAYLOAD_SEAT, D(-7)); add("mech", latch(0.9), PAYLOAD_SEAT + 0.006, D(-9), 0.0)
+    add("mech", lock(0.8), PAYLOAD_SEAT - 0.03, D(-5), 0.0)
     for i, tm in enumerate(DROPS):
         p = (-0.4, 0.3, -0.2, 0.4)[i]
         c, lead = connector(0.6, 150 + 15 * i); add("mech", c, tm - lead, D(-11), p)
-        add("mech", rail(900 + 130 * i, 0.15, 0.5, 160), tm, D(-14))
     # --- 1:02 solar panels slide in from the sides and close, one after another
     for i, tcl in enumerate(PANEL_CLOSE):
         p = (-0.9, 0.9, -0.6, 0.6, 0.0)[i]
         add("moves", whoosh(1.0, 300, 1800, 1.0, p, p * 0.15, 1.6, 0.85, 0.4, knee=0.3), tcl - 0.95, 0.24)
-        add("mech", rail(1700 + 160 * i, 0.09, 0.7, 320), tcl, D(-13)); add("mech", latch(0.9), tcl + 0.012, D(-6 + 0.3 * i), p * 0.4)   # a crisp snap, no body
+        add("mech", latch(0.9), tcl, D(-6 + 0.3 * i), p * 0.4); add("mech", kit("mechanical-switch-light", rs.uniform(0.9, 1.1)), tcl + 0.012, D(-10), p * 0.4)
     # --- 1:06 hero: light gleams across the cells
     add("electric", resonators(int(0.6 * SR), [f("A7"), f("D8")], 25, 0.02) * (np.hanning(int(0.6 * SR)) ** 2)[:, None], 66.33, 0.07)   # the flare
     n = int(4.2 * SR); u = np.arange(n) / n
@@ -501,14 +524,14 @@ def orbit():
         x *= (1 - 0.55 * np.exp(-t / 1.0) * (0.5 + 0.5 * np.sin(ph)))
         for dly in (0.12, 0.31, 0.55):                                  # the tape buckling back: 'pock'
             c = smd(0.6, 0.4); j = int(dly * SR); x[j:j + len(c)] += c * 0.3
-        add("deploy", x, tm, D(-13), p); add("deploy", latch(0.8), tm, D(-12), p)
+        add("deploy", x, tm, D(-20), p); add("deploy", latch(0.8), tm, D(-8), p)
     # 1:37:06 four solar panels swing open on spring hinges; 1:37:21 they hit their stops and the body kicks
     n = int((PANEL_STOP - PANEL_SWING + 0.05) * SR); u = np.arange(n) / n
     crk = svf(noise(n), 300 + 500 * u + 80 * np.sin(TAU * 9 * u), 14, "bp") * (0.3 + 0.7 * u)
     add("deploy", smd(0.6, 0.6), PANEL_SWING, D(-14), 0.0); add("deploy", peak(crk), PANEL_SWING, D(-20), 0.0)
     for i in range(4):
         tm = PANEL_STOP + (-0.03, 0.0, 0.025, 0.05)[i]; p = (-0.7, 0.7, -0.35, 0.35)[i]; f0 = 950 + 110 * i
-        add("deploy", plate(f0, 0.22, 0.5, 0.9), tm, D(-10), p); add("deploy", latch(0.9), tm, D(-9), p)
+        add("deploy", plate(f0, 0.22, 0.5, 0.9), tm, D(-18), p); add("deploy", latch(0.9), tm, D(-6), p)
         add("deploy", plate(f0, 0.15, 0.3, 0.5), tm + 0.06, D(-19), p)                                 # bounce
         tr = tm + 0.11; gap = 0.07
         for j in range(rs.randint(5, 9)):                                # rattle, quickening as it dies

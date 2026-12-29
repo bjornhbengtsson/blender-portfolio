@@ -6,11 +6,27 @@ Audio files go in `studio/sounds/` on your own computer. Git ignores that folder
 
 **Licence** says what is allowed, read from the pack's own licence. Until that is done, write `check` and keep the sound out of anything published.
 
+## Sounds that worked: start here
+
+Every new film starts from these and improves on them. When a film makes one better, change the row. The CC0 recordings they use are in `studio/sound-kit/`.
+
+| For | Sound | Recipe, and where it is |
+|---|---|---|
+| Small parts landing on a board | `click-latch-soft` or `mechanical-switch-light`, smaller parts pitched higher, each at its own place left to right | `smd` in `projects/squidsat-mission/sound/fx.py`; first made in `film/sound/score.py` of the squid-debugger repo |
+| Connectors and large parts seating | `mechanical-latch-heavy` pitched up 15%, with `mechanical-switch-light` 10 ms later | `connector`, same file |
+| The heaviest seat (processor, payload, stack locking, rails) | `mechanical-lock-heavy` slowed to 0.8, then `mechanical-latch-heavy` | `lock`, same file. No sub-bass under it: Bjorn hears that as a dull thud |
+| Latches, hinges, solar panels, antennas | `mechanical-latch-heavy` or `-light`; a short bright ring at most, never a boom | `latch`, same file |
+| Current in the traces | Mains hum (73 Hz and harmonics 2, 3, 4, 6, 8) plus a fizz of 2.6 to 8 kHz noise gated at the mains rate, travelling with the light, swelling for 0.7 s and dying over 1.5 s on each wave | `power_up` in the same file; first made in the squid-debugger score. Bjorn's favourite. Pitch must not slide, or it sounds slimy |
+| A board powering up, a title typing on | `digital-power-up`, `digital-power-down`, `data-tick` | `power_up` and `title_on`, same file |
+| A board or camera swinging past | `reverse-whoosh-long-soft` into `whoosh-slow-soft`, quiet | `assembly`, same file |
+| Mission score | French horns and violins on the theme, celli off the string in 3+3+2, timpani, piano. No glockenspiel, chimes, tambourine or shaker: they sound like Christmas | `projects/squidsat-mission/sound/music.py` |
+| Dark synth score, horn call A D E | Synthesised horn, pads and sub | `film/sound/score.py` in the squid-debugger repo; `projects/mahony-short/film/scene/cold_music.py` |
+
 ## Packs
 
 | Pack | Get it | Good for | Licence | Used in |
 |---|---|---|---|---|
-| SFX Kit by Wyzowl, 320 sounds | `npx sfx-brain-kit@1.0.1 add NAME --out FOLDER` ([site](https://sfx-brain.vercel.app)) | Latches, switches, impacts, whooshes, digital | CC0 | Mahony full film, an earlier soundtrack |
+| SFX Kit by Wyzowl, 320 sounds | `npx sfx-brain-kit@1.0.1 add NAME --out FOLDER` ([site](https://sfx-brain.vercel.app)) | Latches, switches, impacts, whooshes, digital | CC0 | Mahony full film, an earlier soundtrack; Squid Debugger Assembly; SquidSat Mission |
 | Nature Sounds, 99Sounds, 83 recordings | [99sounds.org](https://99sounds.org/nature-sounds/), 24-bit WAV, 2.9 GB | Wind, rain, rivers, forest, insects, recorded in Taiwan | [Free in films](https://99sounds.org/license/), no credit needed. Never share the raw files |  |
 | Drones, 99Sounds, 50 sounds | [99sounds.org](https://99sounds.org/drones/), 24-bit WAV, 757 MB | Beds under space and night shots | [Free in films](https://99sounds.org/license/), no credit needed. Never share the raw files |  |
 | Sonniss GDC Game Audio Bundle, a new one most years | sonniss.com; which year was used is not recorded. [2026 bundle](https://gdc.sonniss.com/) | Field recordings, machines, ambience | [Free in films](https://sonniss.com/gdc-bundle-license), no credit needed. Never share the raw files or train AI on them | Mahony full film, `sound/fable_v14.py` |

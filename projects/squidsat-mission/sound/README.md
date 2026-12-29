@@ -1,6 +1,6 @@
 # Sound for SquidSat Mission
 
-The whole soundtrack is made by these scripts: an original score and every effect. Nothing is taken from a sound-effect pack or from another piece of music. The picture is in [squidsat-showcase](https://github.com/bjornhbengtsson/squidsat-showcase).
+The whole soundtrack is made by these scripts: an original score and every effect. The effects build on the Squid Debugger film's sounds: its SFX Kit latches, switches and locks (CC0, in `studio/sound-kit/`) and its hum-and-fizz current. No music is taken from anywhere. The picture is in [squidsat-showcase](https://github.com/bjornhbengtsson/squidsat-showcase).
 
 ## Build it
 
@@ -20,7 +20,7 @@ Set `SQUIDSAT_SAMPLES` to keep the recordings somewhere else.
 | File | Does |
 |---|---|
 | `music.py` | The score. Piano, French horns, strings, celli off the string, timpani, harp, marimba and hand percussion are real recordings; pad, bass, voices and lead are synthesised |
-| `fx.py` | Every effect, on a struck-object model: parts landing, connectors, rails, relays, each board's power-up, the station, deployment, radio, payloads |
+| `fx.py` | Every effect: recorded latches and switches for parts, connectors, rails and panels; hum and fizz for current; synthesised station, deployment, radio and payloads |
 | `parts.json` | When each of the film's 1,025 parts lands, its size and side, from the scene script. Each one gets its own click |
 | `motion.npy` | How much each frame differs from the last, so moves sound when the picture moves |
 | `sampler.py`, `inst.py`, `dsp.py` | Sample player with per-recording tuning, synth voices, filters and reverb |
@@ -36,4 +36,4 @@ Set `SQUIDSAT_SAMPLES` to keep the recordings somewhere else.
 
 ## Credits
 
-Recordings: [Versilian Community Sample Library](https://github.com/sgossner/VCSL) and [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), both CC0. The film's reference tracks were used for mood only: no melody, recording or sample comes from them.
+Recordings: [Versilian Community Sample Library](https://github.com/sgossner/VCSL) and [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), both CC0. Effects: SFX Kit by Wyzowl, CC0. The film's reference tracks were used for mood only: no melody, recording or sample comes from them.

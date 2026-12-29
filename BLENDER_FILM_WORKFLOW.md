@@ -73,6 +73,7 @@ Write down:
 ## 8. Audio
 
 - Start only when the picture is locked.
+- Start from the last film's sounds: "Sounds that worked" in [studio/SOUNDS.md](studio/SOUNDS.md) lists each one with the script that makes it. Reuse them first, improve what falls short, and write the improvement back.
 - Export the time of every event (part lands, title types, cut to black) from the timing table, so sounds hit on the exact frame.
 - Order: silence, then effects, then music.
 
@@ -124,4 +125,5 @@ Add a line after each film: what took longest, what was redone, and which stage 
 - Hinds' Feet on High Places: the first storyboard was made before asking what the painting was about, and all of it was redone when the verse arrived. Ask for a painting's meaning, scripture and title in the brief.
 - SquidSat Mission (sound): the first score was all synthesiser and was rewritten on recorded instruments, and the effects were re-timed once the scene script's own list of part landings was found. Start from real instruments, and export every event time from the scene script before any sound is made.
 - SquidSat Mission (sound, after Bjorn's review): traces sounded slimy because their pitch slid, big bass thuds were put on every light mechanism, and bells and shakers made the ending sound like Christmas. Electricity is a hard-edged buzz on one note; springs, hinges and panels click and never thud; a mission score is horns, low strings and timpani.
+- SquidSat Mission (sound, second review): every effect had been synthesised from nothing although the Squid Debugger film already had latches, part landings and trace sounds Bjorn liked. They were swapped in afterwards. Open the last film's sound script before making a single sound.
 - SquidSat bus short: the speed of the current was redone twice, and each time meant a new 25 minute motion pass. Settle speeds on a 3 second clip of one shot before the full motion test. Making the film an exact number of music bars let it loop and put the plugs on the beat.
