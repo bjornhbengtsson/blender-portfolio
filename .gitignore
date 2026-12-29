@@ -8,3 +8,6 @@ Thumbs.db
 /out/
 /guides/img/
 /studio/sounds/
+
+# Renders of any film, even when its own .gitignore is on another branch
+projects/*/film/renders/

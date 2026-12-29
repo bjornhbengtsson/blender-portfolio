@@ -36,7 +36,7 @@ Tell Bjorn the answer in one line with the reason, then go ahead. If he picks th
 
 1. **Test three stills in the cloud** at full size, and fix what they show. It is the last cheap moment.
 2. `python projects/render.py handoff SLUG --frames N --size WxH --fps 30 --untested "..."`. It runs the film with only what Blender's own Python has, then writes `HANDOFF.md` and `RENDER.bat` and prints the rest. If the film draws something over the frames, such as a verse, put that step in `RENDER.bat`.
-3. **Put it on its own branch**, named after the film. `main` and the portfolio page stay as they are until he approves the final film. Bjorn agreed to this on 28 December 2026, so pushing that branch needs no new yes. It is public: leave out anything private, export-controlled or not his, and in that case copy the files straight to the PC instead.
+3. **Put it on its own branch**, named after the film. Add files by name, never `git add -A`, and read the list before committing. `main` and the portfolio page stay as they are until he approves the final film. Bjorn agreed to this on 28 December 2026, so pushing that branch needs no new yes. It is public: leave out anything private, export-controlled or not his, and in that case copy the files straight to the PC instead.
 4. **Clone the branch into an empty folder and run `film.py check`** there. That shows nothing was left out.
 5. If the PC is linked to the chat, copy the film to `D:\blender-portfolio\projects\SLUG\film` too, and list the folder afterwards: a copy can stop partway. Never copy over a film while it renders.
 6. **Give him the message to paste** into Claude Code on the PC, and say `RENDER.bat` does the same with a double-click. Say plainly that nothing is rendering until he does one of them.
