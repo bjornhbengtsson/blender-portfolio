@@ -23,9 +23,12 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - To match a painting in 3D, solve the camera first: turn places on the canvas into rays and stand the trees, rocks and figure where the rays land, then pick each plant from the painted colour at its spot (`where` and `paint_of` in the deer film's `scene/film.py`).
 - A legged walk holds up when each hoof is planted in the world and the legs bend to reach it, driven by metres walked and not by time (`scene/gait.py`, same film). Blur the skin weights over near neighbours or the haunch tears.
 - Marching-cubes shells can come out facing inward. Shading looks normal, but hair grown on them vanishes inside. Check the sign of the volume (same film).
+- When light runs on several boards and cables, give it one speed and one spacing in mm. Tuned one by one they looked hurried and mismatched (SquidSat bus short).
 
 ## Rendering
 
+- Stars for a moving camera: render with `film_transparent`, save the camera matrix per frame, and draw them in 2D behind the picture at real depths. They stay sharp, survive the denoiser and can change without a rerender (SquidSat bus short).
+- A long cloud render survived a session restart because frames are numbered and finished ones are skipped. Work out title anchors in a separate pass without rendering: they are otherwise saved only at the very end (same film).
 - Blender's own Python has no scipy. Work out anything that needs it once, save it as `.npz`, and test with scipy blocked before handing a film to the PC (deer film).
 - Without a GPU (Claude's cloud workspace), EEVEE is software only: a 320x180 cube took 20 s. There, run `motion --engine cycles`, or run the motion test on the laptop.
 - The built-in smoke and liquid solver aborts in the `bpy` module on 5.3.1. Use the desktop app, or the small solver in [example 11](guides/examples/11_smoke_test_stand.py).

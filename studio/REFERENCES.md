@@ -13,6 +13,12 @@ Newest project first. **Take** is the one thing to learn from it: camera, light,
 | How to create a Realistic Forest in Blender, Covingsworth | [YouTube Short](https://www.youtube.com/watch?v=Ou-uFt7mGY0) | Step by step nature scene: light through mist, dense ground cover |
 | Environment course, Blender and World Creator, roe.num77 | [YouTube](https://www.youtube.com/watch?v=jRh_J9Spphk) | Placing plants by zone, such as along a shoreline. A preview; the full tutorial needs a paid membership |
 
+## Squid Debugger, SquidSat bus short
+
+| Reference | Link | Take |
+|---|---|---|
+| Amaze Amaze Amaze (Life on Erid), Daniel Pemberton, *Project Hail Mary* | [YouTube](https://www.youtube.com/watch?v=ecy17Wi7nHM) | Wood, glass, claps and warm strings; joyful. Mood only, no melody or recording |
+
 ## Isaiah 9:2, A Great Light
 
 | Reference | Link | Take |
