@@ -18,5 +18,8 @@ d.line([(x, y + 14), (x, y + lh - 14)], fill=(255, 255, 255, 150), width=2); d.t
 card.save(OUT + ".png")
 ff = imageio_ffmpeg.get_ffmpeg_exe()
 subprocess.run([ff, "-y", "-v", "error", "-i", SRC, "-loop", "1", "-framerate", "30", "-i", OUT + ".png", "-filter_complex",
-                "[1:v]format=rgba,fade=t=in:st=170.8:d=0.35:alpha=1[c];[0:v][c]overlay=0:0:enable='gte(t,170.8)':shortest=1,format=yuv420p[v]",
+                # the lit logo (0.8 to 1.8 s) plays 3.2 times slower, so the picture rests on it 2.2 s longer; every later time moves by 2.2 s
+                "[0:v]split=3[p0][p1][p2];[p0]trim=0:0.8,setpts=PTS-STARTPTS[a];[p1]trim=0.8:1.8,setpts=(PTS-STARTPTS)*3.4,minterpolate=fps=30:mi_mode=blend[b];"
+                "[p2]trim=start=1.8,setpts=PTS-STARTPTS[c0];[a][b][c0]concat=n=3:v=1:a=0,fps=30[h];"
+                "[1:v]format=rgba,fade=t=in:st=173.0:d=0.35:alpha=1[c];[h][c]overlay=0:0:enable='gte(t,173.0)':shortest=1,format=yuv420p[v]",
                 "-map", "[v]", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-r", "30", OUT], check=True)

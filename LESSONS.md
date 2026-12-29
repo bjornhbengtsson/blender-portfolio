@@ -51,6 +51,7 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - Music has to keep a beat through every transition, and a cut to black should not cut the music: let it ring and carry one note and the pulse across.
 - Do not end the first half on the home chord with everything playing. It sounds like the film is over. Land the melody over a different chord, stop the theme one note short, and bring the home chord in the next scene.
 - A sound that worked in an earlier film must be played the way that film played it. The same recordings with an added filter and an air sound before them were not "the same sound".
+- To hold a shot longer after the sound is finished, slow it by a whole bar of the music and move the soundtrack by the same bar, then write new music for the gap. Measure the new picture against the old at three places: a slowed clip came out six frames short the first time.
 
 ## Publishing
 

@@ -689,8 +689,33 @@ def ending():
 
 
 # =================================================================================================== render
-def render():
-    assembly(); orbit(); payloads(); ending()
+HOLD = 2.2      # seconds the picture now rests on the lab's logo before the film proper: one bar. build.py puts the prelude in front.
+
+
+def prelude():
+    """The lab's logo comes up out of the dark and is held. One deep hit as it lights, an open fifth in the low brass and strings that
+    grows for a whole bar, timpani rolling up under it, and it lands on the film's first downbeat (HOLD + 0.22 s), where the band comes in.
+    Times here are seconds from the very start of the film."""
+    T1 = HOLD + 0.22
+    boom(0.22, 0.46, 44, 1.8, 4.5); H("kick", "bd_big", 0.22, 0.34, loose=0); timp(0.22, "D", 0.16)
+    P("piano", PNO, "D1", 0.22, 6.0, 0.12, 0.9, loose=0); P("piano", PNO, "D2", 0.22, 6.0, 0.10, 0.85, loose=0)
+    add("pad", inst.pad([f("D2"), f("A2"), f("D3")], HOLD + 0.6, 1.4, 1.2, 800, 4), 0.2, 0.20)
+    strs([f("D2"), f("A2"), f("D3"), f("A3")], 0.3, HOLD + 0.2, 0.075, 1.9, 0.5, 0.6, 0.4, 3000)                  # low strings growing the whole bar
+    strs([f("D4"), f("A4")], 1.1, HOLD - 0.7, 0.05, 1.2, 0.4, 0.65, 0.3, 3600)                                    # violins join on the same fifth
+    horns([f("D2"), f("A2")], 0.3, HOLD + 0.1, 0.085, 0.6, 1.6, 0.4); horns([f("D3"), f("A3")], 1.0, HOLD - 0.65, 0.085, 0.7, 1.2, 0.3)   # the open fifth, low brass then horns
+    kick(1.32, 0.16)                                                                                             # the heartbeat, once, half way
+    for i, tq in enumerate((1.50, 1.72, 1.90, 2.04, 2.15, 2.24, 2.31, 2.37)): timp(tq, "D", 0.035 + 0.016 * i)   # timpani rolling up into the downbeat
+    # the downbeat itself, on top of what the film already plays there: timpani, low brass and the full chord
+    timp(T1, "D", 0.20); timp(T1, "A", 0.10); horns([f("D2"), f("A2"), f("D3"), f("F#3")], T1, 2.6, 0.085, 0.85, 0.05, 1.0)
+    strs([f("D3"), f("A3"), f("D4"), f("F#4"), f("A4")], T1, 2.8, 0.06, 0.06, 1.2, 0.75, 0.3, 3800)
+    P("piano", PNO, "D1", T1, 6.0, 0.11, 0.9, loose=0)
+
+
+def render(only_prelude=False):
+    if only_prelude:
+        for k in LY: LY[k][:] = 0
+        KICKS.clear(); prelude()
+    else: assembly(); orbit(); payloads(); ending()
     t = np.arange(N) / SR
     duck = np.ones(N)                                                   # pads and bass breathe with the drum
     for tk in KICKS:

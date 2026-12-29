@@ -32,10 +32,11 @@ Set `SQUIDSAT_SAMPLES` to keep the recordings somewhere else. `fx.py` looks ther
 
 ## Delivery, as measured
 
-- Mix, music and effects: 48 kHz, 24-bit stereo, 8,294,400 samples each (172.8 s, 5,184 frames at 30 fps), starting at 0.
+- Mix, music and effects: 48 kHz, 24-bit stereo, 8,400,000 samples each (175.0 s), starting at 0.
+- The picture rests 2.2 s longer on the lab's logo than the render from squidsat-showcase: `endcard.py` slows the lit logo, and `build.py` moves the whole soundtrack back by `music.HOLD` and puts the music's prelude in front. Every time in `music.py` and `fx.py` is still a time in the original 172.8 s picture; `analyze.py` and `short.py` also still use those times, so the Short was cut before the hold was added.
 - Music plus effects equals the mix to within one 24-bit step.
 - Mix: -14.6 LUFS, true peak -1.2 dBTP.
-- At the cut to black at 1:11 the effects stop and the music carries through: the last chord rings out, one A is held and the pulse keeps beating into orbit.
+- At the cut to black at 1:13 the effects stop and the music carries through: the last chord rings out, one A is held and the pulse keeps beating into orbit.
 
 ## Credits
 

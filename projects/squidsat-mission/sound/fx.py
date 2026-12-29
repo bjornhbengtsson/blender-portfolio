@@ -385,11 +385,7 @@ def assembly():
     # --- 0:00 the logo lights, the camera pulls back
     n = int(2.4 * SR); tt_ = np.arange(n) / SR
     add("electric", soft(np.sin(TAU * f("D2") * tt_) * 1.5, 2) * sm(0.0, 1.4, tt_) * (1 - sm(1.6, 2.4, tt_)), 0.2, 0.06, 0.0)
-    add("electric", arc(1.6, 14, 2 * f("D2")) * (sm(0, 0.2, tt_[:int(1.6 * SR)]) * (1 - sm(0.9, 1.6, tt_[:int(1.6 * SR)])))[:, None], 0.25, 0.10)
-    for i in range(5):                                                  # a lamp catching
-        add("electric", smd(0.08, 0.6), 0.24 + [0, 0.07, 0.11, 0.21, 0.38][i], D(-20), rs.uniform(-0.4, 0.4))
-    add("electric", resonators(n, [f("A6"), f("D7"), f("E7")], 30) * (sm(0.2, 1.3, tt_) * (1 - sm(1.5, 2.3, tt_)))[:, None], 0.15, 0.04)   # the logo's glow
-    add("moves", whoosh(1.9, 160, 1400, 0.9, -0.2, 0.2, 2.0, 0.55, 1.2, knee=0.4), 1.55, 0.12)
+    # no crackle, glow or whoosh here any more: Bjorn heard them as a whooshing noise. The opening belongs to the music.
 
     for k, (name, t0, T) in enumerate(BOARDS):
         a, b, bigs = LAND[name]; land_parts(name, a, b, bigs)
