@@ -6,6 +6,12 @@ Blender work by Bjorn Bengtsson: rendered films, visuals and tools.
 
 <!-- projects:start -->
 
+<h3 align="center">Hinds&#x27; Feet on High Places</h3>
+
+<p align="center"><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/deer-at-first-light/final.mp4"><img src="projects/deer-at-first-light/loop.webp" width="100%" alt="Hinds&#x27; Feet on High Places"></a><br><sub><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/deer-at-first-light/final.mp4">Watch the full film</a></sub></p>
+
+<br>
+
 <h3 align="center">SquidSat, Bare Boards to Orbit</h3>
 
 <p align="center"><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/squidsat-bare-boards-to-orbit/film.mp4"><img src="projects/squidsat-bare-boards-to-orbit/loop.webp" width="100%" alt="SquidSat, Bare Boards to Orbit"></a><br><sub><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/squidsat-bare-boards-to-orbit/film.mp4">Watch the full film</a> · <a href="https://github.com/bjornhbengtsson/squidsat-showcase">Visit the Repo</a></sub><br><sub><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/squidsat-bare-boards-to-orbit/short-tall.mp4">Tall short (44 s)</a> · <a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/squidsat-bare-boards-to-orbit/sound/README.md">How the sound was made</a></sub></p>

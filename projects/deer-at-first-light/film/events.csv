@@ -1,0 +1,13 @@
+seconds,frame,name,kind
+0.000,0,a sure foot,beat
+1.000,30,hoof on granite,event in a sure foot
+3.000,90,climbing,beat
+3.600,108,light reaches his feet,event in climbing
+7.000,210,set on high,beat
+9.000,270,last hoof set,event in set on high
+10.000,300,he looks,beat
+10.200,306,ear turns,event in he looks
+11.900,357,eyes meet,event in he looks
+13.000,390,the painting,beat
+16.000,480,verse,event in the painting
+16.400,492,painting frame,event in the painting
