@@ -2,3 +2,6 @@ renders/
 __pycache__/
 *.blend1
 *.blend2
+storyboard/raw/
+track.json
+track.log

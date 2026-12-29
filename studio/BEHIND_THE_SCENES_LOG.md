@@ -23,9 +23,19 @@ Copy this for a new one:
 
 ## Hinds' Feet on High Places, Behind the Scenes
 
-- **Status:** brief approved 29 December 2026, storyboard next
+- **Status:** brief approved 29 December 2026, picture approved, final render running
 - **Film:** [YouTube](https://youtube.com/shorts/dNuJKTEq8tg), [scene](../projects/deer-at-first-light/film)
 - **Brief:** [BRIEF.md](../projects/hinds-feet-on-high-places-behind-the-scenes/film/BRIEF.md)
-- **Length and shape:** 60 seconds, 1080 x 1920
+- **Length and shape:** 86 seconds, 1080 x 1920
 - **Inspiration shown:** Psalm 18:31-33 and Bjorn's own two lines; the painting is Bjorn's
 - **Learned so far:** two of the first on-screen lines were not quite true when checked against the scene code. "Every tree" was only the tall ones, and the canvas colour picks which plant grows, not its shade.
+- **3D view:** the hill looked like a brown sheet from outside. Cutting it down to the planted ground made a floating model in the shape of the painter's view, which became the video's best picture. It needed two extra soft lights, or the treetops vanished into the dark.
+- **How it is built:** the film's scene script is imported unchanged, and a second script adds the camera, the cut-down hill and the growth. The painting is laid over in 2D afterwards, because Blender's colour view would have changed its colours.
+- **Words:** YouTube covers the bottom fifth of a Short, so words sit above that, or at the top.
+- **Bjorn changed:** no Hebrew, and no captions explaining the lines of sight or the meadow. The pictures carry the making-of; words are for the psalm.
+- **Bjorn asked for close-ups after the motion test:** a world growing from far away was liked but not enough; people want to be down in it. Plan close shots of each thing forming from the start.
+- **Growing up close:** scaling a finished plant looks fake near the lens. `scene/grow.py` runs the film's own plant recipes again and remembers where each leaf is attached, so stems rise, leaves unfold and petals open. Rocks show the real steps: a ball, cut by planes, then weathered.
+- **Flying between small things:** glide one way past them. Circling each one made the camera whip back in between. Keep other plants away from the lens and from each flower until the camera has gone by.
+- **On this PC:** two rough renders at once fit the graphics card; three ran out of memory.
+- **Stay in it:** a wide view in the middle of the close flight broke the spell, so it went, and the lines of sight with it. Save the wide view for the end, as the payoff.
+- **Black or sky:** Bjorn chose the film's own sky over a black room once the two were shown side by side. Try the backdrop at the look test, before the motion tests.
