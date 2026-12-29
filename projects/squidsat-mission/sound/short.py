@@ -38,7 +38,7 @@ def card(lines, path):
         for c in s: d.text((xx, y), c, font=fnt, fill=fill); xx += d.textlength(c, font=fnt) + track
     im.save(path)
 title = os.path.join(tmp, "title.png")
-card([("SQUIDSAT", 96, font("bahnschrift.ttf", 120), (255, 255, 255, 255), 4), ("BARE BOARDS TO ORBIT", 226, font("bahnschrift.ttf", 40), (255, 176, 64, 255), 3)], title)
+card([("SQUIDSAT", 96, font("bahnschrift.ttf", 120), (255, 255, 255, 255), 4), ("MISSION", 222, font("bahnschrift.ttf", 64), (255, 176, 64, 255), 3)], title)
 caps = []
 for i, (_, _, _, s) in enumerate(CUTS):
     p = os.path.join(tmp, "cap%d.png" % i); card([(s, 1722, font("segoeui.ttf", 44 if len(s) < 30 else 36), (225, 232, 245, 255), 0)], p); caps.append(p)

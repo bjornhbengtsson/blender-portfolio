@@ -19,7 +19,7 @@ LIBS = [
         M + "Frame Drum/", M + "Bass Drum 1/", M + "Timpani 1/Hit/", C + "Composite Chordophones/Concert Harp/",
         C + "Zithers/Upright Piano, Knight/Sustains/Player_vl1_", C + "Zithers/Upright Piano, Knight/Sustains/Player_vl2_"]},
     {"repo": "sgossner/VSCO-2-CE", "dir": "vsco", "paths": [
-        "LICENSE", "Strings/Violin Section/susVib/", "Strings/Viola Section/susvib/", "Strings/Cello Section/susvib/", "Strings/Violin Section/Pizz/"]},
+        "LICENSE", "Strings/Violin Section/susVib/", "Strings/Viola Section/susvib/", "Strings/Cello Section/susvib/", "Strings/Violin Section/Pizz/", "Strings/Cello Section/spic/", "Brass/F Horn/sus/"]},
 ]
 
 

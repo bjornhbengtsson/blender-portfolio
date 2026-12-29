@@ -23,7 +23,7 @@ ROUTE = {  # layer: (dry, room send, void send)
     "station": (1.0, 0.0, 0.0), "space": (1.0, 0.0, 0.25), "stars": (0.7, 0.0, 0.9), "deploy": (1.0, 0.0, 0.10), "radio": (1.0, 0.0, 0.40),
     "payload": (1.0, 0.10, 0.20), "zoom": (1.0, 0.05, 0.18),
 }
-GAIN = {"electric": 2.0, "payload": 0.62, "zoom": 0.8}                    # balance found by measuring the mix against the score
+GAIN = {"electric": 2.0, "payload": 0.62, "zoom": 0.8, "mech": 1.8, "deploy": 1.8}                    # balance found by measuring the mix against the score
 LY = {k: np.zeros((N, 2), dtype=np.float32) for k in ROUTE}
 
 
@@ -75,7 +75,7 @@ def rail(f0, t60=0.5, vel=0.85, thud=110.0):
             i = int(dly * SR * rs.uniform(0.9, 1.15)); b = plate(f0 * (1.004 if k else 0.996), t60 * 0.7, (n - i) / SR - 0.001, v)[:n - i]; x[i:i + len(b)] += b * g
         out[:, k] = x
     t = np.arange(n) / SR
-    out += (np.sin(TAU * thud * t * (1 + 0.3 * np.exp(-t / 0.02))) * np.exp(-t / 0.06))[:, None] * 0.6
+    out += (np.sin(TAU * thud * t * (1 + 0.3 * np.exp(-t / 0.02))) * np.exp(-t / 0.035))[:, None] * 0.12
     return peak(out)
 
 
@@ -141,12 +141,33 @@ def grains(dur, f0, f1, count=45, glen=(0.002, 0.004), head=1.5):
     return us, out
 
 
-def zip_(dur=0.16, f0=500.0, f1=2600.0, p0=-0.5, p1=0.5, count=45):
-    """Current running down a trace: a travelling cloud of grains, and a tick where it arrives. Stereo."""
-    n = int((dur + 0.06) * SR); out = np.zeros((n, 2)); us, gs = grains(dur, f0, f1, count)
-    for u, g in zip(us, gs):
-        put(out, g, u * dur, (0.35 + 0.65 * np.sin(np.pi * u) ** 0.7) * rs.uniform(0.5, 1), p0 + (p1 - p0) * u)
-    put(out, smd(0.05, 0.4), dur, 0.5, p1)
+def zip_(dur=0.16, f0=500.0, f1=2600.0, p0=-0.5, p1=0.5, count=45, note=None):
+    """Current running down a trace: a hard-edged buzz that snaps on and off, a spark where it starts and a tick where it arrives.
+    The buzz sits on one of the score's notes and does not slide, so it reads as electricity, not as liquid. Stereo."""
+    top = max(f0, f1); m = int(dur * SR); n = m + int(0.05 * SR); t = np.arange(m) / SR
+    if note is None: note = min((73.42, 110.0, 146.83, 220.0, 293.66), key=lambda v: abs(np.log(v * 14 / top)))
+    x = pulse(note, m, 0.10) + 0.6 * pulse(note * 2, m, 0.16) + 0.3 * pulse(note * 3.0, m, 0.2)
+    x = band(x, 350, None)                                               # no hum, only the edges
+    x = svf(x, np.full(m, top * 0.8), 1.4, "bp") + 0.35 * x
+    x *= 0.8 + 0.2 * np.sign(np.sin(TAU * 2 * note * t))                  # twice-mains flicker
+    e = np.minimum(1, t / 0.0012) * np.minimum(1, (dur - t) / 0.004) * (0.75 + 0.25 * np.exp(-t / (dur * 0.4)))
+    out = np.zeros((n, 2)); pn = p0 + (p1 - p0) * t / dur
+    out[:m] = pan(peak(x) * e, pn)
+    k = int(0.0018 * SR); sp = band(noise(k), 5000, None) * np.linspace(1, 0, k) ** 2
+    put(out, sp, 0.0, 0.9, p0); put(out, smd(0.05, 0.5), dur, 0.45, p1)
+    return peak(out)
+
+
+def charge(dur=0.5, n0=110.0, n1=220.0, p0=-0.6, p1=0.6, up=True):
+    """A supply coming up (or going down): the buzz climbs one octave as the filter opens, and ends on a snap. Stereo."""
+    m = int(dur * SR); n = m + int(0.05 * SR); t = np.arange(m) / SR; u = t / dur
+    if not up: u = 1 - u
+    fr = n0 * (n1 / n0) ** (u ** 2)
+    x = band(pulse(fr, pw=0.12) + 0.5 * pulse(fr * 2, pw=0.2), 300, None)
+    x = svf(x, 900 + 4500 * u ** 1.5, 1.2, "bp") + 0.2 * x
+    e = (0.25 + 0.75 * u ** 1.5) * np.minimum(1, t / 0.004) * np.minimum(1, (dur - t) / 0.004)
+    out = np.zeros((n, 2)); out[:m] = pan(peak(x) * e, p0 + (p1 - p0) * t / dur)
+    if up: put(out, smd(0.08, 0.8), dur, 0.7, p1)
     return peak(out)
 
 
@@ -257,7 +278,7 @@ def power_up(name, T, k, dur=6.0):
     n = int(0.7 * SR); t = np.arange(n) / SR
     thump = soft(np.sin(TAU * np.cumsum(52 + 70 * np.exp(-t / 0.05)) / SR) * np.exp(-t / 0.16), 2.5)
     add("electric", thump, T, 0.19)
-    add("electric", zip_(0.5, 180, 3200 + 300 * k, -0.6, 0.6, 90), T - 0.02, 0.30)                  # the energise sweep
+    add("electric", charge(0.42, 110.0, 220.0, -0.6, 0.6), T - 0.02, 0.20)                  # the energise sweep
     zrange = {"BATTERY": (250, 1400), "EPS": (400, 2600), "OBC": (900, 5200), "CONN": (500, 3000), "DANT": (700, 4200)}[name]
     b = 0
     st = {"BATTERY": 1.0, "OBC": 0.25}.get(name, 0.5)                    # battery in quarters, the computer in sixteenths, the rest in eighths
@@ -266,13 +287,15 @@ def power_up(name, T, k, dur=6.0):
         if b % 2 == 0 or rs.uniform() < 0.6:
             up = rs.uniform() < 0.7; p0 = rs.uniform(-0.9, 0.9); p1 = -p0 * rs.uniform(0.3, 1)
             lo, hi = zrange[0] * rs.uniform(0.8, 1.3), zrange[1] * rs.uniform(0.7, 1.2)
-            add("electric", zip_(rs.uniform(0.12, 0.24), lo if up else hi, hi if up else lo, p0, p1, rs.randint(30, 60)), tb, 0.13 * (1.0 if b % 2 == 0 else 0.6))
+            zd = {"BATTERY": (0.16, 0.30), "EPS": (0.09, 0.16), "OBC": (0.025, 0.055), "CONN": (0.07, 0.13), "DANT": (0.05, 0.11)}[name]
+            zn = rs.choice({"BATTERY": (73.42, 110.0), "EPS": (110.0, 146.83), "OBC": (293.66, 440.0, 587.33), "CONN": (146.83, 220.0), "DANT": (220.0, 329.63)}[name])
+            add("electric", zip_(rs.uniform(*zd), lo, hi, p0, p1, note=zn), tb, 0.10 * (1.0 if b % 2 == 0 else 0.6))
         b += 1
     m = int((dur + 0.4) * SR); tm = np.arange(m) / SR; env = sm(0, 0.5, tm) * (1 - sm(dur - 0.5, dur + 0.3, tm))
     breathe = 0.75 + 0.25 * np.sin(TAU * (1 / BEAT) * tm - np.pi / 2)
-    add("electric", arc(dur, 7 + 3 * k, 2 * f("D2")) * env[:int(dur * SR), None], T, 0.11)
-    add("moves", whoosh(1.5, 220, 3200, 1.0, 0.0, rs.choice([-0.8, 0.8]), 2.2, 0.75, 0.9, knee=0.5), T + dur - 1.45, 0.55)   # the board leaves
-    add("electric", zip_(0.45, 2400, 150, 0.4, -0.4, 60), T + dur - 0.45, 0.16)                    # power down
+    add("electric", arc(dur, 5 + 2 * k, 2 * f("D2")) * env[:int(dur * SR), None], T, 0.03)
+    add("moves", whoosh(1.5, 200, 1500, 0.8, 0.0, rs.choice([-0.8, 0.8]), 2.2, 0.75, 0.9, knee=0.5)[:, :] * 1.0, T + dur - 1.45, 0.20)   # the board leaves
+    add("electric", charge(0.4, 110.0, 220.0, 0.4, -0.4, up=False), T + dur - 0.45, 0.09)                    # power down
 
     if name == "BATTERY":                                               # cells: a deep slow throb, a charge whine climbing, six cells balancing
         x = soft(np.sin(TAU * 55 * tm) * 1.6, 2.0) * breathe * env
@@ -332,46 +355,43 @@ def assembly():
     for i in range(5):                                                  # a lamp catching
         add("electric", smd(0.08, 0.6), 0.24 + [0, 0.07, 0.11, 0.21, 0.38][i], D(-20), rs.uniform(-0.4, 0.4))
     add("electric", resonators(n, [f("A6"), f("D7"), f("E7")], 30) * (sm(0.2, 1.3, tt_) * (1 - sm(1.5, 2.3, tt_)))[:, None], 0.15, 0.04)   # the logo's glow
-    add("moves", whoosh(1.9, 160, 1400, 0.9, -0.2, 0.2, 2.0, 0.55, 1.2, knee=0.4), 1.55, 0.55)
+    add("moves", whoosh(1.9, 160, 1400, 0.9, -0.2, 0.2, 2.0, 0.55, 1.2, knee=0.4), 1.55, 0.30)
 
     for k, (name, t0, T) in enumerate(BOARDS):
         a, b, bigs = LAND[name]; land_parts(name, a, b, bigs)
-        if k: add("moves", whoosh(1.2, 180, 1500, 1.0, rs.choice([-0.8, 0.8]), 0.0, 2.0, 0.55, 0.9, knee=0.4), t0 + 0.27, 0.9)   # the next bare board swings in
+        if k: add("moves", whoosh(1.6, 180, 1200, 0.8, rs.choice([-0.8, 0.8]), 0.0, 1.6, 0.5, 0.9, knee=0.3), t0 + 0.27, 0.26)   # the next bare board swings in
         if name == "DANT":                                              # two board-size plates meet, then the board keeps turning
             add("parts", rail(260, 0.3, 0.8), 39.36, D(-6)); add("moves", whoosh(0.8, 250, 1200, 1.0, -0.4, 0.4, 1.5, 0.5, 0.6), 39.4, 0.35)
         title_on(T, k); power_up(name, T, k)
 
     # --- 0:46 the long pull-back: all five boards
-    add("moves", whoosh(4.4, 1400, 140, 0.8, 0.0, 0.0, 1.4, 0.3, 1.6), 45.9, 1.2)
+    add("moves", whoosh(4.4, 1400, 140, 0.8, 0.0, 0.0, 1.4, 0.3, 1.6), 45.9, 0.6)
     for i in range(5):
         add("moves", whoosh(0.6, 300, 1300, 1.5, 0, (-0.7, 0.5, -0.3, 0.7, 0.0)[i], 2, 0.6, 0.8, knee=0.5), 46.9 + i * 0.45, 0.45)
     # --- 0:50 the boards slide together into one stack
-    add("mech", servo(3.4, 150, 290, 0.35), 50.25, D(-22), 0.0)
-    add("moves", whoosh(3.3, 200, 900, 1.0, -0.3, 0.3, 1.5, 0.8, 0.8), 50.3, 0.40)
-    for tm in np.sort(rs.uniform(52.0, 53.7, 26)):                        # pins finding their sockets as the gaps close
-        add("mech", smd(0.15, 0.4), tm, D(-24 + 5 * (tm - 52.0) / 1.7), rs.uniform(-0.4, 0.4))
+    add("moves", whoosh(3.3, 200, 900, 1.0, -0.3, 0.3, 1.5, 0.8, 0.8), 50.3, 0.15)
+    for tm in np.sort(rs.uniform(52.6, 53.7, 7)):                        # pins finding their sockets as the gaps close
+        add("mech", smd(0.15, 0.4), tm, D(-27 + 4 * (tm - 52.0) / 1.7), rs.uniform(-0.4, 0.4))
     for i, tm in enumerate(STACK_FLAM):                                   # four connectors seat almost together
         c, lead = connector(0.85, 190 + 20 * i); add("mech", c, tm - lead, D(-10 + 0.7 * i), -0.2 + 0.13 * i)
     c, lead = connector(0.95, 150); add("mech", c, STACK_LOCK - lead, D(-5), 0.0); add("mech", latch(0.9), STACK_LOCK + 0.01, D(-9), 0.0)
-    add("mech", pan(inst.boom(60, 0.3, 1.0), 0), STACK_LOCK, D(-10))
     # --- 0:54 wires climb, without stopping, to 1:05: a wire drawn through a grommet, one red (left), one white (right)
-    for wi, (pp, r0) in enumerate(((-0.45, 13.0), (0.45, 16.0))):
-        dur = 10.9; n = int(dur * SR); u = np.arange(n) / n; rate = r0 + 14 * u
-        ph = np.cumsum(rate) / SR; idx = np.nonzero(np.diff(np.floor(ph), prepend=0) > 0)[0]; w = np.zeros(n + 4000)
-        for i in idx:
-            c = smd(0.05, rs.uniform(0.3, 0.6)); w[i:i + len(c)] += c * rs.uniform(0.5, 1)
-        w = svf(w[:n], 1500 * (5000 / 1500) ** u, 2.0, "bp")
-        creak = svf(noise(n), 600 + 600 * slow(1.5, n), 12, "bp") * slow(2.5, n) ** 2
-        env = sm(0, 0.05, u) * (1 - sm(0.95, 1, u)) * (1.0 - 0.45 * sm(0.28, 0.4, u))                  # steps back once the frame arrives
-        add("mech", pan(peak(w) * env, pp), 54.3, D(-9)); add("mech", pan(peak(creak) * env, pp), 54.3, D(-16))
+    for wi, pp in enumerate((-0.45, 0.45)):                               # a soft sleeve sliding: breath-like, rising, never ratcheting
+        dur = 10.9; n = int(dur * SR); u = np.arange(n) / n
+        w = svf(pink(n), (700 + 300 * wi) * (3.2 ** u) * (1 + 0.08 * (slow(3.0, n) - 0.5)), 0.9, "bp") * (0.55 + 0.45 * slow(5.0, n))
+        w += 0.25 * band(noise(n), 4000, 9000) * slow(7.0, n) ** 2
+        env = sm(0, 0.06, u) * (1 - sm(0.93, 1, u)) * (1.0 - 0.5 * sm(0.28, 0.4, u))                   # steps back once the frame arrives
+        add("mech", pan(peak(w) * env, pp), 54.3, D(-19))
+        for tm in 54.5 + np.cumsum(rs.uniform(0.5, 1.3, 9)):                # now and then the insulation ticks against a board edge
+            add("mech", smd(0.1, 0.3), tm, D(-27), pp)
     # --- 0:58 four rails fly in and seat; rods run through; plates and payloads drop in; the black payload seats on 1:00:00
     for i in range(4):
         p = (-0.8, 0.8, -0.4, 0.4)[i]; add("moves", whoosh(0.85, 1500, 5200, 3.0, p, p * 0.3, 2.0, 0.8, 0.3, knee=0.4), 58.03 + 0.05 * i, 0.34)
     for i, tm in enumerate(RAILS):
-        add("mech", rail(520 + 85 * i, 0.45 + 0.1 * i, 0.7 + 0.08 * i), tm, D((-6, -5, -4, -3)[i]), )
+        add("mech", rail(1250 + 170 * i, 0.16 + 0.02 * i, 0.75, 240), tm, D((-11, -10, -9, -8)[i]), (-0.6, 0.6, -0.3, 0.3)[i] * 0 if False else None); add("mech", latch(0.8), tm + 0.004, D(-12), (-0.6, 0.6, -0.3, 0.3)[i])
     for tm in (59.08, 59.22):                                             # the rods run home
-        add("mech", servo(0.22, 420, 700, 0.6), tm, D(-20), rs.uniform(-0.6, 0.6)); add("mech", smd(0.3, 0.6), tm + 0.22, D(-16), 0)
-    add("mech", rail(430, 0.6, 0.95, 95), PAYLOAD_SEAT, D(-4)); add("mech", rail(300, 0.4, 0.95, 95), PAYLOAD_SEAT, D(-4)); add("mech", pan(inst.boom(55, 0.5, 1.6), 0), PAYLOAD_SEAT, D(-7))
+        add("mech", whoosh(0.22, 2500, 6000, 2.0, -0.3, 0.3, 2.0, 0.8, 0.0), tm, 0.10); add("mech", smd(0.3, 0.6), tm + 0.22, D(-16), 0)
+    add("mech", rail(820, 0.28, 0.9, 190), PAYLOAD_SEAT, D(-7)); add("mech", latch(0.9), PAYLOAD_SEAT + 0.006, D(-9), 0.0)
     for i, tm in enumerate(DROPS):
         p = (-0.4, 0.3, -0.2, 0.4)[i]
         c, lead = connector(0.6, 150 + 15 * i); add("mech", c, tm - lead, D(-11), p)
@@ -379,9 +399,8 @@ def assembly():
     # --- 1:02 solar panels slide in from the sides and close, one after another
     for i, tcl in enumerate(PANEL_CLOSE):
         p = (-0.9, 0.9, -0.6, 0.6, 0.0)[i]
-        add("moves", whoosh(1.0, 300, 1800, 1.0, p, p * 0.15, 1.6, 0.85, 0.7, knee=0.3), tcl - 0.95, 0.42)
-        add("mech", servo(0.85, 130 + 10 * i, 210 + 12 * i, 0.3), tcl - 0.85, D(-22), p * 0.7)
-        add("mech", rail(330 + 30 * i, 0.18, 0.6, 105 + 9 * i), tcl, D(-8 + 0.5 * i)); add("mech", latch(0.85), tcl + 0.02, D(-7 + 0.3 * i), p * 0.4)
+        add("moves", whoosh(1.0, 300, 1800, 1.0, p, p * 0.15, 1.6, 0.85, 0.4, knee=0.3), tcl - 0.95, 0.24)
+        add("mech", rail(1700 + 160 * i, 0.09, 0.7, 320), tcl, D(-13)); add("mech", latch(0.9), tcl + 0.012, D(-6 + 0.3 * i), p * 0.4)   # a crisp snap, no body
     # --- 1:06 hero: light gleams across the cells
     add("electric", resonators(int(0.6 * SR), [f("A7"), f("D8")], 25, 0.02) * (np.hanning(int(0.6 * SR)) ** 2)[:, None], 66.33, 0.07)   # the flare
     n = int(4.2 * SR); u = np.arange(n) / n
@@ -391,7 +410,7 @@ def assembly():
     add("moves", warm, 66.7, 1.2)
     for i in range(22):
         tm = 66.9 + 3.9 * (i / 22) + rs.uniform(-0.05, 0.05)
-        add("stars", inst.bell(rs.choice(PENT[5:]) * 2, 1.2, "glass", 0.6), tm, 0.03 + 0.03 * np.sin(np.pi * i / 22), None)
+        add("stars", inst.bell(rs.choice(PENT[5:]) * 2, 1.2, "glass", 0.6), tm, 0.018 + 0.018 * np.sin(np.pi * i / 22), None)
 
 
 # =================================================================================================== RELEASE AND ORBIT
@@ -457,9 +476,9 @@ def orbit():
     bed(87.0, 109.6); bed(146.3, 172.8, last=True, lvl=0.14)
 
     # 1:27 stars appear one by one
-    ts = 87.15 + 1.7 * np.sort(rs.uniform(0, 1, 15))
+    ts = 87.15 + 1.7 * np.sort(rs.uniform(0, 1, 9))
     for i, tm in enumerate(ts):
-        add("stars", inst.bell(rs.choice(PENT[3:]) * 2, 2.2, "glass", 0.55), tm, 0.05 * rs.uniform(0.5, 1.0))
+        add("stars", inst.bell(rs.choice(PENT[3:]) * 2, 2.2, "glass", 0.55), tm, 0.018 * rs.uniform(0.5, 1.0))
     # 1:29:27 SquidSat glides in from the left: a presence passing, felt more than heard
     n = int(3.6 * SR); u = np.arange(n) / n
     pres = soft(svf(noise(n), 70 + 150 * np.sin(np.pi * u), 1.0, "bp") * 3, 2) * np.sin(np.pi * u) ** 1.5
@@ -469,39 +488,31 @@ def orbit():
         c = radio_voice(np.concatenate([chirp(f("A6"), 0.05, 0.0), chirp(f("E7"), 0.07, 0.0)]), 900, 5000, 0.0)
         add("radio", c, tm, 0.055 * (1 - 0.6 * sm(158, 167, tm)), -0.2)
 
-    for i in range(40):                                                 # the last orbit: the stars ring very quietly
-        tm = 150.6 + 13.4 * (i / 40) + rs.uniform(-0.1, 0.1)
-        add("stars", inst.bell(rs.choice(PENT[5:]) * 2, 1.6, "glass", 0.6), tm, 0.03 * (0.5 + 0.5 * np.sin(np.pi * i / 40)), None)
     # 1:34:18 four tape-spring antennas: the burn wire fizzes, they snap out, flutter and settle
     T = ANT
     fz = arc(0.07, np.linspace(100, 900, int(0.07 * SR)))[:, 0] * np.linspace(0.2, 1, int(0.07 * SR)); add("deploy", fz, T - 0.07, 0.25, 0.0)
     for i in range(4):
-        tm = T + (0.0, 0.05, 0.11, 0.17)[i]; p = (-0.7, 0.5, -0.3, 0.8)[i]; f0 = (95, 108, 121, 137)[i]; dur = 2.3
+        tm = T + (0.0, 0.05, 0.11, 0.17)[i]; p = (-0.7, 0.5, -0.3, 0.8)[i]; f0 = (640, 720, 810, 905)[i]; dur = 1.2
         n = int(dur * SR); t = np.arange(n) / SR
         rate = 22 - 13 * sm(0, 2.0, t); ph = TAU * np.cumsum(rate) / SR
-        x = plate(f0, 1.8, dur, 0.8)
+        x = plate(f0, 0.45, dur, 0.8)
         stretch = 1 + 0.03 * np.sin(ph) * np.exp(-t / 0.9)              # pitch wobbling with the flutter
         idx = np.clip(np.cumsum(stretch), 0, n - 1); x = np.interp(idx, np.arange(n), x)
         x *= (1 - 0.55 * np.exp(-t / 1.0) * (0.5 + 0.5 * np.sin(ph)))
         for dly in (0.12, 0.31, 0.55):                                  # the tape buckling back: 'pock'
             c = smd(0.6, 0.4); j = int(dly * SR); x[j:j + len(c)] += c * 0.3
-        add("deploy", x, tm, D(-18), p)
-    add("deploy", pan(soft(inst.boom(52, 0.25, 0.9) * 2, 2), 0), T, D(-20))
+        add("deploy", x, tm, D(-13), p); add("deploy", latch(0.8), tm, D(-12), p)
     # 1:37:06 four solar panels swing open on spring hinges; 1:37:21 they hit their stops and the body kicks
     n = int((PANEL_STOP - PANEL_SWING + 0.05) * SR); u = np.arange(n) / n
-    crk = svf(noise(n), 300 + 500 * u + 80 * np.sin(TAU * 9 * u), 14, "bp") * (0.3 + 0.7 * u) + 0.4 * np.sin(TAU * np.cumsum(90 + 120 * u) / SR) * u
+    crk = svf(noise(n), 300 + 500 * u + 80 * np.sin(TAU * 9 * u), 14, "bp") * (0.3 + 0.7 * u)
     add("deploy", smd(0.6, 0.6), PANEL_SWING, D(-14), 0.0); add("deploy", peak(crk), PANEL_SWING, D(-20), 0.0)
     for i in range(4):
-        tm = PANEL_STOP + (-0.03, 0.0, 0.025, 0.05)[i]; p = (-0.7, 0.7, -0.35, 0.35)[i]; f0 = 220 + 25 * i
-        add("deploy", plate(f0, 0.6, 0.9, 0.9), tm, D(-2), p)
-        add("deploy", plate(f0, 0.4, 0.6, 0.5), tm + 0.06, D(-12), p)                                 # bounce
+        tm = PANEL_STOP + (-0.03, 0.0, 0.025, 0.05)[i]; p = (-0.7, 0.7, -0.35, 0.35)[i]; f0 = 950 + 110 * i
+        add("deploy", plate(f0, 0.22, 0.5, 0.9), tm, D(-10), p); add("deploy", latch(0.9), tm, D(-9), p)
+        add("deploy", plate(f0, 0.15, 0.3, 0.5), tm + 0.06, D(-19), p)                                 # bounce
         tr = tm + 0.11; gap = 0.07
         for j in range(rs.randint(5, 9)):                                # rattle, quickening as it dies
-            add("deploy", plate(f0 * 1.5, 0.12, 0.2, 0.35), tr, D(-16 - 2.2 * j), p); tr += gap; gap *= 0.8
-    kick_ = soft(inst.boom(55, 0.45, 1.5) * 2, 2)
-    add("deploy", pan(kick_, 0), PANEL_STOP, D(-15))
-    n = int(1.8 * SR); t = np.arange(n) / SR                             # the body rocking back
-    add("deploy", soft(np.sin(TAU * 61 * (1 + 0.05 * np.exp(-t / 0.5) * np.sin(TAU * 6.5 * t)) * t) * 2, 2) * np.exp(-t / 0.5), PANEL_STOP + 0.02, D(-19), 0.0)
+            add("deploy", plate(f0 * 1.5, 0.12, 0.2, 0.35), tr, D(-22 - 2.2 * j), p); tr += gap; gap *= 0.8
 
     # 1:43:18 the radio pulse leaves for Earth; 1:46:18 one faint pulse comes back
     T = RADIO_OUT; notes = [f(x) * 2 for x in ("A4", "D5", "E5", "F#5", "A5")]
@@ -537,7 +548,7 @@ def zoom(t_arrive, dur=1.3, out=False, g=1.0, tone=110.0, p=(0.0, 0.0), thump=44
     pn = p[0] + (p[1] - p[0]) * (u if not out else 1 - u)
     x = x * 0.5 * np.stack([np.cos((pn + 1) * np.pi / 4), np.sin((pn + 1) * np.pi / 4)], -1) * 1.4 + pan(band(tn, 200, 6000), pn) * 0.05
     add("zoom", fade(x, 0.02, 0.03), t_arrive - (dur if not out else 0.15), 0.50 * g)
-    if not out: add("zoom", pan(soft(inst.boom(thump, 0.35, 1.2) * 2, 2), 0), t_arrive, D(-9) * g)
+    if not out: add("zoom", pan(soft(inst.boom(thump, 0.35, 1.2) * 2, 2), 0), t_arrive, D(-21) * g)
 
 
 def payloads():
@@ -549,11 +560,10 @@ def payloads():
     n = int(1.7 * SR); u = np.arange(n) / n
     add("payload", svf(noise(n, 2), 2500 + 7000 * u, 4, "bp") * (np.sin(np.pi * u) ** 1.3)[:, None], T - 0.1, 0.03)
     add("payload", arc(1.4, np.linspace(150, 10, int(1.4 * SR)), 300), T + 0.1, 0.03)                    # like ice forming
-    add("payload", pan(soft(inst.boom(50, 0.5, 1.5) * 2, 2), 0), T + 0.05, D(-17))
     # the camera circles and pushes into the glass satellite: the glass sings, things tick inside
     a, b = 109.6, 114.9; n = int((b - a) * SR); t = np.arange(n) / SR; env = sm(0, 1.2, t) * (1 - sm(b - a - 0.8, b - a, t))
     add("payload", resonators(n, [f("B5"), f("E6"), f("F#6"), f("B6"), f("C#7")], 20, 0.012) * env[:, None], a, 0.02)
-    add("payload", soft(svf(np.stack([pink(n), pink(n)], -1), 80 + 160 * (t / (b - a)) ** 2, 1.0, "bp") * 3, 2) * (env * (0.3 + 0.7 * t / (b - a)))[:, None], a, 0.06)
+    add("payload", soft(svf(np.stack([pink(n), pink(n)], -1), 80 + 160 * (t / (b - a)) ** 2, 1.0, "bp") * 3, 2) * (env * (0.3 + 0.7 * t / (b - a)))[:, None], a, 0.025)
     for tm in np.arange(110.3, 113.6, 0.37):
         add("payload", band(smd(0.3, 0.4), None, 3000), tm + rs.uniform(-0.08, 0.08), D(-25), rs.uniform(-0.5, 0.5))
 
@@ -573,15 +583,15 @@ def payloads():
             x += a * svf(noise(n), fr * h * (1 + 0.004 * np.sin(TAU * 5.1 * t + h)), 60, "bp")
         x = peak(x) + 0.25 * band(noise(n), 5000, 11000) * (0.6 + 0.4 * np.sin(TAU * 13 * t))
         add("payload", pan(x * e, p0 + (p1 - p0) * sm(0, 0.35, t)), T, g)
-        add("payload", arc(0.25, np.linspace(40, 500, int(0.25 * SR))) * np.linspace(0.1, 1, int(0.25 * SR))[:, None], T - 0.25, g * 0.9)
-        add("payload", zip_(0.3, 300, 5000, p0, p1, 80), T - 0.02, g * 1.6)
-    beam(BEAM, -0.8, 0.3, f("E4"), 5.5, 0.30)
-    beam(BEAM_BACK, 0.6, -0.5, f("B4"), 4.4, 0.22)
+        add("payload", arc(0.25, np.linspace(40, 500, int(0.25 * SR))) * np.linspace(0.1, 1, int(0.25 * SR))[:, None], T - 0.25, g * 0.4)
+        add("payload", zip_(0.14, 300, 4000, p0, p1, note=fr / 2), T - 0.02, g * 0.6)
+    beam(BEAM, -0.8, 0.3, f("E4"), 5.5, 0.17)
+    beam(BEAM_BACK, 0.6, -0.5, f("B4"), 4.4, 0.10)
     n = int(4.6 * SR); t = np.arange(n) / SR; ms = np.zeros((n, 2))       # the metasurface answers: many cells falling into step
     for i in range(40):
         fr = rs.uniform(2200, 5200); dt = rs.uniform(-0.04, 0.04)
         ms += pan(np.sin(TAU * np.cumsum(fr * (1 + dt * np.exp(-t / 0.9))) / SR + rs.uniform(0, TAU)), rs.uniform(-0.2, 0.9))
-    add("payload", ms / 40 * (sm(0, 1.2, t) * (1 - sm(3.6, 4.6, t)) * (0.7 + 0.3 * np.sin(TAU * 2 * t)))[:, None], BEAM + 0.2, 0.27)
+    add("payload", ms / 40 * (sm(0, 1.2, t) * (1 - sm(3.6, 4.6, t)) * (0.7 + 0.3 * np.sin(TAU * 2 * t)))[:, None], BEAM + 0.2, 0.14)
     for i in range(50):
         add("payload", chirp(rs.uniform(4000, 9000), 0.003), 117.45 + rs.uniform(0, 4.7), 0.09, rs.uniform(0.0, 0.7))
 
@@ -595,7 +605,7 @@ def payloads():
     m = int(0.07 * SR); u = np.arange(m) / m                             # the particle arriving from above
     add("payload", pan(svf(noise(m), 9000 * (0.12 ** u), 12, "bp") * (0.3 + 0.7 * u), np.linspace(0.5, 0.1, m)), T - 0.08, 0.2)
     add("payload", arc(0.05, 4000), T, 1.2); add("payload", plate(310, 0.3, 0.5, 1.0), T, D(-6), 0.1)
-    add("payload", pan(soft(inst.boom(50, 0.4, 1.4) * 2.5, 2.5), 0), T, D(-11))
+    add("payload", pan(soft(inst.boom(50, 0.4, 1.4) * 2.5, 2.5), 0), T, D(-20))
     for i in range(200):                                                # a cascade running down the track
         u_ = i / 200.0; base = 9000 * (0.25 ** u_) * rs.uniform(0.9, 1.1)
         add("payload", modal(base * ratios[:3], [1, .5, .3], [0.05, 0.035, 0.02], 0.07, 0.6), T + 0.01 + 0.28 * u_ + rs.uniform(0, 0.02), D(-17), 0.4 - 0.5 * u_)
@@ -616,7 +626,7 @@ def payloads():
         add("payload", pan(x * e, p), tm, 0.12)
         add("payload", resonators(n, [fr * 8, fr * 12], 30, 0.006) * e[:, None], tm, 0.05)
         add("payload", whoosh(0.5, 500 if up else 2600, 2600 if up else 500, 2.0, -p, p, 1.5, 0.35, 0.3), tm - 0.16, 0.42)   # the field's breath crossing over
-        add("payload", pan(soft(inst.boom(58, 0.22, 0.7) * 2, 2), 0), tm, D(-11 if up else -16))
+        add("payload", pan(soft(inst.boom(58, 0.22, 0.7) * 2, 2), 0), tm, D(-22))
 
     # --- 2:18:03 Nextage: light moving across a chip; 2:21:03 a particle hits, and it keeps running
     zoom(ZOOMS["nextage"], 1.3, tone=164.8, p=(-0.3, 0.0), thump=64)
@@ -635,7 +645,7 @@ def payloads():
     add("payload", hm * sm(0, 0.5, t) * (1 - sm(6.3, 7.0, t)), 138.3, 0.05, 0.0)
     m = int(0.14 * SR); u = np.arange(m) / m
     add("payload", pan(svf(noise(m), 10000 * (0.12 ** u), 12, "bp") * (0.3 + 0.7 * u), np.linspace(-0.6, 0.0, m)), T - 0.14, 0.2)
-    add("payload", arc(0.05, 4000), T, 1.2); add("payload", pan(soft(inst.boom(52, 0.3, 1.0) * 2.5, 2.5), 0), T, D(-7))
+    add("payload", arc(0.05, 4000), T, 1.2); add("payload", pan(soft(inst.boom(52, 0.3, 1.0) * 2.5, 2.5), 0), T, D(-18))
     add("payload", smd(0.5, 1.0), T, D(-3), 0.0)
     m = int(0.40 * SR); held = np.repeat(rs.uniform(-1, 1, m // 24 + 1), 24)[:m]                    # the glitch: crushed, stuttering
     gate = (np.sin(TAU * 11 * np.arange(m) / SR) > -0.2) * np.exp(-np.arange(m) / SR / 0.25)
@@ -655,22 +665,22 @@ def render():
     t = np.arange(N) / SR
     stats = {k: float(np.sqrt((v.astype(np.float64) ** 2).mean())) for k, v in LY.items()}
     # in vacuum, deployments reach us only through the frame: dull, with the body's own ring
-    dep = band(LY["deploy"].astype(np.float64), 25, 1800)
-    body = np.stack([plate(170, 0.5, 0.7, 0.5), plate(191, 0.5, 0.7, 0.5)], -1); body /= np.sqrt((body ** 2).sum(0)).mean()
-    LY["deploy"][:] = (dep + 0.35 * rev(dep, body, 1.0, 0.0, tail=False)).astype(np.float32)
+    dep = band(LY["deploy"].astype(np.float64), 180, 7000)             # light springs and hinges: clicks and a short ring, never a thud
+    body = np.stack([plate(520, 0.3, 0.5, 0.5), plate(585, 0.3, 0.5, 0.5)], -1); body /= np.sqrt((body ** 2).sum(0)).mean()
+    LY["deploy"][:] = (dep + 0.12 * rev(dep, body, 1.0, 0.0, tail=False)).astype(np.float32)
     for k in ("mech", "deploy", "payload", "parts"):                      # big hits keep their weight but gain harmonics a phone can play
-        x = LY[k].astype(np.float64); LY[k][:] = (soft(x * 1.5, 1.5) / 1.5 + (0.5 if k in ("mech", "deploy") else 0.25) * band(soft(x * 4, 3) / 4, 150, 2500)).astype(np.float32)
+        x = LY[k].astype(np.float64); LY[k][:] = (soft(x * 1.5, 1.5) / 1.5 + 0.25 * band(soft(x * 4, 3) / 4, 150, 2500)).astype(np.float32)
     dry = np.zeros((N, 2)); room_in = np.zeros((N, 2)); void_in = np.zeros((N, 2))
     for k, (d, r, v) in ROUTE.items():
         x = LY[k] * GAIN.get(k, 1.0); dry += x * d; room_in += x * r; void_in += x * v
     room = space(0.45, 250, 9000, 0.004, 0.7, seed=21, early=0.5)
     void = space(5.5, 120, 5500, 0.035, 0.4, seed=22)
-    cutg = (1 - sm(71.13, 71.30, t))[:, None]; first = (t < 72.0)[:, None]   # nothing from the lab may ring across the cut to black
+    cutg = (1 - sm(71.17, 71.23, t))[:, None]; first = (t < 72.0)[:, None]   # nothing from the lab may ring across the cut to black
     wet = lambda a, b: rev(a, room, 1.0, 0.0, tail=False) + rev(b, void, 1.0, 0.0, tail=False)
     out = dry + wet(room_in * first, void_in * first) * cutg + wet(room_in * ~first, void_in * ~first)
     out = band(band(out, 28, None), None, 17000)
     lo = band(out, None, 120, 4).mean(1, keepdims=True); out = out - band(out, None, 120, 4) + lo      # bass in the middle
-    g = 1 - sm(71.13, 71.30, t) * (1 - sm(72.55, 72.62, t))             # the cut to black, then silence until the station
+    g = 1 - sm(71.17, 71.23, t) * (1 - sm(72.55, 72.62, t))             # the cut to black, then silence until the station
     g *= 1 - sm(169.0, 172.65, t); g *= sm(0.0, 0.02, t)
     out *= g[:, None]
     return out, stats

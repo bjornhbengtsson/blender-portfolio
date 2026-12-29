@@ -1,4 +1,4 @@
-# Sound for SquidSat, Bare Boards to Orbit
+# Sound for SquidSat Mission
 
 The whole soundtrack is made by these scripts: an original score and every effect. Nothing is taken from a sound-effect pack or from another piece of music. The picture is in [squidsat-showcase](https://github.com/bjornhbengtsson/squidsat-showcase).
 
@@ -6,7 +6,7 @@ The whole soundtrack is made by these scripts: an original score and every effec
 
 ```
 pip install numpy scipy soundfile pyloudnorm numba matplotlib pillow imageio-ffmpeg
-python sampler.py                      # fetches the instrument recordings it needs, about 500 MB, into studio/sounds/versilian
+python sampler.py                      # fetches the instrument recordings it needs, about 600 MB, into studio/sounds/versilian
 python build.py OUT PICTURE.mp4        # squidsat_mix.wav, squidsat_music.wav, squidsat_effects.wav, squidsat_film.mp4
 python analyze.py OUT                  # loudness by scene, stem check, spectrograms
 python short.py PICTURE.mp4 OUT/squidsat_mix.wav short.mp4
@@ -19,7 +19,7 @@ Set `SQUIDSAT_SAMPLES` to keep the recordings somewhere else.
 
 | File | Does |
 |---|---|
-| `music.py` | The score. Marimba, piano, harp, glockenspiel, vibraphone, tubular bells, strings and hand percussion are real recordings; pad, bass, voices and lead are synthesised |
+| `music.py` | The score. Piano, French horns, strings, celli off the string, timpani, harp, marimba and hand percussion are real recordings; pad, bass, voices and lead are synthesised |
 | `fx.py` | Every effect, on a struck-object model: parts landing, connectors, rails, relays, each board's power-up, the station, deployment, radio, payloads |
 | `parts.json` | When each of the film's 1,025 parts lands, its size and side, from the scene script. Each one gets its own click |
 | `motion.npy` | How much each frame differs from the last, so moves sound when the picture moves |
