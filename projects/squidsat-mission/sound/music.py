@@ -42,10 +42,10 @@ ROUTE = {  # layer: (dry, plate send, hall send)
     "pad": (0.8, 0.0, 0.45), "choir": (0.55, 0.0, 0.7), "strings": (0.75, 0.0, 0.5), "lead": (0.7, 0.2, 0.45), "glass": (0.6, 0.0, 0.8),
     "arp": (0.9, 0.28, 0.14), "marimba": (0.9, 0.28, 0.08), "piano": (0.8, 0.22, 0.35), "bell": (0.7, 0.2, 0.55), "bass": (1.0, 0.03, 0.0),
     "sub": (1.0, 0.0, 0.05), "kick": (1.0, 0.08, 0.04), "perc": (0.9, 0.25, 0.06), "clap": (0.85, 0.3, 0.1), "boom": (1.0, 0.1, 0.25),
-    "riser": (0.8, 0.2, 0.3),
+    "riser": (0.8, 0.2, 0.3), "brass": (0.7, 0.0, 0.6), "ost": (0.9, 0.15, 0.25),
 }
 GAIN = {"pad": 0.8, "choir": 1.3, "strings": 1.2, "lead": 1.0, "glass": 1.0, "arp": 1.5, "marimba": 1.5, "piano": 1.3, "bell": 1.3, "bass": 0.8,
-        "sub": 0.45, "kick": 1.0, "perc": 1.6, "clap": 1.5, "boom": 0.42, "riser": 1.0}     # balance found by measuring the mix
+        "sub": 0.45, "kick": 1.0, "perc": 1.6, "clap": 1.5, "boom": 0.42, "riser": 1.0, "brass": 1.3, "ost": 1.5}     # balance found by measuring the mix
 LY = {k: np.zeros((N, 2), dtype=np.float32) for k in ROUTE}
 KICKS = []
 
@@ -63,6 +63,8 @@ VLN = Inst("vsco/Strings/Violin Section/susVib", "susVib" + _N + r"_v(?P<lay>\d)
 VLA = Inst("vsco/Strings/Viola Section/susvib", "susvib" + _N + r"_v(?P<lay>\d)", ["1", "2"], sustain=True, retune=True)
 VCL = Inst("vsco/Strings/Cello Section/susvib", "susvib" + _N + r"_v(?P<lay>\d)", ["1", "3"], sustain=True)
 PIZZ = Inst("vsco/Strings/Violin Section/Pizz", "Pizz" + _N + r"_v(?P<lay>\d)", ["1", "2"], longest=1.5)
+HORN = Inst("vsco/Brass/F Horn/sus", "sus" + _N + r"_v(?P<lay>\d)", ["1", "2", "3", "4"], sustain=True, retune=True, octave=1)
+SPIC = Inst("vsco/Strings/Cello Section/spic", "spic" + _N + r"_v(?P<lay>\d)", ["1", "2"], longest=1.2)
 K = Kit("vcsl", {
     "clap": "Idiophones/Struck Idiophones/Claps/Clap_rr*.wav",
     "shk_d": "Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Down_rr*.wav", "shk_u": "Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Up_rr*.wav",
@@ -204,8 +206,9 @@ def title_hit(t, chord, g=1.0, bm=0.5, bright=True):
     """A title lands: low bloom, a hand chime and a glockenspiel on a chord tone."""
     if bm: boom(t, 0.30 * g * bm)
     fr = ch(chord, 1)[4]
-    P("bell", CHIME, fr, t, 3.5, 0.16 * g, 0.7, -0.2, rel=1.0, loose=0)
-    if bright: P("bell", GLOCK, fr * 2, t, 3.0, 0.07 * g, 0.5, 0.25, rel=1.0, loose=0)
+    P("bell", CHIME, fr, t, 3.5, 0.06 * g, 0.7, -0.2, rel=1.0, loose=0)
+    horns([ch(chord)[1]], t, 1.8, 0.05 * g, 0.5, 0.08, 0.9)
+    if bright: P("piano", PNO, fr, t, 3.0, 0.08 * g, 0.7, 0.2, rel=1.0, loose=0); P("piano", PNO, fr / 2, t, 3.0, 0.06 * g, 0.7, -0.1, rel=1.0, loose=0)
 
 
 def chord_pad(name, t, dur, g=0.2, cut=1500, att=0.6, rel=1.5, octave=0, voices=4, tones=(0, 1, 2, 3, 4)):
@@ -218,6 +221,25 @@ def strs(freqs, t, dur, g=0.1, att=0.4, rel=0.9, vel=0.5, synth=0.45, cut=3600):
         m = f2m(fr); I, pn = (VCL, 0.4) if m < 55 else ((VLA, 0.15) if m < 67 else (VLN, -0.35))
         P("strings", I, fr, t + rs.uniform(0, 0.03), dur, g, vel, pn, rel=rel, att=att, loose=0)
     if synth: add("strings", inst.strings(freqs, dur, att, rel, cut), t, g * synth * 1.6)
+
+
+def horns(freqs, t, dur, g=0.1, vel=0.7, att=0.07, rel=0.35):
+    """French horns, kept inside the range they were recorded in."""
+    for i, fr in enumerate(freqs):
+        while f2m(fr) > 77: fr /= 2
+        P("brass", HORN, fr, t + rs.uniform(0, 0.02), dur, g, vel, -0.25 + 0.15 * i, rel=rel, att=att, loose=0)
+
+
+def ostinato(G, b0, beats, chord, g=0.1, step=0.5):
+    """Celli off the string, 3+3+2 on the root and its octave: the engine under a mission score."""
+    r = ch(chord)[0]
+    while r > 131: r /= 2
+    k = 0; b = b0
+    while b < b0 + beats - 1e-6:
+        q = k % 8; acc = q in (0, 3, 6); fr = r * (2 if q in (2, 5, 7) else 1)
+        P("ost", SPIC, fr, G(b), 0.5, g * (1.0 if acc else 0.6), 0.9 if acc else 0.4, 0.35, rel=0.1, loose=0.004)
+        if acc: P("ost", SPIC, fr * 2, G(b), 0.5, g * 0.45, 0.7, -0.2, rel=0.1, loose=0.004)
+        k += 1; b += step
 
 
 def voices(freqs, t, dur, vowel="oo", to=None, att=0.9, rel=1.5, g=0.1, men=()):
@@ -244,10 +266,16 @@ def tune(notes, G, layer_g=0.12, piano=1.0, violins=0.0, glock=0.0, lead=0.0, ch
 # =================================================================================================== ASSEMBLY 0:00 - 1:11
 def assembly():
     # --- the logo lights, the camera pulls back (0.0 - 5.0)
-    add("pad", inst.pad([f("D2"), f("A2"), f("D3")], 3.6, 1.8, 1.2, 600, 4), 0.05, 0.22)
-    P("glass", BOWED, "A5", 0.5, 3.4, 0.05, att=1.2, rel=1.4, loose=0)
-    P("bell", CHIME, "A4", A(0), 3.5, 0.13, loose=0); P("bell", CHIME, "D5", A(2), 3.5, 0.13, loose=0)     # the first two notes of the call, on the logo
-    P("bell", GLOCK, "A5", A(0), 3.0, 0.04, 0.4, 0.3, loose=0); P("bell", GLOCK, "D6", A(2), 3.0, 0.04, 0.4, 0.3, loose=0)
+    # one deep hit as the logo lights, low strings and horns rising under it, the first two notes of the call
+    boom(0.22, 0.42, 46, 1.6, 4.0); H("kick", "bd_big", 0.22, 0.32, loose=0)
+    P("piano", PNO, "D2", 0.22, 5.0, 0.11, 0.85, loose=0); P("piano", PNO, "D3", 0.22, 5.0, 0.08, 0.8, loose=0)
+    add("pad", inst.pad([f("D2"), f("A2"), f("D3")], 4.6, 1.0, 1.0, 900, 4), 0.2, 0.20)
+    strs([f("D2"), f("A2"), f("D3"), f("A3")], 0.3, 4.5, 0.065, 2.8, 0.5, 0.55, 0.4, 3000)
+    horns([f("A3")], A(0), 1.3, 0.08, 0.5, 0.2, 0.5); horns([f("D4")], A(2), 3.0, 0.10, 0.65, 0.2, 0.6); horns([f("D3")], A(2), 3.0, 0.07, 0.5, 0.4, 0.6)
+    P("piano", PNO, "A4", A(0), 3.5, 0.10, 0.6, loose=0); P("piano", PNO, "D5", A(2), 3.5, 0.11, 0.65, loose=0)
+    ostinato(A, B(1), 4, "D", 0.07)
+    for i, tt_ in enumerate((4.2, 4.5, 4.7, 4.85)): timp(tt_, "D", 0.06 + 0.03 * i)
+    swell_to(A(B(2)), "cym2", 0.09, 0.8)
     for i in range(4):                                                  # bar 1: a heartbeat starts
         kick(A(B(1, i)), 0.10 + 0.04 * i); H("kick", "bd_s", A(B(1, i + 0.5)), 0.05 + 0.02 * i, tune=1.1)
     pickup(A, B(1, 2.5), 1.5, 0.10)
@@ -262,7 +290,13 @@ def assembly():
             bb = B(b0 + k); t = A(bb); beats = 4 if k < 2 else (3 if k == 2 else 0)
             chord_pad(c, t, 2.2, 0.12 + 0.015 * pi, 1100 + 250 * pi, 0.25, 0.9)
             if not beats:                                               # bar 4: the next board swings in; the band breathes
-                bassline(A, bb, 4, c, 0.14, hold=4); kick(t, 0.2)
+                bassline(A, bb, 4, c, 0.14, hold=4)
+                strs(ch(c)[1:4], t, 2.3, 0.05, 0.3, 0.8, 0.4, 0.3); ostinato(A, bb, 4, c, 0.06 + 0.008 * pi)
+                if pi == 0:
+                    kick(t, 0.2); kick(A(bb + 2), 0.2)
+                    for q in range(4): P("marimba", MAR, ch(c)[(0, 1, 2, 1)[q]], A(bb + q), 1.2, 0.08, 0.45, -0.2)
+                else:
+                    arp(A, bb, 4, c, 0.05 + 0.006 * pi, pizz=0.3); groove(A, bb, 4, 1, 0.8)
                 P("piano", PNO, ch(c)[3], t, 2.0, 0.07, 0.5, -0.2); P("piano", PNO, ch(c)[4], A(bb + 1.5), 2.0, 0.06, 0.5, 0.2)
                 pickup(A, bb + 2.5, 1.5, 0.11 + 0.02 * pi, swell=0.035 + 0.01 * pi)
                 continue
@@ -272,7 +306,10 @@ def assembly():
                 for q in range(beats):
                     P("marimba", MAR, ch(c)[(0, 1, 2, 1)[q]], A(bb + q), 1.2, 0.11, 0.45, -0.2)
                 bassline(A, bb, beats, c, 0.15, hold=beats)
+                ostinato(A, bb, beats, c, 0.085); strs(ch(c)[1:4], t, 2.1, 0.045, 0.3, 0.6, 0.4, 0.3); horns([ch(c)[2]], t, 2.0, 0.045, 0.5, 0.3, 0.6)
                 P("piano", PNO, ch(c, 1)[2 + k], A(bb + 2.5), 2.0, 0.06, 0.4, 0.3); P("piano", PNO, ch(c, 1)[3], A(bb + 3), 2.0, 0.05, 0.4, 0.3)
+            if pi >= 1: ostinato(A, bb, beats, c, 0.06)
+            if pi == 0: pass
             elif pi == 1:                                               # EPS: the rails come up, and the sixteenths with them
                 arp(A, bb, beats, c, 0.09 + 0.012 * k); marimba(A, bb, c, 0.10, bar=k) if beats == 4 else None
                 bassline(A, bb, beats, c, 0.17); groove(A, bb, beats, 1)
@@ -300,13 +337,13 @@ def assembly():
                 bassline(A, bb, beats, c, 0.20); groove(A, bb, beats, 3)
                 if k == 0: voices(ch("G")[2:5], t, 4.2, "oo", None, 0.8, 1.0, 0.10, men=[f("G2"), f("D3")])
                 if k == 1:
-                    tune([(bb + i * 0.5, nme, 0.5) for i, nme in enumerate(MOTIF)], A, 0.11, piano=1.0, glock=0.5, octave=1)
+                    tune([(bb + i * 0.5, nme, 0.5) for i, nme in enumerate(MOTIF)], A, 0.11, piano=1.0, octave=1)
                 if k == 2: voices(ch("Bm")[2:5], t, 1.45, "oo", "oh", 0.4, 0.4, 0.11, men=[f("B2"), f("F#3")])
 
     # --- 0:46 the long pull-back. Everything opens out on A.
     add("pad", inst.pad(ch("A")[0:5], 2.6, 0.9, 1.6, 2400, 5), 46.2, 0.19)
     strs(ch("A")[0:5], 46.25, 2.4, 0.075, 0.8, 1.4, 0.4)
-    boom(46.2, 0.30, 50, 1.0); H("riser", "tree_up", 46.3, 0.06, loose=0, dur=3.0, rel=1.0)
+    boom(46.2, 0.30, 50, 1.0); horns([f("A3"), f("E4")], 46.25, 2.4, 0.06, 0.5, 0.5, 1.2)
     for i, nme in enumerate(["E5", "A5", "E6"]): P("piano", PNO, nme, 46.9 + i * 0.55, 3.0, 0.10, 0.6, -0.3 + 0.3 * i)
 
     # --- bars 22-25: the boards stack and the wires climb. The pulse rebuilds from hands and feet.
@@ -332,40 +369,46 @@ def assembly():
              (B(28, 0), "D4", 1), (B(28, 1), "G4", 1), (B(28, 2), "A4", 1), (B(28, 3), "B4", 1), (B(29, 0), "A4", 1.5), (B(29, 1.5), "B4", 1.5), (B(29, 3), "C#5", 1)]
     for k, c in enumerate(["D", "Bm", "G", "A"]):
         bb = B(26 + k); t = A(bb)
-        title_hit(t, c, 0.8, 1.0 if k < 2 else 0.5)
-        if k == 1: kick(t, 0.4, "bd_big")                              # 1:00:00, the payload seats
+        title_hit(t, c, 0.8, 1.0 if k < 2 else 0.5, bright=False)
+        kick(t, 0.4 if k == 1 else 0.3, "bd_big" if k == 1 else "bd")   # 1:00:00, the payload seats
+        timp(t, c[0], 0.14)
         chord_pad(c, t, 2.2, 0.12, 1900, 0.15, 0.9)
-        strs(ch(c)[1:4], t, 2.1, 0.045, 0.25, 0.6, 0.4, 0.3)
-        arp(A, bb, 4, c, 0.085); marimba(A, bb, c, 0.095, bar=k, vel=0.75)
-        bassline(A, bb, 4, c, 0.20); groove(A, bb, 4, 3, 0.9)
-    tune(theme, A, 0.13, piano=1.0, vibes=0.5, octave=0)
-    for (b, nme, d) in theme: P("strings", VLA, nme, A(b), A.dur(b, d) * 0.95, 0.085, 0.6, 0.15, rel=0.3, att=0.05)
+        strs(ch(c)[0:4], t, 2.15, 0.06, 0.2, 0.5, 0.55, 0.3)
+        ostinato(A, bb, 4, c, 0.11 + 0.01 * k); arp(A, bb, 4, c, 0.045, pizz=0.3, spark=0.0)
+        bassline(A, bb, 4, c, 0.20)
+        for q in (1.5, 2.5): H("kick", "stomp", A(bb + q), 0.20); KICKS.append(A(bb + q))
+        for q in (1, 3): H("perc", "fd", A(bb + q), 0.10, 0.3)
+    tune(theme, A, 0.13, piano=1.0, octave=0)
+    for (b, nme, d) in theme:
+        P("strings", VLA, nme, A(b), A.dur(b, d) * 0.95, 0.085, 0.6, 0.15, rel=0.3, att=0.05)
+        horns([f(nme)], A(b), A.dur(b, d) * 0.95, 0.085, 0.7, 0.05, 0.25)
     pickup(A, B(29, 2), 2.0, 0.2)
     add("riser", inst.riser(2.2, 500, 11000, 2.0), 66.6 - 2.2, 0.09); swell_to(66.6, "cym2", 0.12, 0.8)
 
     # --- 1:06:18 the hero shot. Everyone. The theme climbs to its top note as the light crosses the cells, and the picture cuts.
     t = 66.6
     boom(t, 0.5, 50, 1.4, 4.0); kick(t, 0.5, "bd_big"); timp(t, "D", 0.26); H("riser", "cym_hit", t, 0.16, loose=0, dur=4.0, rel=0.6)
-    H("riser", "tree_up", 66.75, 0.07, loose=0, dur=3.5, rel=1.0)
-    for i, (c, tt_, d) in enumerate([("D", 66.6, 1.1), ("D/F#", 67.7, 1.1), ("G", 68.8, 1.1), ("Asus", 69.9, 1.35)]):
+    for i, (c, tt_, d, bo, nb) in enumerate([("D", 66.6, 1.1, 0, 2), ("Bm", 67.7, 1.1, 2, 2), ("G", 68.8, 0.55, 4, 1), ("A", 69.35, 0.55, 5, 1), ("D", 69.9, 1.4, 6, 2.4)]):
         add("pad", inst.pad(ch(c)[0:6], d, 0.05, 0.25, 3200, 6), tt_, 0.20)
         strs(ch(c)[0:6] + [ch(c, 1)[3]], tt_, d, 0.075, 0.08, 0.3, 0.8, 0.5, 4500)
         voices(ch(c)[2:6], tt_, d, "ah", None, 0.10, 0.3, 0.13, men=[ch(c)[0], ch(c)[1]])
+        horns(ch(c)[1:4], tt_, d, 0.055, 0.7, 0.05, 0.3)
         add("sub", inst.sub(ch(c)[0] / 2 if ch(c)[0] > 100 else ch(c)[0], d, 0.03, 0.15), tt_, 0.16)
-        bassline(A, B(30) + 2 * i, 2, c, 0.22)
-        if i: kick(tt_, 0.34, "bd");
-        clap(tt_ + 0.55, 0.16); H("perc", "tamb", tt_ + 0.55, 0.08, -0.4)
-        if i == 3: timp(tt_, "A", 0.22)
-        arp(A, B(30) + 2 * i, 2 if i < 3 else 2.3, c, 0.075, 2, pat=ARP_UP, pizz=0.0)
-    hero = [(66.6, "A5", 1.1), (67.7, "F#5", 0.55), (68.25, "E5", 0.55), (68.8, "D5", 0.55), (69.35, "F#5", 0.55), (69.9, "A5", 0.55), (70.45, "D6", 0.8)]
+        bassline(A, B(30) + bo, nb, c, 0.22); ostinato(A, B(30) + bo, nb, c, 0.11, 0.25)
+        if i: kick(tt_, 0.34, "bd"); timp(tt_, c[0], 0.18)
+        arp(A, B(30) + bo, nb, c, 0.05, 2, pat=ARP_UP, pizz=0.0)
+    hero = [(66.6, "A5", 1.1), (67.7, "F#5", 0.55), (68.25, "B5", 0.55), (68.8, "A5", 0.55), (69.35, "C#6", 0.55), (69.9, "D6", 1.4)]
     for (tt_, nme, d) in hero:
         fr = f(nme)
-        P("strings", VLN, fr, tt_, d, 0.15, 0.9, -0.3, rel=0.25, att=0.04, loose=0.003); P("strings", VLN, fr * 2, tt_, d, 0.06, 0.7, -0.4, rel=0.25, att=0.05, loose=0.003)
+        P("strings", VLN, fr, tt_, d, 0.15, 0.9, -0.3, rel=0.25, att=0.04, loose=0.003)
+        P("strings", VLN, fr / 2, tt_, d, 0.07, 0.8, -0.2, rel=0.25, att=0.05, loose=0.003)
         P("piano", PNO, fr, tt_, 2.0, 0.12, 0.9, 0.0, rel=0.5); P("piano", PNO, fr / 2, tt_, 2.0, 0.08, 0.8, 0.1, rel=0.5)
-        P("bell", GLOCK, fr * 2, tt_, 2.5, 0.07, 0.8, 0.3); add("lead", inst.lead(fr, d, 0.03, 0.2, None), tt_, 0.10)
+        horns([fr / 2], tt_, d, 0.12, 0.9, 0.04, 0.25); add("lead", inst.lead(fr, d, 0.03, 0.2, None), tt_, 0.08)
         add("choir", inst.choir([fr / 2], d, "ah", None, 0.06, 0.25, voices=5), tt_, 0.09)
-    swell_to(71.15, "cym2", 0.15, 0.2)
-
+    # home on D, and it only grows: a timpani roll and a cymbal cresting exactly where the picture cuts to black
+    H("riser", "cym_hit", 69.9, 0.12, loose=0, dur=2.0, rel=0.4); kick(69.9, 0.45, "bd_big")
+    for i, tt_ in enumerate((70.25, 70.5, 70.7, 70.85, 70.97, 71.06, 71.13)): timp(tt_, "D", 0.10 + 0.03 * i)
+    swell_to(71.19, "cym2", 0.17, 0.2)
 
 # =================================================================================================== RELEASE AND ORBIT 1:12 - 1:48
 def orbit():
@@ -375,6 +418,8 @@ def orbit():
     add("pad", inst.pad([f("D3"), f("A3")], 6.0, 3.0, 2.2, 700, 4), 77.8, 0.08)
     for nme, t in (("A4", 78.3), ("D5", 80.0), ("E5", 81.8), ("F#5", 83.5)):   # the theme, very slowly, left unfinished
         P("piano", PNO, nme, t, 4.0, 0.12, 0.35, rel=1.5, loose=0.012)
+    for nme, t in (("A5", 85.3), ("F#5", 87.0), ("E5", 88.5), ("D5", 89.9)):    # and it keeps going as the stars come out
+        P("piano", PNO, nme, t, 4.5, 0.12, 0.35, rel=1.8, loose=0.012)
 
     # Earthrise. The chord starts as a bare fifth and fills in as the planet comes up.
     add("pad", inst.pad([f("B2"), f("F#3")], 5.3, 1.8, 2.2, 1000, 5), 88.8, 0.12)
@@ -473,7 +518,7 @@ def payloads():
         add("arp", inst.pluck(tones[rs.randint(len(tones))] * rs.choice([1, 1, 1.0595, 0.5]), 0.2, 1.6, 9), S(54 + i * 0.125) + rs.uniform(-0.012, 0.012),
             0.10 * (1 - i / 14), p=rs.choice([-0.9, 0.9]))
     clap(S(55) - 0.04, 0.10); boom(S(55), 0.3, 52, 0.8, 2.0)
-    tune([(55, "F#5", 1), (56, "A5", 1), (57, "B5", 1), (58, "D6", 2.5), (60.5, "B5", 0.5), (61, "A5", 1), (62, "A5", 1), (63, "C#6", 1)], S, 0.12, piano=1.0, violins=0.7, glock=0.4)
+    tune([(55, "F#5", 1), (56, "A5", 1), (57, "B5", 1), (58, "D6", 2.5), (60.5, "B5", 0.5), (61, "A5", 1), (62, "A5", 1), (63, "C#6", 1)], S, 0.12, piano=1.0, violins=0.7)
     pickup(S, 62, 2.0, 0.2)
     add("riser", inst.riser(2.6, 500, 11000, 2.2), S(64) - 2.6, 0.08); swell_to(S(64), "cym2", 0.12, 1.0)
 
@@ -488,13 +533,13 @@ def ending():
         tones = ch(c, 1)[1:5]
         for i in range(4): P("arp", HARP, tones[[0, 2, 1, 3][i]], F(b + i * 0.5), 2.0, 0.085, 0.5, -0.3 + 0.2 * i)
     for i, nme in enumerate(MOTIF):                                     # the last radio call, doubled; its top note is the theme's first
-        P("bell", GLOCK, f(nme) * 2, 148.9 + i * 0.375, 3.0, 0.06, 0.5, 0.3, loose=0); P("bell", CHIME, f(nme), 148.9 + i * 0.375, 3.0, 0.06, p=-0.3, loose=0)
+        P("piano", PNO, f(nme), 148.9 + i * 0.375, 3.0, 0.08, 0.6, 0.0, loose=0)
     pickup(F, 5.0, 1.0, 0.16); swell_to(F(6), "cym2", 0.12, 1.2)
-    add("riser", inst.swell(ch("A")[1:5], 1.6, 3000), F(6) - 1.6, 0.10)
+    add("riser", inst.swell(ch("A")[1:5], 1.6, 3000), F(6) - 1.6, 0.10); horns([f("A3"), f("E4")], F(6) - 1.7, 1.65, 0.07, 0.6, 1.2, 0.15)
 
     # --- the theme, full. The loudest and brightest place in the film.
     prog = [("D", 6, 4), ("Bm7", 10, 4), ("Gadd9", 14, 4), ("D/F#", 18, 2), ("Cadd9/E", 20, 2), ("Asus", 22, 1), ("A", 23, 1)]
-    H("riser", "cym_hit", F(6), 0.17, loose=0, dur=5.0, rel=1.0); H("riser", "tree_up", F(6) + 0.1, 0.07, loose=0, dur=4.0, rel=1.0)
+    H("riser", "cym_hit", F(6), 0.17, loose=0, dur=5.0, rel=1.0)
     for k, (c, b, nb) in enumerate(prog):
         t = F(b); d = F.dur(b, nb); root = ch(c)[0] if ch(c)[0] < 100 else ch(c)[0] / 2
         if nb >= 2:
@@ -508,14 +553,15 @@ def ending():
         tones = ch(c, 1)[1:5]
         for i in range(int(nb * 2)):                                    # the current still pulsing: harp eighths, glints above
             P("arp", HARP, tones[[0, 2, 1, 3][i % 4]], F(b + i * 0.5), 1.6, 0.11, 0.7, 0.5 * np.sin(i * 1.3))
-            P("arp", HARP, tones[[2, 3, 0, 1][i % 4]] * 2, F(b + i * 0.5 + 0.25), 1.2, 0.065, 0.5, -0.5 * np.sin(i * 1.3))
             if i % 2 == 0: H("kick", "fd", F(b + i * 0.5), 0.12 if i % 4 == 0 else 0.07, 0.2, 0.8)
-            if i % 4 == 2: clap(F(b + i * 0.5), 0.07); H("perc", "tamb", F(b + i * 0.5), 0.10, -0.4)
-            H("perc", "shk_d" if i % 2 == 0 else "shk_u", F(b + i * 0.5) - 0.02, 0.09, 0.45)
+        ostinato(F, b, nb, c, 0.13); horns(ch(c)[1:4], t, d, 0.055, 0.6, 0.15, 0.6)
+        if nb >= 4:
+            for q in (1.5, 2.5): H("kick", "stomp", F(b + q), 0.22); KICKS.append(F(b + q))
     timp(F(22), "A", 0.18); timp(F(23), "A", 0.22); pickup(F, 23, 1.0, 0.18); swell_to(F(24), "cym2", 0.10, 1.5)
     mel = [(6, "A5", 2.5), (8.5, "F#5", 0.5), (9, "E5", 1), (10, "D5", 1), (11, "F#5", 1), (12, "A5", 1), (13, "B5", 1), (14, "D6", 2.5), (16.5, "B5", 0.5), (17, "A5", 1),
            (18, "F#5", 1), (19, "A5", 1), (20, "G5", 1.5), (21.5, "E5", 0.5), (22, "E5", 2), (24, "F#5", 4)]
-    tune(mel, F, 0.15, piano=1.0, violins=1.0, glock=0.9, lead=0.5, chime=0.4)
+    tune(mel, F, 0.15, piano=1.0, violins=1.2, lead=0.4)
+    for (b, nme, d) in mel: horns([f(nme) / 2], F(b), F.dur(b, d) * 0.97, 0.12, 0.85, 0.05, 0.3)
     swell_to(F(14), "cym2", 0.08, 1.2); swell_to(F(18), "cym2", 0.08, 1.2)
     for (b, nme, d) in mel:                                             # the voices sing it too, an octave down
         add("choir", inst.choir([f(nme) / 2], F.dur(b, d) * 0.97, "ah", None, 0.10, 0.4, voices=5), F(b), 0.06)
@@ -527,9 +573,9 @@ def ending():
     strs(ch("D")[0:6] + [f("F#5"), f("A5")], t, 6.0, 0.065, 0.3, 2.8, 0.6, 0.5, 4000)
     voices(ch("D")[2:6], t, 5.5, "ah", "oo", 0.3, 3.0, 0.10, men=[f("D3"), f("A3")])
     add("sub", inst.sub(f("D2"), 5.5, 0.1, 2.5), t, 0.15)
-    P("bell", CHIME, "D5", t, 5.0, 0.12, loose=0); P("bell", GLOCK, "A6", t + 0.4, 4.0, 0.04, 0.4, 0.3, loose=0)
+    P("piano", PNO, "D2", t, 6.0, 0.12, 0.8, loose=0); P("piano", PNO, "D3", t, 6.0, 0.09, 0.8, loose=0); horns([f("D3"), f("A3"), f("D4")], t, 5.0, 0.06, 0.5, 0.3, 2.5)
     for i, nme in enumerate(MOTIF):                                     # the call once more, slowly, like a reply. It ends on its open top note.
-        P("piano", PNO, nme, F(24.5 + i), 5.0, 0.13 - 0.01 * i, 0.4, rel=2.0, loose=0.012); P("bell", VIBES, nme, F(24.5 + i), 5.0, 0.04, 0.4, 0.3, rel=2.0)
+        P("piano", PNO, nme, F(24.5 + i), 5.0, 0.13 - 0.01 * i, 0.4, rel=2.0, loose=0.012)
     P("glass", BOWED, "A5", F(26), 5.0, 0.035, att=2.0, rel=2.0, loose=0)
 
 
@@ -542,14 +588,14 @@ def render():
         i = int(tk * SR); n = int(0.30 * SR); j = min(N, i + n)
         duck[i:j] = np.minimum(duck[i:j], 1 - 0.25 * np.exp(-np.arange(j - i) / (0.09 * SR)))
     duck = np.convolve(duck, np.ones(144) / 144, "same")                # 3 ms, so the dip never clicks
-    for k in ("pad", "bass", "strings", "choir"): LY[k] *= duck[:, None].astype(np.float32)
+    for k in ("pad", "bass", "strings", "choir", "brass"): LY[k] *= duck[:, None].astype(np.float32)
 
     stats = {k: float(np.sqrt((v.astype(np.float64) ** 2).mean())) for k, v in LY.items()}
     dry = np.zeros((N, 2)); plate_in = np.zeros((N, 2)); hall_in = np.zeros((N, 2))
     for k, (d, p, h) in ROUTE.items():
         x = LY[k] * GAIN[k]; dry += x * d; plate_in += x * p; hall_in += x * h
     # nothing from before the cut to black may ring into it: the assembly has its own rooms, which are shut at the cut
-    cutg = (1 - sm(71.13, 71.30, t))[:, None]; first = (t < 72.0)[:, None]
+    cutg = (1 - sm(71.17, 71.23, t))[:, None]; first = (t < 72.0)[:, None]
     plate = space(1.5, 200, 9000, 0.010, 0.6, seed=11, early=0.3)
     hall = space(4.2, 150, 10000, 0.028, 0.5, seed=12)
     wet = lambda a, b: rev(a, plate, 1.0, 0.0, tail=False) + rev(b, hall, 1.0, 0.0, tail=False)
@@ -563,9 +609,10 @@ def render():
     g *= 1 + 0.35 * sm(150.0, 150.4, t) + 0.10 * sm(156.8, 163.0, t)                                 # and the ending is the biggest thing in the film
     g *= 1 + 0.4 * sm(86.0, 88.0, t) * (1 - sm(109.0, 110.0, t))        # in orbit the score carries the picture
     g *= 1 + 0.25 * sm(109.0, 110.0, t) * (1 - sm(145.6, 146.4, t))
-    g *= 1 - sm(71.13, 71.30, t) * (1 - sm(73.9, 74.3, t))              # the cut to black: silence until the station
+    g *= 1 + 0.12 * sm(69.9, 71.1, t) * (1 - sm(71.17, 71.23, t))             # the last chord grows into the cut
+    g *= 1 - sm(71.17, 71.23, t) * (1 - sm(73.9, 74.3, t))              # the cut to black: silence until the station
     g *= 1 - sm(169.0, 172.65, t)                                       # the fade to black
-    g *= 1 - 0.999 * (sm(85.6, 86.7, t) * (1 - sm(87.0, 88.6, t)))      # the picture sinks to black before the stars
+    g *= 1 - 0.25 * (sm(85.6, 86.7, t) * (1 - sm(87.0, 88.6, t)))      # the picture sinks to black before the stars
     g *= sm(0.0, 0.02, t)
     out *= g[:, None]
     return out, stats
