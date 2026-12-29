@@ -23,12 +23,14 @@ for x in range(700): ds.line([(x, 0), (x, 720)], fill=int(150 * (1 - x / 700) **
 im = Image.composite(Image.new("RGB", im.size, (0, 0, 0)), im, shade)
 d = ImageDraw.Draw(im)
 text(d, (52, 30), "SQUIDSAT", font("bahnschrift.ttf", 104), track=3)        # the name alone, clear of the antenna
-import os, numpy as np                                                       # the lab's logo in white, beneath the name
-logo = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sdsl_logo.webp")).convert("RGBA"); la = np.array(logo); ys, xs = np.nonzero(la[..., 3] > 30)
-la[..., :3] = 255; logo = Image.fromarray(la).crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)); logo = logo.resize((140, round(logo.height * 140 / logo.width)), Image.LANCZOS)
-LY0 = 384; LX0 = 92; im.paste(logo, (LX0, LY0), logo)
-lab = "Sun Devil Satellite Laboratory"; fl = font("seguisb.ttf", 11); wl = d.textlength(lab, font=fl)               # the lab's name under its mark, as on the lab's own logo
-text(d, (LX0 + (140 - wl) / 2, LY0 + logo.height + 6), lab, fl, fill=(225, 228, 235), shadow=False)
+import os, numpy as np
+# the lab's name under the title, then its mark in white, with the same clear space between each
+lab = "Sun Devil Satellite Laboratory"; fl = font("seguisb.ttf", 28); GAP = 30                       # the same clear space above the lab's name as below it
+nb = d.textbbox((52, 30), "SQUIDSAT", font=font("bahnschrift.ttf", 104))[3]; tb = d.textbbox((0, 0), "Sun Devil Satellite Laboratory".replace("y", "r"), font=fl)
+ty = nb + GAP - tb[1]; text(d, (60, ty), lab, fl, fill=(225, 228, 235)); LOGO_Y = ty + tb[3] + GAP
+lg = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sdsl_logo.webp")).convert("RGBA"); la = np.array(lg); ys, xs = np.nonzero(la[..., 3] > 30)
+la[..., :3] = 255; lg = Image.fromarray(la).crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)); lg = lg.resize((150, round(lg.height * 150 / lg.width)), Image.LANCZOS)
+im.paste(lg, (62, LOGO_Y), lg)                                              # and the lab's mark under its name
 im.save(OUT + "/squidsat_title_card.png"); im.convert("RGB").save(OUT + "/squidsat_title_card.jpg", quality=92)
 
 # ---- tall card for the Short, 1080 x 1920: the finished satellite, title above, line below
