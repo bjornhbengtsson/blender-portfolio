@@ -1,4 +1,6 @@
-# Handoff: final render of Deer at First Light
+# Handoff: final render of Hinds' Feet on High Places
+
+The folder and branch keep the film's working name, `deer-at-first-light`.
 
 Bjorn approved the film on 28 December 2026 and asked for the full render. The job is to render it on this PC, check it, and stop there.
 
@@ -37,5 +39,5 @@ This scene has only been run on Linux on a CPU, never on this PC. The fixed vers
 ## Do not
 
 - Change the story, camera, light or timing. They are approved.
-- Merge to `main` or push the finished film. The film lives on the `deer-at-first-light` branch until Bjorn approves the final render and gives the painting's real title.
+- Merge to `main` or push the finished film. The film lives on the `deer-at-first-light` branch until Bjorn approves the final render.
 - Start on sound. That comes after he approves the picture.

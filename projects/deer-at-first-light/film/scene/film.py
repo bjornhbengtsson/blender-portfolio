@@ -1,4 +1,4 @@
-"""Deer at First Light. Stages and approvals: BLENDER_FILM_WORKFLOW.md in the blender-portfolio repo.
+"""Hinds' Feet on High Places. Stages and approvals: BLENDER_FILM_WORKFLOW.md in the blender-portfolio repo.
 
   blender -b -P film.py -- storyboard            (or: python film.py storyboard, with the bpy wheel)
   storyboard --only 3 9 | looks --only 2 5 | stills --only 9 | motion | final --test | final | events | check

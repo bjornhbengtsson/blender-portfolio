@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Deer at First Light: final render
+title Hinds' Feet on High Places: final render
 rem This PC: Blender and ffmpeg are unpacked on D, and Blender keeps its settings there too.
 if exist "D:\Blender\blender-5.3.1-windows-x64\blender.exe" if not defined BLENDER set "BLENDER=D:\Blender\blender-5.3.1-windows-x64\blender.exe"
 if exist "D:\Blender\user" set "BLENDER_USER_RESOURCES=D:\Blender\user"

@@ -1,6 +1,6 @@
-# Deer at First Light
+# Hinds' Feet on High Places
 
-Working title. Bjorn has not named it.
+The painting's title, given by Bjorn, 28 December 2026. The folder and branch keep the working name, `deer-at-first-light`.
 
 - **Verse (Bjorn, 28 December 2026):** the painting is inspired by Psalm 18:33, "He makes my feet like the feet of deer, And sets me on my high places." (NKJV)
 - **Story:** In the dark, sure feet climb over rock; light comes, and he is set on the high place. Beats approved by Bjorn, 28 December 2026.
@@ -32,7 +32,6 @@ Over the held last frame, drawn by `tools/verse.py`. Hebrew with English beneath
 
 ## Missing or guessed
 
-- The title.
 - Species read from the painting: mule deer, subalpine fir, Indian paintbrush, lupine, huckleberry.
 - The photo is darker at the edges and warmer on the left than the canvas may be. A straight, evenly lit photo would settle the colours.
 - The climb, the stepping stones and the valley behind the painter are invented; the painting does not show them.

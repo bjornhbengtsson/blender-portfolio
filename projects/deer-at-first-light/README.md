@@ -1,1 +1,1 @@
-<h3 align="center">Deer at First Light</h3>
+<h3 align="center">Hinds&#x27; Feet on High Places</h3>
