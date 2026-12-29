@@ -39,3 +39,4 @@ Copy this for a new one:
 - **On this PC:** two rough renders at once fit the graphics card; three ran out of memory.
 - **Stay in it:** a wide view in the middle of the close flight broke the spell, so it went, and the lines of sight with it. Save the wide view for the end, as the payoff.
 - **Black or sky:** Bjorn chose the film's own sky over a black room once the two were shown side by side. Try the backdrop at the look test, before the motion tests.
+- **Music:** built from the deer film's score with the same players, horn call and harp line. Each flower has its own voice on the same three notes. First version made while the picture rendered, since music needs no graphics card; Bjorn approved the first version as it was.
