@@ -22,9 +22,7 @@ shade = Image.new("L", im.size, 0); ds = ImageDraw.Draw(shade)
 for x in range(700): ds.line([(x, 0), (x, 720)], fill=int(150 * (1 - x / 700) ** 1.5))
 im = Image.composite(Image.new("RGB", im.size, (0, 0, 0)), im, shade)
 d = ImageDraw.Draw(im)
-text(d, (52, 52), "SQUIDSAT", font("bahnschrift.ttf", 112), track=3)
-d.rectangle([56, 188, 56 + 372, 192], fill=(255, 176, 64))
-text(d, (56, 206), "MISSION", font("bahnschrift.ttf", 84), track=6)
+text(d, (52, 30), "SQUIDSAT", font("bahnschrift.ttf", 104), track=3)        # the name alone, clear of the antenna
 im.save(OUT + "/squidsat_title_card.png"); im.convert("RGB").save(OUT + "/squidsat_title_card.jpg", quality=92)
 
 # ---- tall card for the Short, 1080 x 1920: the finished satellite, title above, line below
