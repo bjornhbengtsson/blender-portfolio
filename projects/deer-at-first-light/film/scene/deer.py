@@ -230,8 +230,10 @@ class Deer:
             p = np.array([.050 * side, .690, 1.375])
             v[m] = p + (v[m] - p) @ _rot(np.array(a * 1.), np.array(0.)).T
         if tail:
-            m = (self.group == 0) & (v[:, 1] < -.55)
-            v[m, 0] += tail * np.clip(.92 - v[m, 2], 0, 1) * .5
+            a, b = np.array([0, -.555, .90]), np.array([0, -.60, .73])         # the tail in body(), and nothing else: not the hocks
+            t = np.clip((self.v - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
+            away = np.linalg.norm(self.v - a - t[:, None] * (b - a), axis=1)
+            v[:, 0] += (self.group == 0) * _step(-away, -.060, -.026) * tail * np.clip(.92 - v[:, 2], 0, 1) * .5
         rest = v - (A + self.s[:, None] * LEN * AX)
         a = c[i] + np.einsum("nij,nj->ni", R[i], rest)
         b = c[i + 1] + np.einsum("nij,nj->ni", R[i + 1], rest)
