@@ -23,6 +23,12 @@ for x in range(700): ds.line([(x, 0), (x, 720)], fill=int(150 * (1 - x / 700) **
 im = Image.composite(Image.new("RGB", im.size, (0, 0, 0)), im, shade)
 d = ImageDraw.Draw(im)
 text(d, (52, 30), "SQUIDSAT", font("bahnschrift.ttf", 104), track=3)        # the name alone, clear of the antenna
+import os, numpy as np                                                       # the lab's logo in white, beneath the name
+logo = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sdsl_logo.webp")).convert("RGBA"); la = np.array(logo); ys, xs = np.nonzero(la[..., 3] > 30)
+la[..., :3] = 255; logo = Image.fromarray(la).crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)); logo = logo.resize((140, round(logo.height * 140 / logo.width)), Image.LANCZOS)
+LY0 = 384; LX0 = 92; im.paste(logo, (LX0, LY0), logo)
+lab = "Sun Devil Satellite Laboratory"; fl = font("seguisb.ttf", 11); wl = d.textlength(lab, font=fl)               # the lab's name under its mark, as on the lab's own logo
+text(d, (LX0 + (140 - wl) / 2, LY0 + logo.height + 6), lab, fl, fill=(225, 228, 235), shadow=False)
 im.save(OUT + "/squidsat_title_card.png"); im.convert("RGB").save(OUT + "/squidsat_title_card.jpg", quality=92)
 
 # ---- tall card for the Short, 1080 x 1920: the finished satellite, title above, line below
