@@ -1,3 +1,4 @@
+import os
 """The score for the SquidSat film. Original music.
 
 Played on CC0 recordings of real instruments (marimba, upright piano, harp, strings, glockenspiel, vibraphone,
@@ -263,6 +264,98 @@ def tune(notes, G, layer_g=0.12, piano=1.0, violins=0.0, glock=0.0, lead=0.0, ch
         if lead: add("lead", inst.lead(fr, dur, 0.05, 0.3, None), t, layer_g * lead)
 
 
+# =================================================================================================== THE BUILD 0:49 - 1:11
+BUILD_V = os.environ.get("SQUIDSAT_BUILD", "3")
+def pulse(tq, c, g=1.0, k=0.0):
+    """The film's slow heartbeat: a low bass note and soft drum, two celli answering. It starts under the pull-back from the last board,
+    carries the build, and comes back in orbit, so the three parts of the film share one sound."""
+    r = ch(c)[0]
+    while r > 100: r /= 2
+    add("bass", inst.bass(r, 0.9, 600, 1.3), tq, 0.15 * g); kick(tq, 0.10 * g + k)
+    P("ost", SPIC, r * 2, tq + 0.55, 0.5, 0.05 * g, 0.5, 0.35, rel=0.1); P("ost", SPIC, r * 3, tq + 0.825, 0.5, 0.03 * g, 0.4, -0.3, rel=0.1)
+def build_part(V):
+    """Stack, wires, frame, panels and the finished satellite. Unhurried: one slow bar is 4.4 s (two bars of the boards' beat),
+    so the downbeats fall at 0:49.0, 0:53.4, 0:57.8, 1:02.2 and 1:06.6, where the finished satellite appears. No hit, no climax."""
+    T = [A(B(22 + 2 * i)) for i in range(6)]; W = 4.4                    # 49.0 53.4 57.8 62.2 66.6 71.0
+    if V == "1":   # --- piano and strings. The film's five-note theme, one note to a bar, arriving on the satellite.
+        for i, c in enumerate(["D", "G", "Bm", "G", "D"]):
+            t = T[i]; last = i == 4
+            chord_pad(c, t, W, 0.11, 1100 + 150 * i, 1.2, 1.6); strs(ch(c)[0:4], t, W * 0.98, 0.050 + 0.006 * i, 1.4, 1.4, 0.4, 0.3, 3000)
+            P("piano", PNO, ch(c)[0] / 2, t, 4.0, 0.10, 0.6, 0.0, rel=1.0, loose=0); P("piano", PNO, ch(c)[0], t, 4.0, 0.07, 0.55, 0.1, rel=1.0, loose=0)
+            if not last:
+                for q in range(1, 4): P("piano", PNO, ch(c)[(2, 3, 4)[q - 1]], t + q * 1.1, 2.5, 0.055, 0.45, (-0.2, 0.2, 0.0)[q - 1], rel=0.8)       # one quiet note a beat
+                kick(t, 0.13); kick(t + 2.2, 0.09)
+            P("piano", PNO, MOTIF[i], t, 4.0, 0.12, 0.7, -0.1, rel=1.2, loose=0); P("strings", VLN, MOTIF[i], t, W * 0.95, 0.045, 0.6, -0.3, rel=1.0, att=0.5)
+        horns([f("D3"), f("A3")], T[4], 3.6, 0.05, 0.5, 1.0, 1.5); P("piano", PNO, "D5", T[4] + 1.1, 3.0, 0.07, 0.5, 0.2, rel=1.2); P("piano", PNO, "F#5", T[4] + 2.2, 3.0, 0.06, 0.45, -0.2, rel=1.2)
+    elif V == "2":  # --- weightless: no beat at all. One chord of air and voices that slowly opens; a single piano note where things seat.
+        add("pad", inst.pad([f("D2"), f("A2"), f("D3"), f("A3")], 21.5, 3.0, 2.5, 900, 5), 49.2, 0.20); add("sub", inst.sub(f("D2"), 20.5, 3.0, 2.5), 49.6, 0.10)
+        voices([f("A3"), f("D4")], 53.6, 8.0, "oo", None, 2.5, 2.5, 0.09)
+        add("pad", inst.pad([f("G3"), f("B3"), f("D4")], 5.2, 2.0, 2.2, 1400, 4), 57.6, 0.13); strs([f("D3"), f("G3"), f("B3")], 57.8, 4.6, 0.045, 2.0, 2.0, 0.35, 0.3, 2600)
+        add("pad", inst.pad([f("A3"), f("D4"), f("E4")], 5.0, 2.0, 2.2, 1500, 4), 62.0, 0.13); strs([f("D3"), f("A3"), f("E4")], 62.2, 4.6, 0.05, 2.0, 2.0, 0.35, 0.3, 2800)
+        voices([f("A3"), f("D4"), f("F#4"), f("A4")], 66.2, 4.4, "oo", "ah", 1.6, 2.2, 0.11, men=[f("D3"), f("A3")])
+        add("pad", inst.pad(ch("Dadd9")[0:5], 4.6, 1.6, 2.4, 2200, 5), 66.3, 0.17); strs(ch("D")[0:5], 66.4, 4.2, 0.06, 1.6, 2.2, 0.4, 0.3, 3200)
+        for t, nme, g in ((54.0, "D5", 0.09), (60.0, "A4", 0.08), (63.8, "E5", 0.07), (66.6, "F#5", 0.10), (68.2, "A5", 0.07)):
+            P("piano", PNO, nme, t, 4.0, g, 0.5, 0.0, rel=1.5, loose=0); P("piano", PNO, f(nme) / 2, t, 4.0, g * 0.5, 0.4, 0.1, rel=1.5, loose=0)
+    else:          # --- 3: mission control (the one Bjorn chose). A patient low pulse, celli answering, horns in long notes climbing a step a bar.
+        # As each solar panel comes in the pulse and the line rise with it; home arrives as the light crosses the cells at 1:06.6.
+        for i, c in enumerate(["D", "Bm7", "Gmaj7", "A"]):
+            t = T[i]
+            chord_pad(c, t, W, 0.10, 1000 + 200 * i, 1.0, 1.6); strs(ch(c)[1:4], t, W * 0.98, 0.04 + 0.006 * i, 1.2, 1.4, 0.4, 0.3, 2800)
+            for q in range(4): pulse(t + q * 1.1, c, 1.0 + 0.08 * i)
+            if i < 3:
+                nme = ("A3", "D4", "E4")[i]; horns([f(nme)], t, W * 0.97, 0.06 + 0.006 * i, 0.55, 0.5, 1.2)
+                if i: horns([f(nme) / 2], t, W * 0.9, 0.035, 0.5, 0.6, 1.2)
+        horns([f("A2"), f("E3")], T[3], W * 0.97, 0.05, 0.55, 0.6, 0.5)
+        # This part belongs to the boards before it and hands over to space after it. So it starts with the boards' own band at the boards'
+        # speed, full and exciting, and over the frame the band thins until only the slow pulse is left for the panels, the light and orbit.
+        for k in range(6):                                                   # six bars of the boards' beat: 0:49.0 to 1:02.2
+            bb = B(22 + k); c = ("D", "D", "Bm7", "Bm7", "Gmaj7", "Gmaj7")[k]; lv = (1.0, 1.0, 1.0, 0.95, 0.75, 0.5)[k]
+            bassline(A, bb, 4, c, 0.19 * lv); ostinato(A, bb, 4, c, 0.085 * lv); arp(A, bb, 4, c, 0.09 * lv)
+            if k < 4: groove(A, bb, 4, 3 if k < 2 else 2, 0.95 if k < 2 else 0.9); marimba(A, bb, c, 0.09 * lv, bar=k)
+            else: groove(A, bb, 4, 1, 0.95 if k == 4 else 0.7)
+        tune([(B(22) + i * 0.5, nme, 0.5) for i, nme in enumerate(MOTIF)], A, 0.10, piano=1.0, octave=1)        # the call from the radio board, once, as the stack begins
+        ostinato(A, B(28), 8, "A", 0.07)                                     # under the panels the celli keep moving; the drums have gone
+        # more happening as it is built, each thing where the picture shows it:
+        for j, nme in enumerate(("D5", "A4", "F#4", "D4")):                 # the four boards settling: four plucked notes stepping down
+            P("arp", PIZZ, nme, 50.95 + 0.68 * j, 1.2, 0.07, 0.6, -0.3 + 0.2 * j); P("piano", PNO, f(nme) / 2, 50.95 + 0.68 * j, 2.5, 0.05, 0.5, 0.3 - 0.2 * j, rel=0.8)
+        pulse(53.95, "Bm7", 1.1, 0.05); timp(53.95, "B", 0.07)                # the stack closes
+        for j in range(14):                                                 # the wires climbing: one plucked note every half second, always upward
+            c = "Bm7" if j < 7 else "Gmaj7"; tones = sorted(set(ch(c)[1:6] + ch(c, 1)[1:6])); u = j / 13
+            P("arp", PIZZ, tones[min(len(tones) - 1, 1 + int(u * (len(tones) - 2)))], 54.5 + 0.55 * j, 1.0, 0.045 + 0.03 * u, 0.5 + 0.2 * u, -0.5 + u)
+        for q in range(8): kick(T[2] + 0.55 + q * 1.1, 0.05 + 0.006 * q, "bd_s")      # from the frame on, a soft second beat between the pulses
+        pulse(58.98, "Gmaj7", 1.2, 0.06); timp(58.98, "G", 0.09); horns([f("G2"), f("D3")], 58.98, 2.6, 0.055, 0.6, 0.1, 1.0)     # the rails seat
+        for nme, g in (("G2", 0.10), ("G3", 0.07)): P("piano", PNO, nme, 60.0, 3.0, g, 0.7, 0.0, rel=1.0, loose=0)                  # the payload seats
+        kick(60.0, 0.14)
+        for j, (tp, nme) in enumerate(zip((59.70, 60.33, 61.30, 61.60), ("B3", "D4", "F#4", "A4"))):                             # plates and payloads dropping in
+            P("piano", PNO, nme, tp, 2.0, 0.07, 0.6, -0.3 + 0.2 * j, rel=0.6); P("arp", PIZZ, f(nme) * 2, tp, 1.0, 0.05, 0.6, 0.3 - 0.2 * j)
+        strs(ch("Gmaj7")[2:6], T[2], W * 0.98, 0.035, 1.5, 1.2, 0.5, 0.2, 3400); strs(ch("A")[2:6], T[3], W * 0.98, 0.045, 1.2, 0.4, 0.55, 0.2, 3600)   # upper strings join for the frame
+        PAN = (62.90, 63.77, 64.00, 64.85, 65.03); RISE = ("E4", "F#4", "G4", "A4", "C#5")              # the five panels: one step up for each
+        for j, (tp, nme) in enumerate(zip(PAN, RISE)):
+            d = (PAN[j + 1] if j < 4 else T[4]) - tp + 0.12; g = 1 + 0.18 * j
+            horns([f(nme)], tp, d, 0.055 * g, 0.65, 0.05, 0.25); P("strings", VLN, f(nme) * 2, tp, d, 0.04 * g, 0.7, -0.3, rel=0.25, att=0.05)
+            P("piano", PNO, f(nme), tp, 2.0, 0.07 * g, 0.65, 0.1, rel=0.6, loose=0); P("piano", PNO, f(nme) / 2, tp, 2.0, 0.04 * g, 0.55, -0.1, rel=0.6, loose=0)
+            pulse(tp, "A", 0.9 + 0.12 * j, 0.03 + 0.01 * j); timp(tp, "A", 0.04 + 0.018 * j)
+        strs([f("A3"), f("C#4"), f("E4"), f("G4")], 64.4, 2.25, 0.05, 1.6, 0.25, 0.5, 0.3, 3200)          # the dominant leaning toward home
+        for q, tq in enumerate((65.50, 65.78, 66.05, 66.33)): kick(tq, 0.10 + 0.03 * q); P("ost", SPIC, f("A2"), tq, 0.4, 0.06 + 0.012 * q, 0.6, 0.2, rel=0.1)
+        # The light crosses the cells. The line lands on its D, but the chord under it is G, not home: a lift, not an ending.
+        # Then the dominant, the call left unfinished, and the pulse still beating and quickening into the cut. Home only comes in orbit.
+        t = T[4]; chord_pad("Gadd9", t, 2.3, 0.13, 1900, 0.15, 0.8); strs(ch("Gadd9")[0:6], t, 2.25, 0.07, 0.12, 0.5, 0.6, 0.3, 3600)
+        horns([f("D4"), f("G4"), f("B4")], t, 2.2, 0.06, 0.7, 0.06, 0.4); horns([f("G2"), f("D3")], t, 2.2, 0.05, 0.6, 0.08, 0.4)
+        for nme, g in (("G2", 0.11), ("G3", 0.08), ("D5", 0.10)): P("piano", PNO, nme, t, 3.0, g, 0.75, 0.0, rel=1.0, loose=0)
+        P("strings", VLN, "D5", t, 2.2, 0.05, 0.7, -0.3, rel=0.4, att=0.05); timp(t, "G", 0.12); kick(t, 0.20, "bd")
+        pulse(t, "G", 1.2); pulse(t + 1.1, "G", 1.1)
+        t = A(B(31)); chord_pad("Asus", t, 2.5, 0.13, 2200, 0.6, 0.3); strs(ch("Asus")[0:6], t, 2.4, 0.075, 1.7, 0.2, 0.65, 0.3, 3800)          # 1:08.8: it swells, it does not settle
+        horns([f("A2"), f("E3"), f("A3")], t, 2.35, 0.06, 0.65, 1.2, 0.2); horns([f("E4")], t + 1.1, 1.25, 0.06, 0.7, 0.6, 0.2)
+        for k_, nme in enumerate(("A4", "D5", "F#5", "E5")):                                                                                       # the call, without its last note
+            P("piano", PNO, nme, t + 0.55 * k_, 2.0, 0.09 + 0.01 * k_, 0.7, -0.1, rel=0.6); P("strings", VLN, nme, t + 0.55 * k_, 0.6 if k_ < 3 else 0.8, 0.045 + 0.008 * k_, 0.7, -0.3, rel=0.2, att=0.04)
+        pulse(t, "A", 1.2, 0.04); pulse(t + 1.1, "A", 1.35, 0.06); timp(t, "A", 0.08)
+        for q, tq in enumerate((70.45, 70.72, 70.92, 71.06)): kick(tq, 0.12 + 0.04 * q); P("ost", SPIC, f("A2"), tq, 0.4, 0.07 + 0.015 * q, 0.7, 0.2, rel=0.1)   # the heartbeat quickens
+        # The picture cuts to black; the music does not. The band lets go and rings out in the hall, one held A hangs in the dark,
+        # the heartbeat slows back down under it, and the same A is the note the orbit music opens on.
+        chord_pad("Asus", 70.9, 3.9, 0.07, 1300, 0.5, 2.2, tones=(0, 2)); strs([f("A4"), f("A5")], 70.9, 3.6, 0.04, 0.4, 2.0, 0.4, 0.5, 3000)
+        for q, (tq, gq) in enumerate(((71.75, 0.8), (72.85, 0.6), (73.95, 0.45), (75.05, 0.4))): pulse(tq, "A", gq)
+
+
 # =================================================================================================== ASSEMBLY 0:00 - 1:11
 def assembly():
     # --- the logo lights, the camera pulls back (0.0 - 5.0)
@@ -275,7 +368,6 @@ def assembly():
     P("piano", PNO, "A4", A(0), 3.5, 0.10, 0.6, loose=0); P("piano", PNO, "D5", A(2), 3.5, 0.11, 0.65, loose=0)
     ostinato(A, B(1), 4, "D", 0.07)
     for i, tt_ in enumerate((4.2, 4.5, 4.7, 4.85)): timp(tt_, "D", 0.06 + 0.03 * i)
-    swell_to(A(B(2)), "cym2", 0.09, 0.8)
     for i in range(4):                                                  # bar 1: a heartbeat starts
         kick(A(B(1, i)), 0.10 + 0.04 * i); H("kick", "bd_s", A(B(1, i + 0.5)), 0.05 + 0.02 * i, tune=1.1)
     pickup(A, B(1, 2.5), 1.5, 0.10)
@@ -287,18 +379,22 @@ def assembly():
         title_hit(t0, chords[0], 0.7 + 0.08 * pi, 0.6 + 0.1 * pi, bright=pi > 0)
         if pi >= 2: H("riser", "cym_soft", t0, 0.05 + 0.015 * pi, loose=0)
         for k, c in enumerate(chords):
-            bb = B(b0 + k); t = A(bb); beats = 4 if k < 2 else (3 if k == 2 else 0)
+            bb = B(b0 + k); t = A(bb); beats = 4 if k < 3 else 0                   # all four beats of bar 3: no hole before the transition
             chord_pad(c, t, 2.2, 0.12 + 0.015 * pi, 1100 + 250 * pi, 0.25, 0.9)
-            if not beats:                                               # bar 4: the next board swings in; the band breathes
-                bassline(A, bb, 4, c, 0.14, hold=4)
-                strs(ch(c)[1:4], t, 2.3, 0.05, 0.3, 0.8, 0.4, 0.3); ostinato(A, bb, 4, c, 0.06 + 0.008 * pi)
+            if not beats:                                               # bar 4: the next board swings in. The beat does not stop: the same
+                lvl = (1, 1, 2, 2, 3)[pi]                                # players as the board that just left keep driving through the change
+                bassline(A, bb, 4, c, 0.17 + 0.008 * pi)
+                strs(ch(c)[1:4], t, 2.3, 0.05, 0.3, 0.8, 0.4, 0.3); ostinato(A, bb, 4, c, 0.085 + 0.008 * pi)
                 if pi == 0:
-                    kick(t, 0.2); kick(A(bb + 2), 0.2)
-                    for q in range(4): P("marimba", MAR, ch(c)[(0, 1, 2, 1)[q]], A(bb + q), 1.2, 0.08, 0.45, -0.2)
+                    for q in (0, 2): kick(A(bb + q), 0.26); H("kick", "bd_s", A(bb + q + 0.5), 0.14, tune=1.1); KICKS.append(A(bb + q + 0.5))
+                    for q in range(4): P("marimba", MAR, ch(c)[(0, 1, 2, 1)[q]], A(bb + q), 1.2, 0.11, 0.45, -0.2)
                 else:
-                    arp(A, bb, 4, c, 0.05 + 0.006 * pi, pizz=0.3); groove(A, bb, 4, 1, 0.8)
+                    arp(A, bb, 4, c, 0.07 + 0.006 * pi, pizz=0.3); groove(A, bb, 4, lvl, 0.9)
+                    if lvl == 1:
+                        for q in (0, 1.5, 2.5): H("kick", "stomp_s", A(bb + q), 0.20); KICKS.append(A(bb + q))
+                for q in range(4): H("kick", "bd_s", A(bb + q), 0.10 + 0.03 * q, tune=0.9)                # four on the floor, growing into the next title
                 P("piano", PNO, ch(c)[3], t, 2.0, 0.07, 0.5, -0.2); P("piano", PNO, ch(c)[4], A(bb + 1.5), 2.0, 0.06, 0.5, 0.2)
-                pickup(A, bb + 2.5, 1.5, 0.11 + 0.02 * pi, swell=0.035 + 0.01 * pi)
+                pickup(A, bb + 2.5, 1.5, 0.13 + 0.02 * pi, swell=0.0)
                 continue
             if pi == 0:                                                 # BATTERY: a heartbeat and low wood. No sixteenths yet.
                 for q in (0, 2):
@@ -345,24 +441,26 @@ def assembly():
     strs(ch("A")[0:5], 46.25, 2.4, 0.075, 0.8, 1.4, 0.4)
     boom(46.2, 0.30, 50, 1.0); horns([f("A3"), f("E4")], 46.25, 2.4, 0.06, 0.5, 0.5, 1.2)
     for i, nme in enumerate(["E5", "A5", "E6"]): P("piano", PNO, nme, 46.9 + i * 0.55, 3.0, 0.10, 0.6, -0.3 + 0.3 * i)
+    # the band does not stop here: the radio board's groove thins out over this bar while the slow pulse of the build starts under it
+    b21 = B(21); bassline(A, b21, 4, "A", 0.18); ostinato(A, b21, 4, "A", 0.09); arp(A, b21, 2, "A", 0.07, pizz=0.3)
+    groove(A, b21, 4, 3, 0.9); arp(A, b21 + 2, 2, "A", 0.07, pizz=0.3)                               # the radio board's groove keeps going, whole
+    pulse(A(b21), "A", 0.9); pulse(A(b21 + 2), "A", 1.0)
 
+    if BUILD_V: return build_part(BUILD_V)
     # --- bars 22-25: the boards stack and the wires climb. The pulse rebuilds from hands and feet.
     for k, c in enumerate(["G", "G", "Bm", "A"]):
         bb = B(22 + k); t = A(bb)
         chord_pad(c, t, 2.2, 0.13 + 0.012 * k, 1300 + 350 * k, 0.3, 0.9)
+        strs(ch(c)[0:4], t, 2.15, 0.045 + 0.012 * k, 0.5, 0.5, 0.45 + 0.1 * k, 0.3)
         bassline(A, bb, 4, c, 0.17 + 0.012 * k, cut=1000 + 250 * k)
-        marimba(A, bb, c, 0.085 + 0.01 * k, bar=k)
-        for q in range(4):
-            H("kick", "stomp_s" if k < 2 else "stomp", A(bb + q), 0.20 + 0.03 * k); KICKS.append(A(bb + q))
-            if q in (1, 3) and k >= 1: clap(A(bb + q), 0.07 + 0.03 * k)
-            if k == 2: H("perc", "fd_m", A(bb + q + 0.5), 0.10, 0.3)
-        if k >= 1: arp(A, bb, 4, c, 0.05 + 0.015 * k)
-    run = ["A3", "B3", "C#4", "D4", "E4", "F#4", "G4", "A4", "B4", "C#5", "D5", "E5", "F#5", "G5", "A5", "C#6"]
-    for i, nme in enumerate(run):                                       # bar 25: the wires climb, and so does the line
-        u = i / 15; tb = A(B(25, i * 0.25))
-        P("arp", HARP, nme, tb, 0.8, 0.07 + 0.05 * u, 0.5 + 0.4 * u, -0.6 + 1.2 * u); P("marimba", MAR, nme, tb, 0.8, 0.06 + 0.04 * u, 0.5 + 0.4 * u, 0.6 - 1.2 * u)
-        H("perc", "fd" if i % 2 == 0 else "fd_m", tb, 0.05 + 0.12 * u, -0.5 + u, 0.9 + 0.2 * u)
-    add("riser", inst.riser(3.6, 300, 9000, 2.4), A(B(26)) - 3.6, 0.08); swell_to(A(B(26)), "cym4", 0.09, 1.0)
+        ostinato(A, bb, 4, c, 0.07 + 0.02 * k, 0.5 if k < 3 else 0.25)
+        kick(t, 0.24 + 0.03 * k, "bd"); timp(t, c[0], 0.08 + 0.03 * k)
+        if k >= 2: horns(ch(c)[1:3], t, 2.1, 0.05 + 0.02 * (k - 2), 0.6, 0.4, 0.4)
+    line = [(B(25, 0), "E4", 1), (B(25, 1), "A4", 1), (B(25, 2), "C#5", 1), (B(25, 3), "E5", 1)]     # bar 25: the wires climb, and violins and horns rise through the chord
+    for (b, nme, d) in line:
+        P("strings", VLN, nme, A(b), A.dur(b, d) * 0.98, 0.10, 0.8, -0.3, rel=0.3, att=0.08); horns([f(nme) / 2], A(b), A.dur(b, d) * 0.98, 0.07, 0.7, 0.08, 0.3)
+    for i, tt_ in enumerate(np.linspace(A(B(25, 2)), A(B(26)) - 0.12, 7)): timp(tt_, "A", 0.05 + 0.02 * i)
+    swell_to(A(B(26)), "cym4", 0.09, 1.0)
 
     # --- bars 26-29: frame, payloads, panels. The theme, low, on piano and violas: there is further to go.
     theme = [(B(26, 0), "A3", 1), (B(26, 1), "D4", 1), (B(26, 2), "E4", 1), (B(26, 3), "F#4", 1), (B(27, 0), "A4", 2.5), (B(27, 2.5), "F#4", 0.5), (B(27, 3), "E4", 1),
@@ -388,7 +486,7 @@ def assembly():
     # --- 1:06:18 the hero shot. Everyone. The theme climbs to its top note as the light crosses the cells, and the picture cuts.
     t = 66.6
     boom(t, 0.5, 50, 1.4, 4.0); kick(t, 0.5, "bd_big"); timp(t, "D", 0.26); H("riser", "cym_hit", t, 0.16, loose=0, dur=4.0, rel=0.6)
-    for i, (c, tt_, d, bo, nb) in enumerate([("D", 66.6, 1.1, 0, 2), ("Bm", 67.7, 1.1, 2, 2), ("G", 68.8, 0.55, 4, 1), ("A", 69.35, 0.55, 5, 1), ("D", 69.9, 1.4, 6, 2.4)]):
+    for i, (c, tt_, d, bo, nb) in enumerate([("D", 66.6, 1.1, 0, 2), ("Bm", 67.7, 1.1, 2, 2), ("G", 68.8, 0.55, 4, 1), ("A", 69.35, 1.85, 5, 3.36)]):
         add("pad", inst.pad(ch(c)[0:6], d, 0.05, 0.25, 3200, 6), tt_, 0.20)
         strs(ch(c)[0:6] + [ch(c, 1)[3]], tt_, d, 0.075, 0.08, 0.3, 0.8, 0.5, 4500)
         voices(ch(c)[2:6], tt_, d, "ah", None, 0.10, 0.3, 0.13, men=[ch(c)[0], ch(c)[1]])
@@ -397,7 +495,7 @@ def assembly():
         bassline(A, B(30) + bo, nb, c, 0.22); ostinato(A, B(30) + bo, nb, c, 0.11, 0.25)
         if i: kick(tt_, 0.34, "bd"); timp(tt_, c[0], 0.18)
         arp(A, B(30) + bo, nb, c, 0.05, 2, pat=ARP_UP, pizz=0.0)
-    hero = [(66.6, "A5", 1.1), (67.7, "F#5", 0.55), (68.25, "B5", 0.55), (68.8, "A5", 0.55), (69.35, "C#6", 0.55), (69.9, "D6", 1.4)]
+    hero = [(66.6, "A5", 1.1), (67.7, "F#5", 0.55), (68.25, "B5", 0.55), (68.8, "A5", 0.55), (69.35, "C#6", 0.9), (70.25, "E6", 0.95)]
     for (tt_, nme, d) in hero:
         fr = f(nme)
         P("strings", VLN, fr, tt_, d, 0.15, 0.9, -0.3, rel=0.25, att=0.04, loose=0.003)
@@ -405,10 +503,15 @@ def assembly():
         P("piano", PNO, fr, tt_, 2.0, 0.12, 0.9, 0.0, rel=0.5); P("piano", PNO, fr / 2, tt_, 2.0, 0.08, 0.8, 0.1, rel=0.5)
         horns([fr / 2], tt_, d, 0.12, 0.9, 0.04, 0.25); add("lead", inst.lead(fr, d, 0.03, 0.2, None), tt_, 0.08)
         add("choir", inst.choir([fr / 2], d, "ah", None, 0.06, 0.25, voices=5), tt_, 0.09)
-    # home on D, and it only grows: a timpani roll and a cymbal cresting exactly where the picture cuts to black
-    H("riser", "cym_hit", 69.9, 0.12, loose=0, dur=2.0, rel=0.4); kick(69.9, 0.45, "bd_big")
-    for i, tt_ in enumerate((70.25, 70.5, 70.7, 70.85, 70.97, 71.06, 71.13)): timp(tt_, "D", 0.10 + 0.03 * i)
-    swell_to(71.19, "cym2", 0.17, 0.2)
+    # the dominant holds and grows; the last chord lands on the very frame the picture cuts to black, and rings out in the dark
+    for i, tt_ in enumerate((69.9, 70.2, 70.45, 70.65, 70.82, 70.95, 71.05, 71.13)): timp(tt_, "A", 0.08 + 0.025 * i)
+    swell_to(71.2, "cym2", 0.15, 0.3)
+    T = 71.2
+    boom(T, 0.5, 46, 1.4, 2.5); H("kick", "bd_big", T, 0.5, loose=0); timp(T, "D", 0.3)
+    for nme, g in (("D2", 0.14), ("D3", 0.12), ("A3", 0.08), ("D4", 0.10), ("F#4", 0.07), ("A4", 0.08), ("D5", 0.10)): P("piano", PNO, nme, T, 2.5, g, 0.95, loose=0, rel=1.0)
+    horns([f("D3"), f("A3"), f("D4")], T, 0.45, 0.11, 0.9, 0.02, 0.5)
+    strs(ch("D")[0:6], T, 0.4, 0.09, 0.02, 0.5, 0.9, 0.5, 4500)
+    voices(ch("D")[2:5], T, 0.4, "ah", None, 0.03, 0.5, 0.10, men=[f("D3"), f("A3")])
 
 # =================================================================================================== RELEASE AND ORBIT 1:12 - 1:48
 def orbit():
@@ -418,6 +521,12 @@ def orbit():
     add("pad", inst.pad([f("D3"), f("A3")], 6.0, 3.0, 2.2, 700, 4), 77.8, 0.08)
     for nme, t in (("A4", 78.3), ("D5", 80.0), ("E5", 81.8), ("F#5", 83.5)):   # the theme, very slowly, left unfinished
         P("piano", PNO, nme, t, 4.0, 0.12, 0.35, rel=1.5, loose=0.012)
+    # the build's pulse comes back in orbit, far quieter, and follows the chords until the radio call
+    tq = 76.2; k = 0
+    while tq < 103.2:
+        c = "D" if tq < 88.7 else "Bm" if tq < 94.5 else "Gmaj7" if tq < 97.6 else "D/F#" if tq < 100.4 else "A"
+        pulse(tq, c, 0.5 * min(1.0, 0.3 + 0.18 * k) * (1.25 if tq > 94.5 else 1.0)); tq += 1.1; k += 1
+    horns([f("A3")], 78.2, 4.2, 0.035, 0.5, 0.8, 1.5); horns([f("D4")], 82.6, 4.0, 0.035, 0.5, 0.8, 1.5)   # and its long horn notes
     for nme, t in (("A5", 85.3), ("F#5", 87.0), ("E5", 88.5), ("D5", 89.9)):    # and it keeps going as the stars come out
         P("piano", PNO, nme, t, 4.5, 0.12, 0.35, rel=1.8, loose=0.012)
 
@@ -595,7 +704,7 @@ def render():
     for k, (d, p, h) in ROUTE.items():
         x = LY[k] * GAIN[k]; dry += x * d; plate_in += x * p; hall_in += x * h
     # nothing from before the cut to black may ring into it: the assembly has its own rooms, which are shut at the cut
-    cutg = (1 - sm(71.17, 71.23, t))[:, None]; first = (t < 72.0)[:, None]
+    cutg = (1 - (0.0 if BUILD_V else 1.0) * sm(71.17, 71.23, t))[:, None]; first = (t < 72.0)[:, None]
     plate = space(1.5, 200, 9000, 0.010, 0.6, seed=11, early=0.3)
     hall = space(4.2, 150, 10000, 0.028, 0.5, seed=12)
     wet = lambda a, b: rev(a, plate, 1.0, 0.0, tail=False) + rev(b, hall, 1.0, 0.0, tail=False)
@@ -605,16 +714,23 @@ def render():
     lo = band(out, None, 110, 4); out = out - lo + lo.mean(1, keepdims=True)           # bass in the middle
 
     g = np.ones(N)
-    g *= 1 - 0.16 * sm(54.0, 55.0, t) * (1 - sm(66.2, 66.6, t))         # the frame build sits a little under the hero that follows
+    if not BUILD_V: g *= 1 - 0.16 * sm(54.0, 55.0, t) * (1 - sm(66.2, 66.6, t))         # the frame build sits a little under the hero that follows
     g *= 1 + 0.35 * sm(150.0, 150.4, t) + 0.10 * sm(156.8, 163.0, t)                                 # and the ending is the biggest thing in the film
     g *= 1 + 0.4 * sm(86.0, 88.0, t) * (1 - sm(109.0, 110.0, t))        # in orbit the score carries the picture
     g *= 1 + 0.25 * sm(109.0, 110.0, t) * (1 - sm(145.6, 146.4, t))
-    g *= 1 + 0.12 * sm(69.9, 71.1, t) * (1 - sm(71.17, 71.23, t))             # the last chord grows into the cut
-    g *= 1 - sm(71.17, 71.23, t) * (1 - sm(73.9, 74.3, t))              # the cut to black: silence until the station
+    if not BUILD_V: g *= 1 - sm(49.3, 51.3, t) * (1 - sm(71.3, 71.4, t))   # 0:50 to 1:11 belongs to the build section (below)
+    if BUILD_V: g *= 1 + {"1": 0.45, "2": 0.12}.get(BUILD_V, 0.0) * sm(48.8, 50.0, t) * (1 - sm(71.3, 71.4, t))   # each version at the same loudness
+    if BUILD_V: g *= (1 + 0.15 * sm(68.8, 70.9, t)) * 1 / (1 + 0.15 * sm(71.3, 73.5, t))   # still growing when the picture cuts to black
+    if False: pass        # the last chord is let go before the cut to black
+    if not BUILD_V: g *= 1 - sm(71.17, 71.23, t) * (1 - sm(73.9, 74.3, t))              # the cut to black: silence until the station
     g *= 1 - sm(169.0, 172.65, t)                                       # the fade to black
     g *= 1 - 0.25 * (sm(85.6, 86.7, t) * (1 - sm(87.0, 88.6, t)))      # the picture sinks to black before the stars
     g *= sm(0.0, 0.02, t)
     out *= g[:, None]
+    # stack, wires, frame, panels and the finished satellite: Bjorn's build short, at the film's speed, with an ending (build_section.py)
+    import soundfile as _sf
+    sec, _ = _sf.read(os.path.join(os.path.dirname(os.path.abspath(__file__)), "section_build.wav")); i = int(50.7 * SR)
+    if not BUILD_V: out[i:i + len(sec)] += sec * (t[i:i + len(sec)] < 71.2)[:, None]
     return out, stats
 
 

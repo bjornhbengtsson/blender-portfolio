@@ -45,6 +45,12 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - A ringing tone bed of narrow resonators between 1 and 3.5 kHz sat 20 dB over the music and buried the theme at the film's high point (SquidSat). Keep such beds 10 dB under the score.
 - For a cut to silence, close the reverb's input before the cut and render the next scene's reverb separately. Muting only the output let the old tail come back when the mute opened (SquidSat, 1:11).
 - A sound effect with a clear pitch must use the score's notes at that moment. A D3 tone over a C# bass beat audibly on SquidSat's antenna flips.
+- When a mechanical sound keeps failing, stop reshaping it and get recordings of the real thing (Freesound, CC0). On SquidSat Mission synthesised and re-pitched kit clicks were called watery and like a toy five times; real latches and bolts passed first time.
+- Review sound in short clips of the one moment that changed, and offer two or three plainly different versions when a note repeats. Whoever makes the sound by script cannot hear it; the listener decides.
+- Filtered noise that swells reads as wind: cymbal swells, whooshes, a noise "charge whine". Use a tone for anything electrical that rises.
+- Music has to keep a beat through every transition, and a cut to black should not cut the music: let it ring and carry one note and the pulse across.
+- Do not end the first half on the home chord with everything playing. It sounds like the film is over. Land the melody over a different chord, stop the theme one note short, and bring the home chord in the next scene.
+- A sound that worked in an earlier film must be played the way that film played it. The same recordings with an added filter and an air sound before them were not "the same sound".
 
 ## Publishing
 
