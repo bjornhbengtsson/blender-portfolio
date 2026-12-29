@@ -32,6 +32,14 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - Grease Pencil lines did not show in a final render through `bpy` 5.3.1. Use Freestyle, or the Line Art modifier exported to SVG.
 - Glowing see-through shells: turn off their shadow, diffuse and glossy visibility. An x-ray frame of the Mahony short went from 33-44 s to about 18 s on two CPU cores.
 
+## Sound
+
+- Sound made without listening has to be measured: loudness scene by scene, each stem alone, and each event's level above 200 Hz, which is what a phone plays. On SquidSat the biggest impacts only differed below 60 Hz until that check (`sound/analyze.py`).
+- Free instrument recordings are not all in tune or named for the right octave. In VCSL the glockenspiel was 8 to 24 cents sharp and the harp up to 30 flat; `sound/sampler.py` in the SquidSat project measures each recording and corrects it.
+- A ringing tone bed of narrow resonators between 1 and 3.5 kHz sat 20 dB over the music and buried the theme at the film's high point (SquidSat). Keep such beds 10 dB under the score.
+- For a cut to silence, close the reverb's input before the cut and render the next scene's reverb separately. Muting only the output let the old tail come back when the mute opened (SquidSat, 1:11).
+- A sound effect with a clear pitch must use the score's notes at that moment. A D3 tone over a C# bass beat audibly on SquidSat's antenna flips.
+
 ## Publishing
 
 - A vertical film is far too tall at full page width. The Mahony short's loop is three moments side by side.

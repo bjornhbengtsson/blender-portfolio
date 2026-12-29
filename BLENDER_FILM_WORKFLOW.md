@@ -122,3 +122,4 @@ Add a line after each film: what took longest, what was redone, and which stage 
 
 - Mahony short: on-screen words were cut after the final encode, and a callout sound went through three versions before the first one won. Approve every title at the stills stage, and pick sounds from two or three short clips, not from full films.
 - Hinds' Feet on High Places: the first storyboard was made before asking what the painting was about, and all of it was redone when the verse arrived. Ask for a painting's meaning, scripture and title in the brief.
+- SquidSat, Bare Boards to Orbit (sound): the first score was all synthesiser and was rewritten on recorded instruments, and the effects were re-timed once the scene script's own list of part landings was found. Start from real instruments, and export every event time from the scene script before any sound is made.

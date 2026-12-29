@@ -1,0 +1,18 @@
+{
+  "title": "SquidSat, Bare Boards to Orbit",
+  "status": "finished",
+  "loop": "loop.webp",
+  "repo": "https://github.com/bjornhbengtsson/squidsat-showcase",
+  "order": 6,
+  "video": "https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/squidsat-bare-boards-to-orbit/film.mp4",
+  "shorts": [
+    {
+      "text": "Tall short (44 s)",
+      "url": "https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/squidsat-bare-boards-to-orbit/short-tall.mp4"
+    },
+    {
+      "text": "How the sound was made",
+      "url": "https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/squidsat-bare-boards-to-orbit/sound/README.md"
+    }
+  ]
+}
