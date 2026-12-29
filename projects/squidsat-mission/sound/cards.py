@@ -25,7 +25,6 @@ d = ImageDraw.Draw(im)
 text(d, (52, 52), "SQUIDSAT", font("bahnschrift.ttf", 112), track=3)
 d.rectangle([56, 188, 56 + 372, 192], fill=(255, 176, 64))
 text(d, (56, 206), "MISSION", font("bahnschrift.ttf", 84), track=6)
-text(d, (58, 344), "A 3U CubeSat, from bare boards to orbit", font("segoeui.ttf", 28), fill=(205, 215, 230))
 im.save(OUT + "/squidsat_title_card.png"); im.convert("RGB").save(OUT + "/squidsat_title_card.jpg", quality=92)
 
 # ---- tall card for the Short, 1080 x 1920: the finished satellite, title above, line below
