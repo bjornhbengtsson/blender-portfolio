@@ -8,7 +8,7 @@ Blender work by Bjorn Bengtsson: rendered films, visuals and tools.
 
 <h3 align="center">Squid Debugger Assembly</h3>
 
-<p align="center"><a href="https://github.com/bjornhbengtsson/squid-debugger/blob/main/media/squid_debugger_film.mp4"><img src="projects/squid-debugger-assembly/loop.webp" width="100%" alt="Squid Debugger Assembly"></a><br><sub><a href="https://github.com/bjornhbengtsson/squid-debugger/blob/main/media/squid_debugger_film.mp4">Watch the full film</a> · <a href="https://github.com/bjornhbengtsson/squid-debugger">Visit the Repo</a></sub></p>
+<p align="center"><a href="https://youtu.be/y_n0sRXVQQA"><img src="projects/squid-debugger-assembly/loop.webp" width="100%" alt="Squid Debugger Assembly"></a><br><sub><a href="https://youtu.be/y_n0sRXVQQA">Watch the full film</a> · <a href="https://github.com/bjornhbengtsson/squid-debugger">Visit the Repo</a></sub><br><sub><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/squid-debugger-assembly/short-tall.mp4">Tall short (30 s)</a> · <a href="https://github.com/bjornhbengtsson/squid-debugger/blob/main/media/squid_debugger_film.mp4">Wide short (30 s)</a></sub></p>
 
 <br>
 

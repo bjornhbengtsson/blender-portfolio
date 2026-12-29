@@ -2,7 +2,17 @@
   "title": "Squid Debugger Assembly",
   "status": "finished",
   "loop": "loop.webp",
-  "video": "https://github.com/bjornhbengtsson/squid-debugger/blob/main/media/squid_debugger_film.mp4",
+  "video": "https://youtu.be/y_n0sRXVQQA",
   "repo": "https://github.com/bjornhbengtsson/squid-debugger",
-  "order": 5
+  "order": 5,
+  "shorts": [
+    {
+      "text": "Tall short (30 s)",
+      "url": "https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/squid-debugger-assembly/short-tall.mp4"
+    },
+    {
+      "text": "Wide short (30 s)",
+      "url": "https://github.com/bjornhbengtsson/squid-debugger/blob/main/media/squid_debugger_film.mp4"
+    }
+  ]
 }

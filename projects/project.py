@@ -11,7 +11,8 @@
 Python 3.9+, standard library only. "finish --film" also needs ffmpeg on the PATH.
 
 project.json: "title" and "status" ("in-progress" or "finished") are required. "summary", "loop", "video", "stills"
-and "repo" are optional, and so is "video_text", which replaces "Watch the full film". Images are URLs or files in the project folder. A higher "order" comes first on the page.
+and "repo" are optional, and so is "video_text", which replaces "Watch the full film". "shorts" is an optional list of
+{"text", "url"} links, shown on their own line below. Images are URLs or files in the project folder. A higher "order" comes first on the page.
 Only finished projects are shown on the main page, unless "show" is true.
 """
 import argparse
@@ -61,6 +62,9 @@ def card(folder, d, base):
     links += [(name, base + page) for name, page in EXTRAS if (folder / page).is_file()]
     row = " · ".join(f'<a href="{escape(url)}">{escape(name)}</a>' for name, url in links if url)
     small = f"<sub>{row}</sub>" if row else ""
+    shorts = " · ".join(f'<a href="{escape(s["url"])}">{escape(s["text"])}</a>' for s in d.get("shorts", []))
+    if shorts:
+        small += ("<br>" if small else "") + f"<sub>{shorts}</sub>"
     out = [f'<h3 align="center">{title}</h3>']
     img = f'<img src="{src(d["loop"])}" width="100%" alt="{title}">' if d.get("loop") else ""
     if img and link:
@@ -87,6 +91,9 @@ def problems(found):
         for key in ("video", "repo"):
             if d.get(key) and not is_url(d[key]):
                 bad(f"{key} must be an https:// link")
+        for s in d.get("shorts", []):
+            if not s.get("text") or not is_url(s.get("url", "")):
+                bad("each short needs a text and an https:// url")
         for path in [d.get("loop"), *d.get("stills", [])]:
             if path and not is_url(path) and not (folder / path).is_file():
                 bad(f"file not found: {path}")
