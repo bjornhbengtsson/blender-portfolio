@@ -48,6 +48,8 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - A finished 720p film can come out of a cloud chat overnight: 4 samples with one bounce and the denoiser looked nearly the same as 16 with three, at a quarter of the time. Draw every frame where the camera walks or something flies, every second or third where little moves, and fill those with optical flow. 553 frames made 32 s at 24 fps in under 5 hours (Paths of Righteousness).
 - Render a long film in short runs that skip finished frames (`projects/hinds-feet-on-high-places-behind-the-scenes/film/final.sh`), then open every frame with `python toolkit/library/flightkit/frames.py FOLDER FIRST-LAST`. A USB drive dropped out for a second in the middle of a 10 hour render and Windows lost some writes; the check showed nothing was damaged (Hinds' Feet, Behind the Scenes).
 - On an 8 GB card two rough renders at once fit and three ran out of memory. At full quality run one (same film).
+- A script that makes a folder and then imports from it must call `importlib.invalidate_caches()` first, or Python still believes the folder is missing. The first start of There Is a River stopped there (`setup` in its `scene/film.py`).
+- Start a long render on Windows through `Win32_Process Create`, not as a child of the chat, and check free space on C: as well as the render drive: the page file grew by 4.4 GB and left C: with 40 MB (There Is a River).
 
 ## Sound
 

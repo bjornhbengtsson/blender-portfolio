@@ -54,5 +54,6 @@ After he approves the final film, follow "Finishing and publishing" in [CLAUDE.m
 | Paths of Righteousness | 1080x1442, 40 samples | 8 to 14 min | not yet timed |
 | Paths of Righteousness | 360x480 rough pass | about 12 s | |
 | Paths of Righteousness | 720x962, 4 samples | 25 to 31 s | |
+| There Is a River | 1080x1738, 96 samples | about 9 min | 37 s (432 frames in 4 h 25 min) |
 
 Add a row after each film.
