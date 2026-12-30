@@ -23,7 +23,7 @@ Copy this for a new one:
 
 ## Hinds' Feet on High Places, Behind the Scenes
 
-- **Status:** brief approved 29 December 2026, picture approved, final render running
+- **Status:** brief approved 29 December 2026, final render and score done, waiting for Bjorn to approve the finished video
 - **Film:** [YouTube](https://youtube.com/shorts/dNuJKTEq8tg), [scene](../projects/deer-at-first-light/film)
 - **Brief:** [BRIEF.md](../projects/hinds-feet-on-high-places-behind-the-scenes/film/BRIEF.md)
 - **Length and shape:** 86 seconds, 1080 x 1920
@@ -40,3 +40,4 @@ Copy this for a new one:
 - **Stay in it:** a wide view in the middle of the close flight broke the spell, so it went, and the lines of sight with it. Save the wide view for the end, as the payoff.
 - **Black or sky:** Bjorn chose the film's own sky over a black room once the two were shown side by side. Try the backdrop at the look test, before the motion tests.
 - **Music:** built from the deer film's score with the same players, horn call and harp line. Each flower has its own voice on the same three notes. First version made while the picture rendered, since music needs no graphics card; Bjorn approved the first version as it was.
+- **Final render:** 2,340 frames in about 10 hours on the PC. The USB drive dropped off for a moment at 22:54 and Windows lost some writes; rendering in short runs that can be resumed, then opening every frame afterwards, showed nothing was damaged. Keep a second copy off that drive.
