@@ -1,0 +1,27 @@
+{
+  "note": "CC0 as listed by the GitHub repo each file was taken from. The Freesound pages themselves could not be opened from the cloud workspace on 30 December 2026; look at them once before publishing.",
+  "139337-wind.ogg": {
+    "title": "Wind",
+    "author": "felix.blume",
+    "page": "https://freesound.org/s/139337/",
+    "from": "github.com/Muges/ambientsounds",
+    "cut": "60 s from 20 s"
+  },
+  "362253-leaves-*.ogg": {
+    "author": "DSOADigital",
+    "page": "https://freesound.org/s/362253/",
+    "from": "github.com/AntumMT/mod-sounds"
+  },
+  "179341-gravel-*.ogg": {
+    "author": "lolamadeus",
+    "page": "https://freesound.org/s/179341/",
+    "from": "github.com/AntumMT/mod-sounds"
+  },
+  "155940-water.ogg": {
+    "title": "Small waterfall, Pentalofos, Salonika",
+    "author": "ali.k",
+    "page": "https://freesound.org/people/ali-k/sounds/155940",
+    "from": "github.com/abetusk/noixer",
+    "cut": "40 s from 82 s"
+  }
+}
