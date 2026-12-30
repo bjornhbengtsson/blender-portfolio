@@ -21,6 +21,12 @@ Copy this for a new one:
 - **Next time:**
 ```
 
+## There Is a River, Behind the Scenes
+
+- **Status:** storyboard draft, 30 December 2026
+- **Brief:** [BRIEF.md](../projects/there-is-a-river-behind-the-scenes/film/BRIEF.md)
+- **Learned so far:** a simulation already holds its own making-of. Run from the empty bed, the film's solver gives the real first flood, and its raw drops coloured by speed need nothing added.
+
 ## Hinds' Feet on High Places, Behind the Scenes
 
 - **Status:** brief approved 29 December 2026, final render and score done, approved 30 December 2026
