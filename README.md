@@ -20,7 +20,7 @@ Blender work by Bjorn Bengtsson: rendered films, visuals and tools.
 
 <h3 align="center">Paths of Righteousness</h3>
 
-<p align="center"><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/paths-of-righteousness/final.mp4"><img src="projects/paths-of-righteousness/loop.webp" width="100%" alt="Paths of Righteousness"></a><br><sub><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/paths-of-righteousness/final.mp4">Watch the full film</a></sub></p>
+<p align="center"><a href="https://youtube.com/shorts/8mL5GnG1k3w"><img src="projects/paths-of-righteousness/loop.webp" width="100%" alt="Paths of Righteousness"></a><br><sub><a href="https://youtube.com/shorts/8mL5GnG1k3w">Watch the full film</a></sub></p>
 
 <br>
 
