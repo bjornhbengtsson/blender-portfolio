@@ -1,17 +1,13 @@
-"""Score and sound for the behind the scenes video. Built from the deer film's score: the same players, hall, horn call D A D and harp line.
+"""Music for the print video, from the deer film's score: the same players, hall, harp and horn call D A D.
 
-    python score.py OUT_FOLDER [PICTURE.mp4]       mix.wav, music.wav, nature.wav, hooves.wav and, with a picture, film.mp4
+    python score.py OUT_FOLDER       mix.wav, music.wav, nature.wav
 
-  0.0  the rock         the film's opening: air, the hoof, a low B out of the granite; one harp note for each step
- 10.0  the painting     the horn call, then a solo violin alone with the canvas
- 18.0  comes to life    D major opens under the violin as the world wakes, and rises with the camera
- 30.0  bare earth       everything thins to one low B; each cut in the rock is a small stone tap
- 36.0  trees            the harp starts to turn in threes, and the strings climb with the firs
- 41.0  shrubs, grass    fuller and warmer, then thin again
- 50.8  each flower      its own voice on the same three notes: paintbrush violin, lupine horn, seed heads harp and glass
- 61.0  the meadow       the one gentle high point: the horn call over the whole world. It falls away by 64
- 64.0  the deer         one harp note for each hoof, climbing as he does
- 74.0  home             the violin steps down and home; the horn call returns on single harp strings. No climax
+  0.0  can you see him?   one harp string at a time over a held B minor: a question
+  3.6  there he is        G opens, and the solo violin finds its high F sharp
+  7.0  the paint          the harp turns in threes, the violin walks up
+ 12.0  the painting       D major and the horn call, once
+ 19.7  on the wall        it thins; the violin steps down and home
+ 25.6  at rest            the horn call on single harp strings, then only air. No climax
 """
 import csv, subprocess, sys
 from pathlib import Path
@@ -21,7 +17,6 @@ from scipy.signal import resample_poly
 from players import *
 
 T = np.arange(N) / SR
-STEPS = [(float(r["seconds"]), r["leg"], r["ground"]) for r in csv.DictReader(open(Path(__file__).with_name("hooves.csv")))]
 NOTE = r"_(?P<note>[A-G]#?-?\d)"
 V, W = "vsco/Strings/", "vcsl/"
 BASS = Inst(V + "Solo Contrabass/SusVib", "SusVib" + NOTE + r"_v(?P<lay>\d)", octave=1)
@@ -79,76 +74,33 @@ def turning(t0, t1, chords, level, shape):
         harp(notes[[0, 2, 4, 3, 5, 4][k % 6] % len(notes)], t + rs.uniform(-.006, .006), level + g + (1.5 if k % 6 == 0 else 0), .25, 2.4); t += 1 / 3; k += 1
 
 
-# ---- the dark, and the foot ---------------------------------------------------------------------------------------
-hoof = STEPS[0][0]
-harp("B1", hoof, -5, .6, 5); harp("B2", hoof, -9, .3, 4)
-up = [(hoof, -12), (5.2, -3), (8.5, 0), (10.0, -5)]
-play("bass", BASS, "B1", hoof + .10, 8.5, -8, .9, .6, .2, up); play("bass", BASS, "G1", 8.5, 9.9, -9, .5, 1.0, .2, up)
-play("cello", CELLO, "B2", hoof + .3, 8.5, -10, 1.2, .6, .2, up); play("cello", CELLO, "F#3", hoof + 1.2, 8.5, -12, 1.4, .6, .2, up)
-play("viola", VIOLA, "D4", 5.2, 9.9, -14, 1.4, 1.0, .2, up); play("cello", CELLO, "G2", 8.5, 9.9, -11, .5, 1.0, .2, up); play("cello", CELLO, "D3", 8.5, 9.9, -12, .5, 1.0, .2, up)
-line = "B2 D3 F#3  G3 B3 D4 F#4  A3 D4 F#4 A4  B3 E4 G4 B4  D4 E4 A4 C#5  E5".split()
-climb1, climb2 = [s for s in STEPS[1:] if s[0] < 12], [s for s in STEPS if s[0] > 60]
-for (t, leg, _), n in zip(climb1, line): harp(n, t, -10 + (1.5 if leg.startswith("front") else 0), .3, 2.6)
+# ---- can you see him? ------------------------------------------------------------------------------------------------
+ask = [(0, -5), (2, -2), (3.6, 0)]
+chord(.25, 3.6, ["B1"], ["B2", "F#3"], ["D4"], [], -12, .8, .7, .15, ask)
+for t, n in ((.12, "B2"), (.12, "F#4"), (.9, "D4"), (1.7, "F#4"), (2.5, "A4"), (3.05, "C#5")): harp(n, t, -9, .3, 3)
 
-# ---- the painting: almost nothing, so it can be looked at ----------------------------------------------------------------
-still = [(10, -6), (12, 0), (16, 0), (18, 3)]
-call(10.8, -13, 1.9, 1.3, .2)
-for a, b, bs, ce, vi in ((10.4, 13.4, "D2", ("A2", "D3"), ("F#3",)), (13.4, 15.7, "G1", ("G2", "D3"), ("B3",)), (15.7, 18.1, "A1", ("A2", "E3"), ("D4",))):
-    chord(a, b, [bs], ce, vi, [], -13, .9, .9, .15, still)
-tune("solo", SOLO, [("A4", 13.4, 14.5), ("B4", 14.5, 15.3), ("D5", 15.3, 16.6), ("E5", 16.6, 18.05)], -12, shape=still)
-for t, n in ((13.4, "G2"), (14.5, "D4"), (15.7, "A2"), (16.6, "E4"), (17.4, "A4")): harp(n, t, -14, .2, 3)
+# ---- there he is --------------------------------------------------------------------------------------------------------
+see = [(3.6, -1), (5.4, 0), (7.0, -2), (9, -1), (11.6, 1), (12, 1)]
+chord(3.6, 7.0, ["G1"], ["G2", "D3"], ["B3", "D4"], ["F#4"], -9, .6, .7, .25, see)
+tune("solo", SOLO, [("D5", 3.7, 4.4), ("F#5", 4.4, 6.2), ("E5", 6.2, 7.0), ("D5", 7.0, 8.4), ("E5", 8.4, 9.5), ("F#5", 9.5, 10.6), ("A5", 10.6, 12.0)], -9.5, shape=see)
+for t, n in ((3.6, "G2"), (3.6, "D5"), (4.4, "B4"), (5.2, "D4"), (6.0, "G4")): harp(n, t, -9, .3, 3)
+paint = [(7.0, 8.67, "E1", ("E2", "B2"), ("G3", "D4"), (), "E2 B2 G3 B3 E4 G4"), (8.67, 10.33, "G1", ("G2", "D3"), ("B3", "D4"), ("G4",), "G2 D3 B3 D4 G4 B4"), (10.33, 12.0, "A1", ("A2", "E3"), ("A3", "D4"), ("E4", "A4"), "A2 E3 A3 D4 E4 A4")]
+for a, b, bs, ce, vi, vn, _ in paint: chord(a, b, [bs], ce, vi, vn, -8, .4, .6, .3, see)
+turning(7.0, 11.9, [(a, b, h) for a, b, *_, h in paint], -9, see)
 
-# ---- it comes to life, and we rise out of it -------------------------------------------------------------------------------
-wake = [(18, -7), (20.4, -3), (24, -1), (27, 0), (28.5, -2), (30, -6), (31.8, -14)]
-for a, b, bs, ce, vi, vn in ((18.0, 20.4, "D2", ("D3", "A3"), ("F#4",), ("A4",)), (20.4, 22.8, "B1", ("B2", "F#3"), ("D4",), ("F#4", "B4")), (22.8, 25.0, "G1", ("G2", "D3"), ("B3", "D4"), ("G4", "B4")),
-                             (25.0, 27.0, "A1", ("A2", "E3"), ("C#4", "E4"), ("A4",)), (27.0, 29.9, "D2", ("D2", "A2", "F#3"), ("A3", "D4"), ("F#4", "A4")), (29.9, 31.6, "G1", ("G2", "D3"), ("B3",), ())):
-    chord(a, b, [bs], ce, vi, vn, -7, .8, .9, .3, wake)
-tune("solo", SOLO, [("F#5", 18.1, 19.9), ("E5", 19.9, 20.6), ("D5", 20.6, 22.8), ("B4", 22.8, 23.6), ("D5", 23.6, 25.0), ("E5", 25.0, 27.0), ("F#5", 27.0, 29.6), ("D5", 29.6, 31.2)], -9, shape=wake)
-rise = [(18.0, 20.4, "D3 A3 D4 F#4 A4 D5"), (20.4, 22.8, "B2 F#3 B3 D4 F#4 B4"), (22.8, 25.0, "G2 D3 B3 D4 G4 B4"), (25.0, 27.0, "A2 E3 A3 C#4 E4 A4"), (27.0, 30.2, "D3 A3 D4 F#4 A4 D5")]
-for a, b, c in rise:
-    for i, n in enumerate(c.split()): harp(n, a + i * (b - a) / 6, -11 + float(np.interp(a, [x for x, _ in wake], [y for _, y in wake])) * .5, .25, 3)
-call(27.0, -12, 1.8, 1.2, .3)
+# ---- the painting whole: the horn call, once ---------------------------------------------------------------------------------
+whole = [(12, 1), (14.6, 0), (17.2, -2), (19.7, -5)]
+chord(12.0, 14.6, ["D2"], ["D2", "A2", "F#3"], ["A3", "D4"], ["F#4", "A4"], -7, .3, .8, .35, whole); chord(14.6, 17.2, ["G1"], ["G2", "D3"], ["B3", "D4"], ["F#4"], -8, .5, .9, .3, whole)
+chord(17.2, 19.7, ["E1"], ["E2", "B2"], ["G3", "B3"], ["G4"], -8, .6, .9, .25, whole)
+for n, g in (("D2", 0), ("A2", -3), ("D4", -3), ("F#4", -4), ("A4", -4), ("D5", -5)): harp(n, 12.0 + .012 * (midi(n) - 38) / 6, -8 + g, .4, 4)
+call(12.05, -9, 1.7, 1.1, .3)
+for t, n in ((14.6, "G2"), (15.45, "D4"), (16.3, "B4"), (17.2, "E2"), (18.0, "B3"), (18.85, "G4")): harp(n, t, -10, .3, 3)
 
-# ---- bare earth, and the rock -----------------------------------------------------------------------------------------------
-bare = [(31, -10), (33, -4), (35.5, -2), (36.6, 0)]
-play("bass", BASS, "B1", 31.4, 36.0, -11, 1.4, .8, .15, bare); play("cello", CELLO, "B2", 32.0, 36.0, -13, 1.4, .8, .15, bare); play("cello", CELLO, "F#3", 34.0, 36.0, -14, 1.2, .8, .15, bare)
-for t, n in ((32.9, "B1"), (33.5, "F#3"), (35.0, "B2"), (35.6, "D3")): harp(n, t, -11, .3, 3.5)
-
-# ---- it grows: the harp turns in threes, two seconds to the bar --------------------------------------------------------------
-grow = [(36, -9), (39, -4.5), (41, -2.5), (45, -1.5), (47.5, -5), (50.5, -7), (57, -5.5), (60, -3.5), (61.4, 0), (62.4, 0), (63.2, -4), (64.4, -13)]
-G_ = [(36, 38, "G1", ("G2", "D3"), ("B3",), (), "G2 D3 G3 B3 D4 G4"), (38, 40, "F#1", ("A2", "D3"), ("D4",), ("F#4",), "F#2 D3 A3 D4 F#4 A4"),
-      (40, 42, "E1", ("E2", "B2"), ("G3", "D4"), ("G4",), "E2 B2 G3 B3 E4 G4"), (42, 44, "A1", ("A2", "E3"), ("A3", "C#4"), ("E4", "A4"), "A2 E3 A3 C#4 E4 A4"),
-      (44, 46, "B1", ("B2", "F#3"), ("B3", "D4"), ("F#4", "B4"), "B2 F#3 B3 D4 F#4 B4"), (46, 48, "G1", ("G2", "D3"), ("B3", "D4"), ("G4",), "G2 D3 B3 D4 G4 B4"),
-      (48, 50, "D2", ("D3", "A3"), ("D4",), (), "D3 A3 D4 F#4 A4 D5"), (50, 52, "D2", ("D3",), ("A3",), (), "D3 A3 D4 F#4 A4 D5"), (52, 54, "G1", ("G2", "D3"), ("B3",), (), "G2 D3 B3 D4 G4 B4"),
-      (54, 56, "E1", ("E2", "B2"), ("G3",), (), "E2 B2 G3 B3 E4 G4"), (56, 58, "A1", ("A2", "E3"), ("A3",), (), "A2 E3 A3 C#4 E4 A4"),
-      (58, 60, "G1", ("G2", "D3"), ("B3", "D4"), ("G4",), "G2 D3 B3 D4 G4 B4"), (60, 61.35, "A1", ("A2", "E3"), ("A3", "C#4"), ("E4", "A4"), "A2 E3 A3 C#4 E4 A4"),
-      (61.35, 64.2, "D2", ("D2", "A2", "F#3"), ("A3", "D4"), ("F#4", "A4", "D5"), "D3 A3 D4 F#4 A4 D5")]
-for a, b, bs, ce, vi, vn, _ in G_: chord(a, b, [bs], ce, vi, vn, -6, .5, .7, .35, grow)
-turning(36, 62.9, [(a, b, h) for a, b, *_, h in G_], -8, grow)
-tune("violin", VIOLIN, [("D5", 40.0, 42.0), ("C#5", 42.0, 44.0), ("D5", 44.0, 45.0), ("F#5", 45.0, 46.0), ("E5", 46.0, 47.0), ("D5", 47.0, 48.8)], -11, .4, .3, grow)
-flower = [(50, 0), (64, 0)]
-tune("solo", SOLO, [("A4", 51.0, 51.7), ("D5", 51.7, 52.4), ("F#5", 52.4, 54.1)], -9.5, shape=flower)                                         # paintbrush
-for n, a, b in (("B3", 54.7, 55.3), ("E4", 55.3, 55.9), ("G4", 55.9, 57.6)): play("horn", HORN, n, a, b, -13, .10, .4 if b < 57 else 1.0, .25, None, True)       # lupine
-for n, t in (("D5", 58.15), ("G5", 58.7), ("B5", 59.25), ("D6", 59.75)): harp(n, t, -8, .3, 3)                                                    # seed heads, with the glass below
-tune("solo", SOLO, [("B4", 58.7, 60.0), ("C#5", 60.0, 61.35), ("D5", 61.35, 63.6)], -11, shape=[(58, -2), (61.4, 0), (63.6, -6)])
-call(61.35, -7, 1.5, .9, .35)
-
-# ---- the deer: one footfall, one note, as in the film ---------------------------------------------------------------------------
-stand = climb2[-1][0]
-for i, ((t, leg, _), n) in enumerate(zip(climb2, line[2:])): harp(n, t, -9 + 2.5 * i / 15 + (1.5 if leg.startswith("front") else 0), .3, 2.4)
-walk = [(64.2, -12), (66.4, -5), (70, -1.5), (71.9, 0), (73.4, -4), (74.6, -9)]
-for a, b, bs, ce, vi, vn in ((64.5, 66.4, "B1", ("B2", "F#3"), ("D4",), ()), (66.4, 67.9, "G1", ("G2", "D3"), ("B3", "D4"), ()), (67.9, 69.3, "F#1", ("A2", "D3"), ("A3", "D4"), ("F#4",)),
-                             (69.3, 70.6, "E1", ("E2", "B2"), ("G3", "D4"), ("G4", "B4")), (70.6, stand, "A1", ("A2", "E3"), ("A3", "C#4"), ("E4", "A4")), (stand, 74.6, "D2", ("D2", "A2", "F#3"), ("A3", "D4"), ("F#4", "A4"))):
-    chord(a, b, [bs], ce, vi, vn, -7, .5, .8 if b < 74 else 1.4, .3, walk)
-for n, g in (("D2", 0), ("A2", -3), ("D4", -3), ("F#4", -4), ("A4", -4)): harp(n, stand + .012 * (midi(n) - 38) / 6, -10 + g, .4, 4)
-
-# ---- home: no climax. The violin steps down, and the call returns on single harp strings ----------------------------------------------
-rest = [(74.4, -5), (77.5, 0), (80.5, 0), (83, -3), (85.6, -12)]
-for a, b, bs, cello, viola in ((74.4, 77.0, "G1", ("G2", "D3"), ("B3", "D4")), (77.0, 78.8, "A1", ("A2", "E3"), ("A3", "C#4")), (78.8, 81.4, "D2", ("D3", "A2"), ("A3", "D4")),
-                               (81.4, 83.0, "D2", ("D3", "G2"), ("B3", "D4")), (83.0, 85.3, "D2", ("D3", "A2"), ("A3", "D4"))):
-    chord(a, b, [bs], cello, viola, [], -11, .8, .9, .15, rest)
-tune("solo", SOLO, [("B4", 74.9, 76.0), ("D5", 76.0, 77.0), ("E5", 77.0, 78.8), ("F#5", 78.8, 79.8), ("E5", 79.8, 80.6), ("D5", 80.6, 81.6), ("B4", 81.6, 82.5), ("A4", 82.5, 85.0)], -10, shape=rest)
-for t, n in ((74.6, "G2"), (75.8, "D4"), (77.0, "A2"), (77.9, "E4"), (78.8, "D2"), (78.83, "F#4"), (79.8, "A3"), (81.4, "G2"), (82.2, "D4"), (83.0, "D3"), (83.7, "A3"), (84.4, "D4")): harp(n, t, -13 - 3 * sm(81, 84.5, t), .2, 2.8)
+# ---- on the wall, and at rest --------------------------------------------------------------------------------------------------
+rest = [(14.6, 0), (19.7, -1), (25.6, -1), (28.2, -5), (29.8, -13)]
+for a, b, bs, ce, vi in ((19.7, 21.8, "A1", ("A2", "E3"), ("A3", "D4")), (21.8, 24.0, "G1", ("G2", "D3"), ("B3", "D4")), (24.0, 25.6, "A1", ("A2", "E3"), ("A3", "C#4")), (25.6, 29.2, "D2", ("D3", "A2"), ("A3", "D4"))): chord(a, b, [bs], ce, vi, [], -12, .7, .9, .15, rest)
+tune("solo", SOLO, [("F#5", 14.6, 17.2), ("E5", 17.2, 19.0), ("D5", 19.0, 21.8), ("B4", 21.8, 22.9), ("D5", 22.9, 24.0), ("B4", 24.0, 25.6), ("A4", 25.6, 28.5)], -10, shape=rest)
+for t, n in ((19.7, "A2"), (20.75, "E4"), (21.8, "G2"), (22.9, "D4"), (24.0, "A2"), (24.8, "E4"), (25.6, "D2"), (25.63, "F#4"), (26.5, "D4"), (27.2, "A4"), (27.9, "D5")): harp(n, t, -12 - 3 * sm(25, 28.5, t), .2, 2.6)
 
 # ---- one soft timpani, bowed glass
 TIMP = {"D": ("Timpani3", 1.0265), "A": ("Timpani2", .9009)}
@@ -156,9 +108,9 @@ def timp(n, t, level, v, rr=1):
     name, r = TIMP[n]; x, sr = load(str(next(ROOT.glob(f"vcsl/**/{name}_Hit_v{v}_rr{rr}_Sum.wav"))) if v != 3 or rr < 3 else "")
     fr = Fraction(SR / sr / r).limit_denominator(600); y = resample_poly(x[:int(3 * sr)], fr.numerator, fr.denominator, axis=0); y /= np.abs(y).max()
     put(bus["timpani"], y * (db(level - 8) * np.exp(-np.arange(len(y)) / SR / 1.1))[:, None], t)
-timp("D", stand, -17, 2); timp("D", 61.35, -14, 2)
+timp("D", 12.0, -17, 2)
 GLASS = Inst(W + "Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow", r"glass\d" + NOTE + r"_(?P<lay>Slow)")
-for n, a, b, g in (("F#5", hoof + .5, 8.4, -23), ("D5", 18.0, 22.4, -23), ("F#5", 31.6, 36.0, -25), ("D5", 57.8, 61.0, -20), ("F#5", 78.8, 82.5, -25)): play("glass", GLASS, n, a, b, g, 1.4, 1.4, .5)
+for n, a, b, g in (("F#5", .2, 4.0, -23), ("D5", 12.2, 16.0, -24), ("F#5", 25.6, 28.6, -25)): play("glass", GLASS, n, a, b, g, 1.2, 1.2, .5)
 
 music = {}
 for k, (dry, wet, g, p) in DESK.items():
@@ -168,11 +120,9 @@ low = {"harp": 45, "horn": 70, "violin": 170, "viola": 110, "solo": 180}
 for k, f in low.items(): music[k] = band(music[k], f)
 
 # ---- the place: the same gust that moves the plants in film.py ------------------------------------------------------------
-from sys import path as _p; _p.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "flightkit"))
-FT = np.interp(T, [0, 2.5, 5.5, 8, 10, 18, 64, 72, 74, 86], [0, .92, 2.1, 3.5, 4.7, 20, 47.6, 52.6, 53.4, 65.4])      # the wind's own clock, near enough to the picture's
-gust = .55 + .45 * np.sin(.55 * FT + .6); light = np.interp(T, [0, 5, 9, 10, 18, 20, 86], [.2, .4, .9, 1, 1, 1, 1])
-# how near the leaves are: with the painting there is no wind at all, over the bare earth almost none, and it comes back with the shrubs and grass
-wide = np.interp(T, [0, 9, 10.2, 17.8, 20, 26, 31, 32, 37, 41, 44, 48, 60, 62, 63.6, 64.4, 73.8, 75, 79, 86], [.25, .3, 0, 0, .7, .35, .3, .12, .2, .5, .9, .8, .6, .5, .15, .5, .5, .3, .9, .9])
+gust = .55 + .45 * np.sin(.55 * T + .6); light = np.ones(N)                                    # the same gust that moves the leaves in wall.py
+wide = np.interp(T, [0, 6.5, 7.5, 19, 20.5, 30], [.45, .45, .15, .15, .75, .75])
+
 nature = {"air": unit(band(noise(N), 90, 700)) * ((.45 + .55 * gust) * (.8 + .2 * slow(.4)) * (.10 + 1.0 * wide))[:, None] * .0145}
 flutter = np.stack([slow(5), slow(5)], -1)
 nature["leaves"] = unit(band(noise(N), 1800, 9000)) * (gust ** 1.6 * light * wide * 1.1)[:, None] * (.35 + .65 * flutter) * .014
@@ -187,51 +137,15 @@ def chickadee(level, p, far):
         i = int(t0 * SR); out[i:i + n] += (np.sin(2 * np.pi * f * t) + .03 * np.sin(4 * np.pi * f * t)) * e * (.85 + .15 * np.sin(np.pi * t / d)); t0 += d + .035
     x = np.concatenate([pan(out, p), np.zeros((int(1.5 * SR), 2))]); return (x * (1 - far) + rev(x, HILL) * far * 1.3) * db(level)
 birds = np.zeros((N, 2))
-for t, g, p, far in ((6.2, -38, -.7, .85), (22.0, -36, .6, .8), (48.4, -33, -.55, .7), (73.0, -31, .5, .6), (80.2, -36, -.6, .85), (84.2, -33, .65, .8)): put(birds, chickadee(g, p, far), t)
+for t, g, p, far in ((4.55, -30, .5, .6), (26.6, -32, -.55, .7)): put(birds, chickadee(g, p, far), t)
 nature["birds"] = birds
 
-# ---- his feet -------------------------------------------------------------------------------------------------------------
-def knock(level):
-    """Horn on granite: two toes, a dry knock with no thud, then a little grit."""
-    n = int(.45 * SR); t = np.arange(n) / SR; x = np.zeros(n)
-    for d, g in ((0, 1.), (.011, .7)):
-        u = np.maximum(t - d, 0); on = t >= d
-        for f, a, tau in ((410, .55, .020), (760, .9, .017), (1240, .8, .013), (1980, .5, .009), (3100, .32, .006), (4700, .18, .004)):
-            x += on * g * a * np.sin(2 * np.pi * f * (1 + .02 * g) * u) * np.exp(-u / tau)
-        x += on * g * .5 * band(noise(n, 1), 1500, 8000) * np.exp(-u / .0022)
-    x += .16 * band(noise(n, 1), 1800, 7000) * np.exp(-((t - .055) / .03) ** 2) * (np.abs(band(noise(n, 1), None, 180)) * 14)
-    return x / np.abs(x).max() * db(level)
-
-
-def tread(level):
-    """A hoof into leaf litter: a soft press and a handful of small dry cracks."""
-    n = int(.34 * SR); t = np.arange(n) / SR; x = .45 * unit(band(noise(n, 1), 160, 900)) * sm(0, .012, t) * np.exp(-t / .035)
-    for _ in range(rs.randint(9, 15)):
-        a = 0 if _ == 0 else rs.exponential(.045); m = int(rs.uniform(.003, .011) * SR); i = int(a * SR); f = rs.uniform(1200, 5200)
-        c = band(rs.normal(size=m + 64), f * .6, min(f * 1.7, 11000))[:m] * np.exp(-np.arange(m) / (m / 4)); x[i:i + m] += unit(c) * np.exp(-np.arange(m) / (m / 4)) * (1.3 if _ == 0 else rs.uniform(.25, .8) * np.exp(-a / .06))
-    return x / np.abs(x).max() * db(level)
-feet = np.zeros((N, 2))
-for t, leg, ground in STEPS:
-    p = (-.18 if "left" in leg else .18) + (.12 if "front" in leg else -.12)
-    put(feet, pan(knock(-11 if t < 3 else -17) if ground == "granite" else tread(-15 if t < 12 else -19), p if t > 3 else .06), t)
-nature["hooves"] = feet + rev(feet, HILL) * .22
-
-# ---- the making: a tap for each cut of the rock (scene/grow.py: eleven cuts), and leaves opening close by
-make = np.zeros((N, 2))
-for k in range(11):
-    for start, g, p in ((32.9, -21, -.2), (33.5, -25, .25)):
-        t = start + 3.1 * (.20 + .48 * (k + .3) / 11); x = knock(g + rs.uniform(-2, 1)); x = x[::1] if k % 2 else np.interp(np.arange(0, len(x), 1.18), np.arange(len(x)), x)
-        put(make, pan(x, p + rs.uniform(-.1, .1)), t)
-for _ in range(210):
-    t = rs.choice([rs.uniform(41.6, 47.5), rs.uniform(42, 46), rs.uniform(47.6, 50.4)]); m = int(rs.uniform(.004, .014) * SR); f = rs.uniform(1800, 6000)
-    c = band(rs.normal(size=m + 64), f * .6, min(f * 1.6, 11000))[:m] * np.exp(-np.arange(m) / (m / 4)); put(make, pan(unit(c) * np.exp(-np.arange(m) / (m / 4)) * db(rs.uniform(-46, -36)), rs.uniform(-.8, .8)), t)
-nature["making"] = make + rev(make, HILL) * .25
 
 # ---- mix --------------------------------------------------------------------------------------------------------------------
-end = 1 - sm(84.6, 85.95, T)
+end = 1 - sm(28.8, 29.95, T)
 MUSIC, PLACE = 1.0, 1.0
-GAIN = 1.267                 # fixed, so changing one scene never moves the level of another
-m = sum(music.values()) * MUSIC * end[:, None]; h = nature.pop("hooves") * PLACE * end[:, None]; a = sum(nature.values()) * PLACE * end[:, None]
+GAIN = 1.12                 # fixed, so changing one scene never moves the level of another
+m = sum(music.values()) * MUSIC * end[:, None]; a = sum(nature.values()) * PLACE * end[:, None]
 
 
 def lufs(path):
@@ -245,13 +159,13 @@ def save(path, x): wavfile.write(path, SR, (np.clip(x, -1, 1) * (2 ** 31 - 1)).a
 if __name__ == "__main__":
     import shutil
     FF = shutil.which("ffmpeg") or r"D:\ffmpeg\ffmpeg-9.1-essentials_build\bin\ffmpeg.exe"
-    out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True); mix = m + h + a; save(out / "mix.wav", mix * .25)
+    out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True); mix = m + a; save(out / "mix.wav", mix * .25)
     gain = GAIN; top = db(-1.5)
     pk = np.abs(np.stack([resample_poly(mix[:, k] * gain, 4, 1) for k in (0, 1)])).max(0).reshape(N, 4).max(1); need = np.minimum(1, top / np.maximum(pk, 1e-9))
     g = uniform_filter1d(minimum_filter1d(need, int(.06 * SR)), int(.03 * SR)) * gain
-    for k, x in {"mix": mix, "music": m, "nature": a, "hooves": h}.items(): save(out / f"{k}.wav", x * g[:, None])
-    np.savez(out / "stems.npz", **{k: (v * (g * end)[:, None]).astype(np.float32) for k, v in {**music, **nature, "hooves": h}.items()})
+    for k, x in {"mix": mix, "music": m, "nature": a}.items(): save(out / f"{k}.wav", x * g[:, None])
+    np.savez(out / "stems.npz", **{k: (v * (g * end)[:, None]).astype(np.float32) for k, v in {**music, **nature}.items()})
     print("mix: %.1f LUFS, true peak %.1f dB, range %.1f LU; limiter at most %.1f dB, on %.1f%% of the film" % (*lufs(out / "mix.wav"), 20 * np.log10((g / gain).min()), 100 * (g < gain * .99).mean()))
     if len(sys.argv) > 2:
-        subprocess.run([FF, "-y", "-v", "error", "-i", sys.argv[2], "-i", str(out / "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-t", "86",
+        subprocess.run([FF, "-y", "-v", "error", "-i", sys.argv[2], "-i", str(out / "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-t", "30",
                         "-movflags", "+faststart", str(out / "film.mp4")], check=True); print(out / "film.mp4")

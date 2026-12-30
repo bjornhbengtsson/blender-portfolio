@@ -12,7 +12,7 @@ import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, fftconvolve, resample_poly, sosfilt
 
-SR, SEC = 48000, 86.0
+SR, SEC = 48000, 30.0
 N = int(SEC * SR)
 rs = np.random.RandomState(1833)
 STUDIO = next((p / "studio" for p in Path(__file__).resolve().parents if (p / "studio" / "SOUNDS.md").exists()), Path.home())
