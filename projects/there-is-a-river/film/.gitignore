@@ -1,0 +1,8 @@
+__pycache__/
+renders/
+pylibs/
+scene/drops/
+scene/foam/
+scene/foam_info.npz
+scene/water.done
+MORNING.md
