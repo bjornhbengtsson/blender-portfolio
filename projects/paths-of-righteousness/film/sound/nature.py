@@ -9,9 +9,9 @@
   12.6  the painting     the leaves stir on both banks
   16.0  he leads me      soft steps in damp soil, each on the frame the foot lands (steps.csv, from the walk itself)
   23.6  the fir          its branches pass close on the right
-  25-29 over the crest   the bank falls away and the whole valley's wind opens
+  25-29 over the crest   the bank falls away and the whole valley opens, gently
   26.8  the buck         one soft step in the brush, far left
-  29.6  the verse        the wind settles
+  29.6  the verse        the wind settles; a stream far below, the still waters of the verse before
 
 The outdoors recipe comes from projects/deer-at-first-light/film/sound/score.py. New here: the wind, leaves, gravel and
 steps are recordings (studio/sound-kit/nature), where that film made them from noise. No birds: Bjorn did not like the whistled chickadee here.
@@ -45,21 +45,21 @@ HILL, NEAR = space(1.5, 250, 5000, .045, 9), space(.35, 300, 7000, .006, 3)
 curve = lambda *k: np.interp(T, [a for a, _ in k], [b for _, b in k])  # noqa: E731
 
 # ---- the air: one recording of wind, heard through fog, then clear, then wide ------------------------------------------------
-gust = .55 + .45 * np.sin(.55 * T + .6)                                   # the gust that moves the plants in film.py
+gust = .72 + .28 * np.sin(.55 * T + .6)                                   # the gust that moves the plants in film.py, at rest
 wind = rec("139337-wind.ogg", 2)[:N + SR]
 f, tt, Z = stft(wind.T, SR, nperseg=4096, noverlap=3072)
 clear = np.interp(tt, [0, 4.2, 6, 11, 15, 25, 28.5, 32], [0, 0, .22, .72, .80, .80, 1, .92])     # how much of the top gets through
-cut = 420 * (9000 / 420) ** clear
+cut = 420 * (3200 / 420) ** clear                                             # never bright: hiss is what keeps wind from sounding peaceful
 tilt = 1 / (1 + (f[:, None] / cut[None]) ** 2) * (f[:, None] ** 2 / (f[:, None] ** 2 + 130 ** 2))          # the rumble on the microphone goes
 _, wind = istft(Z * tilt, SR, nperseg=4096, noverlap=3072)
 wind = wind.T[:N]
-env = np.sqrt(uniform_filter1d((wind ** 2).mean(1), SR // 2) + 1e-14)
-wind = wind / env[:, None] ** .85; wind = unit(wind)                              # its own swells mostly give way to the picture's
+env = np.sqrt(uniform_filter1d((wind ** 2).mean(1), int(.8 * SR)) + 1e-14)
+wind = wind / env[:, None] ** .95; wind = unit(wind)                              # its own swells mostly give way to the picture's
 mid, side = wind.mean(1), (wind[:, 0] - wind[:, 1]) / 2
 wide = curve((0, .25), (4, .3), (11, .75), (25, .85), (28, 1.5), (32, 1.4))
 wind = np.stack([mid + side * wide, mid - side * wide], -1)
-level = curve((0, -38), (4, -37), (6.5, -39), (9, -33), (12.5, -28.5), (15.5, -33), (24.0, -32.5), (27.6, -22.5), (29.5, -26), (32, -28))
-parts = {"wind": wind * (db(level) * (.62 + .50 * gust))[:, None]}
+level = curve((0, -36), (4, -36), (7, -37), (12.5, -32), (16, -33.5), (23, -33), (28, -27.5), (32, -29.5))
+parts = {"wind": wind * (db(uniform_filter1d(level, 3 * SR, mode='nearest')) * (.70 + .30 * gust))[:, None]}
 
 # ---- leaves: recorded rustles laid over one another, as thick as the gust -------------------------------------------------------
 LEAF = [unit(band(rec(f"362253-leaves-{k}.ogg"), 500)) for k in (1, 2)]
@@ -75,13 +75,13 @@ bed = np.zeros((N, 2)); t = 0.
 while t < SEC:                                                                 # both banks, many small stirrings
     g = gust[min(int(t * SR), N - 1)]
     put(bed, pan(rustle(rs.uniform(.5, 1.0), rs.uniform(.72, 1.0)) * rs.uniform(.3, 1.) * g ** 1.1, rs.uniform(-.95, .95)), t); t += rs.exponential(.13)
-bed = band(bed, 700, 7500)
-parts["leaves"] = unit(bed) * db(curve((0, -52), (5, -47), (9, -42), (12, -38), (16, -41), (22, -39), (25, -38), (27.5, -39), (32, -43)))[:, None]
+bed = band(bed, 600, 3800)
+parts["leaves"] = unit(bed) * db(uniform_filter1d(curve((0, -56), (6, -52), (12, -44), (16, -46), (22, -45), (27, -46), (32, -50)), 2 * SR, mode='nearest'))[:, None]
 
 fir = np.zeros((N, 2))                                                        # the low firs and the leaning tree, close on the right
 for t in np.sort(np.concatenate([rs.normal(23.7, .55, 34), rs.normal(20.4, .5, 9)])):
-    put(fir, pan(band(rustle(rs.uniform(.25, .6), rs.uniform(.62, .85)), 500, 5000) * rs.uniform(.4, 1), float(np.clip(.62 + (t - 23.7) * .22, .35, .95))), t - .2)
-parts["fir"] = (fir + .3 * rev(fir, NEAR)) * db(-41)
+    put(fir, pan(band(rustle(rs.uniform(.4, .8), rs.uniform(.5, .7)), 400, 3000) * rs.uniform(.4, 1), float(np.clip(.62 + (t - 23.7) * .22, .35, .95))), t - .2)
+parts["fir"] = (fir + .3 * rev(fir, NEAR)) * db(-45)
 
 # ---- the butterfly ---------------------------------------------------------------------------------------------------------------
 wings = np.zeros((N, 2))
@@ -90,7 +90,7 @@ put(wings, pan(band(rustle(1.0, .8), 1500, 8000), -.12) * db(-48), 4.75); put(wi
 LEAVE, BEAT = 6.75, 8.5
 for k in range(26):
     t = LEAVE + (k + .55) / BEAT                                                # each downstroke
-    away = (t - LEAVE) / 3.0; g = -34.5 - 28 * away ** .8
+    away = (t - LEAVE) / 3.0; g = -32.8 - 28 * away ** .8
     n = int(.085 * SR); u = np.arange(n) / SR
     puff = unit(band(rs.normal(size=n + 2000), 110, 520)[2000:]) * np.sin(np.pi * u / .085) ** 1.5               # air pushed down
     dry = band(rustle(.062, 1.1), 1400, 7000 - 4500 * min(away, 1)); m = min(n, len(dry)); puff[:m] = puff[:m] * .75 + dry[:m] * .50
@@ -121,21 +121,27 @@ for t, foot, pace in STEPS:
     def lay(y, when, g):
         i = int(when * SR); m = min(len(y), n - i); x[i:i + m] += y[:m] * g
     m = int(.30 * SR)
-    lay(unit(band(rs.normal(size=m + 9600), 48, 125)[9600:]) * swell(m, .030, .045), 0, .95 * rs.uniform(.85, 1.1))          # weight going into the ground
-    lay(soil(.30, rs.uniform(.30, .40), 110, 430) * swell(m, .034, .050), .004, .80)                                      # the heel sinking
-    lay(soil(.34, rs.uniform(.34, .46), 130, 560) * swell(int(.34 * SR), .070, .050), .125 + .04 * (1 - pace), .42)         # the roll to the toe
-    lay(soil(.30, rs.uniform(.55, .70), 420, 1300) * swell(m, .050, .050), .03, .085 * rs.uniform(.5, 1.3))                 # crumbs
-    if rs.uniform() < .35: lay(band(fade(at(GRIT[rs.randint(5)], .5), .02, .1), 250, 1300, 3), rs.uniform(.05, .15), .10)      # a buried pebble shifting
-    put(feet, pan(band(x, 45, 1000) * hard, -.10 if foot == "left" else .10), t - .022)
-parts["steps"] = feet * db(-25.5)
+    lay(unit(band(rs.normal(size=m + 9600), 48, 125)[9600:]) * swell(m, .046, .055), 0, .80 * rs.uniform(.85, 1.1))          # weight going into the ground
+    lay(soil(.30, rs.uniform(.30, .40), 100, 340) * swell(m, .055, .055), .0, .62)                                      # the heel sinking
+    lay(soil(.34, rs.uniform(.34, .46), 110, 420) * swell(int(.34 * SR), .085, .055), .125 + .04 * (1 - pace), .36)         # the roll to the toe
+    lay(soil(.30, rs.uniform(.55, .70), 420, 1300) * swell(m, .050, .050), .03, .045 * rs.uniform(.5, 1.3))                 # crumbs
+    x = band(x, 45, 850); x = x / np.sqrt(uniform_filter1d(x ** 2, int(.05 * SR)).max())                       # every step equally gentle
+    put(feet, pan(x * hard, -.10 if foot == "left" else .10), t - .034)
+parts["steps"] = feet * db(-34)
 
 # ---- others in the fog ---------------------------------------------------------------------------------------------------------------
 buck = np.zeros((N, 2))
 for t, g in ((26.72, 0), (26.98, -5)): put(buck, pan(band(rustle(.30, .6), 350, 2600), -.62) * db(g), t)
-parts["buck"] = (buck * .5 + rev(buck, HILL) * .9) * db(-30)
+parts["buck"] = (buck * .5 + rev(buck, HILL) * .9) * db(-35)
+
+# ---- still waters: a small stream far down in the valley. Psalm 23:2 comes just before the verse of this film ---------------------------
+water = rec("155940-water.ogg", 2)[:N]; water = np.pad(water, ((0, N - len(water)), (0, 0)))
+env = np.sqrt(uniform_filter1d((water ** 2).mean(1), SR) + 1e-14)
+water = unit(band(water / env[:, None] ** .7, 260, 1900)); water = .55 * water + .6 * unit(rev(water, HILL))
+parts["water"] = water * db(uniform_filter1d(curve((0, -90), (9, -70), (13, -51), (22, -47), (27, -37.5), (32, -36.5)), 2 * SR, mode="nearest"))[:, None]
 
 # ---- mix -------------------------------------------------------------------------------------------------------------------------------
-ends = (sm(0, 1.6, T) * (1 - sm(30.6, 31.95, T)))[:, None]
+ends = (sm(0, 2.6, T) * (1 - sm(29.6, 31.95, T)))[:, None]
 mix = sum(parts.values()) * ends
 
 
@@ -149,7 +155,7 @@ def save(path, x): wavfile.write(path, SR, (np.clip(x, -1, 1) * (2 ** 31 - 1)).a
 
 if __name__ == "__main__":
     out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
-    save(out / "raw.wav", mix); gain = db(-20.0 - lufs(out / "raw.wav")[0]); (out / "raw.wav").unlink()
+    save(out / "raw.wav", mix); gain = db(-21.5 - lufs(out / "raw.wav")[0]); (out / "raw.wav").unlink()
     pk = np.abs(resample_poly(mix * gain, 4, 1, axis=0)).max(1).reshape(N, 4).max(1); need = np.minimum(1, db(-2.) / np.maximum(pk, 1e-9))
     g = uniform_filter1d(minimum_filter1d(need, int(.06 * SR)), int(.03 * SR)) * gain
     save(out / "mix.wav", mix * g[:, None])
