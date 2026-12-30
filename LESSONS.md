@@ -40,6 +40,7 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - Grease Pencil lines did not show in a final render through `bpy` 5.3.1. Use Freestyle, or the Line Art modifier exported to SVG.
 - Glowing see-through shells: turn off their shadow, diffuse and glossy visibility. An x-ray frame of the Mahony short went from 33-44 s to about 18 s on two CPU cores.
 - An emission shader anywhere in a material makes Cycles treat every triangle that uses it as a lamp. Setting `material.cycles.emission_sampling = "NONE"` on glow that only the camera sees took rough frames from 25 s to 10 s (Paths of Righteousness).
+- A finished 720p film can come out of a cloud chat overnight: 4 samples with one bounce and the denoiser looked nearly the same as 16 with three, at a quarter of the time. Draw every frame where the camera walks or something flies, every second or third where little moves, and fill those with optical flow. 553 frames made 32 s at 24 fps in under 5 hours (Paths of Righteousness).
 
 ## Sound
 
