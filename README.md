@@ -6,6 +6,12 @@ Blender work by Bjorn Bengtsson: rendered films, visuals and tools.
 
 <!-- projects:start -->
 
+<h3 align="center">Hinds&#x27; Feet on High Places, Behind the Scenes</h3>
+
+<p align="center"><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/hinds-feet-on-high-places-behind-the-scenes/final.mp4"><img src="projects/hinds-feet-on-high-places-behind-the-scenes/loop.webp" width="100%" alt="Hinds&#x27; Feet on High Places, Behind the Scenes"></a><br><sub><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/hinds-feet-on-high-places-behind-the-scenes/final.mp4">Watch the full film</a></sub></p>
+
+<br>
+
 <h3 align="center">Hinds&#x27; Feet on High Places</h3>
 
 <p align="center"><a href="https://youtube.com/shorts/dNuJKTEq8tg"><img src="projects/deer-at-first-light/loop.webp" width="100%" alt="Hinds&#x27; Feet on High Places"></a><br><sub><a href="https://youtube.com/shorts/dNuJKTEq8tg">Watch the full film</a></sub></p>

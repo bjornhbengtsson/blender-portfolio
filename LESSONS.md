@@ -29,6 +29,7 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - Fog without a volume: mix each surface toward the sky's colour by its distance from the camera, for camera rays only. It has no noise, and cloud can be cut to a line drawn on the canvas (`Air` in the Paths of Righteousness film's `scene/film.py`, on its branch).
 - A walking camera feels real when bob, sway and roll follow metres walked, at about 0.9 m/s and 1.7 steps a second, and the eyes drop to the ground before they lift (`walker` in the same file). The first try covered the ground in half the time and felt like a jog.
 - Seat plants and stones on the ground as it is drawn, with its wear and bumps, not on the smooth hill below it. Up close, grass hovered (same film).
+- Plants that grow close to the lens: scaling a finished plant looks fake. Run the plant's own recipe again and remember where each leaf is attached, so stems rise, leaves unfold and petals open (`Record` in `projects/hinds-feet-on-high-places-behind-the-scenes/film/scene/grow.py`).
 
 ## Rendering
 
@@ -41,6 +42,8 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - Glowing see-through shells: turn off their shadow, diffuse and glossy visibility. An x-ray frame of the Mahony short went from 33-44 s to about 18 s on two CPU cores.
 - An emission shader anywhere in a material makes Cycles treat every triangle that uses it as a lamp. Setting `material.cycles.emission_sampling = "NONE"` on glow that only the camera sees took rough frames from 25 s to 10 s (Paths of Righteousness).
 - A finished 720p film can come out of a cloud chat overnight: 4 samples with one bounce and the denoiser looked nearly the same as 16 with three, at a quarter of the time. Draw every frame where the camera walks or something flies, every second or third where little moves, and fill those with optical flow. 553 frames made 32 s at 24 fps in under 5 hours (Paths of Righteousness).
+- Render a long film in short runs that skip finished frames (`projects/hinds-feet-on-high-places-behind-the-scenes/film/final.sh`), then open every frame with `python toolkit/library/flightkit/frames.py FOLDER FIRST-LAST`. A USB drive dropped out for a second in the middle of a 10 hour render and Windows lost some writes; the check showed nothing was damaged (Hinds' Feet, Behind the Scenes).
+- On an 8 GB card two rough renders at once fit and three ran out of memory. At full quality run one (same film).
 
 ## Sound
 

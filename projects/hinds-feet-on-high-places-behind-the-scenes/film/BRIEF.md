@@ -1,6 +1,6 @@
 # Hinds' Feet on High Places, Behind the Scenes
 
-Status: approved by Bjorn, 29 December 2026.
+Status: brief approved 29 December 2026; score and finished video approved 30 December 2026.
 
 - **Asked for (Bjorn, 29 December 2026):** a behind the scenes of how the film was made, a 3D view of the world, the inspiration of the Bible verse, and similar music.
 - **Story:** A verse became a painting, the painting became a world, and the camera steps back into the painting at the end.
