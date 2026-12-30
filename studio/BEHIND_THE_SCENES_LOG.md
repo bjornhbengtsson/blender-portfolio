@@ -23,7 +23,7 @@ Copy this for a new one:
 
 ## Paths of Righteousness, Behind the Scenes
 
-- **Status:** storyboard approved 30 December 2026; motion test with sound shown the same day
+- **Status:** cut, picture and sound approved 30 December 2026 ("Love it"); handed to the PC for the final render
 - **Film:** [scene](../projects/paths-of-righteousness/film)
 - **Brief:** [BRIEF.md](../projects/paths-of-righteousness-behind-the-scenes/film/BRIEF.md)
 - **Length and shape:** 69 seconds, 1080 x 1920

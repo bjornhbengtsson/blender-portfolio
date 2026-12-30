@@ -2,6 +2,7 @@
 
   python words.py storyboard     storyboard/raw/NN.jpg -> storyboard/NN.jpg
   python words.py motion|final   renders/NAME/NNNNN.png -> renders/NAME-words.mp4
+  python words.py assets         ../assets: the same things as files, so ffmpeg alone can lay them over (RENDER.bat). Run it again after any change here
 
 Needs Pillow, and track.json from film.py track.
 """
@@ -60,7 +61,7 @@ def canvas_alpha(t):
     return 1 - s_((t - m - .3) / 1.7)                                      # turns into the world, exactly in line, and is not seen again
 
 
-def paste_canvas(im, corners, alpha):
+def paste_canvas(im, corners, alpha, only_mask=False):
     """The real painting, unaltered, in perspective."""
     w, h_ = im.size
     art = Image.open(HERE / "painting.jpg").convert("RGB")
@@ -77,6 +78,7 @@ def paste_canvas(im, corners, alpha):
     mask = Image.new("L", (2 * w, 2 * h_), 0)
     ImageDraw.Draw(mask).polygon([tuple(x) for x in c * 2], fill=255)
     mask = mask.resize(im.size, Image.LANCZOS)
+    if only_mask: return mask
     return Image.composite(pic, im, mask.point(lambda v: round(v * alpha)))
 
 
@@ -107,6 +109,25 @@ if __name__ == "__main__":
             if raw.exists():
                 finish(Image.open(raw).convert("RGB"), t).save(FILM / "storyboard" / raw.name, quality=92)
         print("storyboard: words laid over")
+    elif sys.argv[1] == "assets":
+        import subprocess
+        A = FILM / "assets"
+        A.mkdir(exist_ok=True)
+        size = (1080, 1920)
+        with subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(T["fps"]), "-i", "-",
+                               "-c:v", "libx264", "-crf", "8", "-pix_fmt", "yuv444p", str(A / "opening.mp4")], stdin=subprocess.PIPE) as run:
+            for i in range(round(m * T["fps"])):
+                run.stdin.write(finish(Image.new("RGB", size), i / T["fps"]).tobytes())
+        full = Image.new("RGB", size)
+        c = T["canvas"][round((m + .1) * T["fps"])]
+        pic, mask = paste_canvas(full, c, 1.), paste_canvas(full, c, 1., True)
+        pic.putalpha(mask); pic.save(A / "canvas.png")
+        for k, (x0, x1, at, z, ink_, lines) in enumerate(WORDS[1:], 1):
+            ink, shade = (np.asarray(q, float) / 255 for q in sheet(*size, at, z, lines, ink_ == "dark"))
+            al = ink + shade * (1 - ink)
+            rgb = (np.array(DARK) * ink[..., None] + np.array(FOG) * (shade * (1 - ink))[..., None]) / np.maximum(al, 1e-6)[..., None]
+            Image.fromarray(np.dstack([rgb, al * 255]).round().astype(np.uint8), "RGBA").save(A / f"words-{k}.png")
+            print(f"words-{k}.png: {x0 - m:.2f} to {x1 - m:.2f} s after the opening")
     else:
         import shutil
         import subprocess

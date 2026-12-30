@@ -54,5 +54,7 @@ After he approves the final film, follow "Finishing and publishing" in [CLAUDE.m
 | Paths of Righteousness | 1080x1442, 40 samples | 8 to 14 min | not yet timed |
 | Paths of Righteousness | 360x480 rough pass | about 12 s | |
 | Paths of Righteousness | 720x962, 4 samples | 25 to 31 s | |
+| Paths of Righteousness, Behind the Scenes | 1080x1920, 64 samples | 17 min | not yet timed |
+| Paths of Righteousness, Behind the Scenes | 288x512, 3 samples | about 10 s | |
 
 Add a row after each film.

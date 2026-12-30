@@ -1,6 +1,6 @@
 # Paths of Righteousness, Behind the Scenes
 
-Status: recut after the first motion test, 30 December 2026. Bjorn asked: open on the painting, with no butterfly scene before it; the fog simply stays; no canvas hanging in the island shots; a quieter harp, on an old hymn.
+Status: cut, picture and sound approved 30 December 2026, handed to the PC for the final render. Recut after the first motion test, 30 December 2026. Bjorn asked: open on the painting, with no butterfly scene before it; the fog simply stays; no canvas hanging in the island shots; a quieter harp, on an old hymn.
 
 Storyboard approved 30 December 2026 with two changes: an ant carrying its leaf across the ground, and no red line in frame 5.
 

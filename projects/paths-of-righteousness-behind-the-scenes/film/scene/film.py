@@ -422,7 +422,7 @@ def build(look):
 
     def floor(x, y):
         h = under["tree"].ray_cast((x, y, 5.), (0, 0, -1.))[0]
-        return h.z if h else float(W.surface(np.array([x]), np.array([y]))[0][0])
+        return h.z - .0008 if h else float(W.surface(np.array([x]), np.array([y]))[0][0])
     under["tree"] = BVHTree.FromPolygons([tuple(slab.v[i]) for i in patch], faces)
     ant = critters.ant(air, ant_way, floor, start=0.)
     ants = [bpy.data.objects["ant"], bpy.data.objects["ant's leaf"]]
