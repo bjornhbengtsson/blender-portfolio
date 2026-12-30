@@ -22,14 +22,13 @@ LIGHT, DARK, BLACK, FOG = (250, 236, 210), (38, 50, 62), (9, 8, 7), (236, 234, 2
 T = json.loads((FILM / "track.json").read_text(encoding="utf-8"))
 B = {k: a for k, (a, _) in T["beats"].items()}
 END = T["seconds"]
-low, p, m, o, g, d, h = (B[k] for k in ("the low place", "the painting", "what the fog hides", "out of the frame", "the world grows", "he leads me", "for his name's sake"))
+p, m, o, g, d, h = (B[k] for k in ("the painting", "the painting opens", "out of the frame", "the world grows", "he leads me", "for his name's sake"))
 
 # from, to, height on the picture (0 to 1), size, ink, lines. "small" lines are quieter. Scripture is NKJV, Psalm 23:3.
 # YouTube covers the bottom fifth of a Short and its right edge, so words keep above .80.
 WORDS = [
-    (low + 1.0, low + 6.6, .150, 66, "dark", ["He restores my soul;"]),
-    (p + .7, p + 6.4, .052, 50, "light", ["Lead me in paths of Righteousness,", "for Your name’s sake, O LORD", "small:Painted by Bjorn Bengtsson", "small:Oil on canvas, 30 × 40 in, 2025"]),
-    (d + 3.4, d + 8.7, .062, 60, "dark", ["He leads me in the", "paths of righteousness"]),
+    (p + .5, p + 5.6, .052, 50, "light", ["Lead me in paths of Righteousness,", "for Your name’s sake, O LORD", "small:Painted by Bjorn Bengtsson", "small:Oil on canvas, 30 × 40 in, 2025"]),
+    (d + 6.1, h + 1.1, .062, 60, "dark", ["He leads me in the", "paths of righteousness"]),
     (h + 1.4, END + 9, .085, 64, "dark", ["For His name’s sake.", "small:Psalm 23:3  NKJV", "small:", "small:Bjorn Bengtsson  ·  bjornbengtsson.com"]),
 ]
 
@@ -57,15 +56,11 @@ SHEETS = {}
 
 
 def canvas_alpha(t):
-    if t < p: return 0.
-    if t < m: return s_((t - p) / 1.2)
-    if t < m + 2.4: return 1 - s_((t - m - .3) / 1.7)                      # turns into the world, exactly in line
-    if t < o: return 0.
-    if t < d: return .97 * s_((t - o - 1.4) / 1.2) * (1 - s_((t - g - 1.9) / .8) * (1 - s_((t - g - 30.) / .8)))      # hangs where it was painted, except close up
-    return 0.
+    if t < m: return 1.                                                    # there from the first frame
+    return 1 - s_((t - m - .3) / 1.7)                                      # turns into the world, exactly in line, and is not seen again
 
 
-def paste_canvas(im, corners, alpha, edge):
+def paste_canvas(im, corners, alpha):
     """The real painting, unaltered, in perspective."""
     w, h_ = im.size
     art = Image.open(HERE / "painting.jpg").convert("RGB")
@@ -82,23 +77,17 @@ def paste_canvas(im, corners, alpha, edge):
     mask = Image.new("L", (2 * w, 2 * h_), 0)
     ImageDraw.Draw(mask).polygon([tuple(x) for x in c * 2], fill=255)
     mask = mask.resize(im.size, Image.LANCZOS)
-    if edge > 0:                                                           # a thin pale rim, so it reads as a canvas hanging there
-        rim = Image.new("L", im.size, 0)
-        ImageDraw.Draw(rim).line([tuple(x) for x in np.r_[c, c[:1]]], fill=int(240 * edge * alpha), width=max(round(w / 200), 2), joint="curve")
-        im = Image.composite(Image.new("RGB", im.size, (250, 244, 232)), im, rim)
     return Image.composite(pic, im, mask.point(lambda v: round(v * alpha)))
 
 
 def finish(im, t):
     im = grade(im)
     black = Image.new("RGB", im.size, BLACK)
-    if t < low + 1.2: im = Image.blend(black, im, s_((t - low) / 1.2))
-    if p - .7 < t < p: im = Image.blend(im, black, s_((t - p + .7) / .7))
     if p <= t < m: im = black
     if m <= t < m + 1.4: im = Image.blend(black, im, s_((t - m) / 1.4))    # the world wakes behind the canvas
     a = canvas_alpha(t)
     if a > 0:
-        im = paste_canvas(im, T["canvas"][min(round(t * T["fps"]), len(T["canvas"]) - 1)], a, float(t > o))
+        im = paste_canvas(im, T["canvas"][min(round(t * T["fps"]), len(T["canvas"]) - 1)], a)
     w, h_ = im.size
     for k, (x0, x1, at, size, ink_, lines) in enumerate(WORDS):
         show = s_((t - x0) / .8) * (1 - s_((t - x1 + .6) / .6))

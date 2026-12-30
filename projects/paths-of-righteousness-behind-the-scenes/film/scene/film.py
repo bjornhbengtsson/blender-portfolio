@@ -5,7 +5,7 @@
   python words.py storyboard    lays the colour, the painting and the words over the pictures
 
 world.py is the finished film's own scene, unchanged. This file gives it a new camera, cuts the hill down to about what
-the painting sees, lifts the fog off the mountain, and makes the place grow. The painting is laid over afterwards, so its colours stay true.
+the painting sees, and makes the place grow. The painting is laid over afterwards, so its colours stay true.
 """
 import json
 import math
@@ -34,26 +34,23 @@ FAR = 1.5                                              # the canvas hangs this f
 SIZE = {"storyboard": int(os.environ.get("BOARD", 540)), "still": 1080, "motion": 288, "final": 1080, "grey": 270}
 
 take = Take(FILM, fps=24, beats=[
-    Beat("the low place", 7, "Fog. The butterfly sits shut in the cold. Light reaches it, and it opens", "The film's own opening, close and nearly still", at=(.25, .88)),
-    Beat("the painting", 7, "The real canvas, whole", "Moves slowly in, until the canvas fills the width", at=(.55,)),
-    Beat("what the fog hides", 9, "The canvas turns into the world. The fog lifts, and the true summit stands there, along the line Bjorn drew. Then the fog comes back, and gives it the painted shape",
-         "Rests at the painter's eye", at=(.15, .58, .87)),
+    Beat("the painting", 6, "The real canvas, whole, from the very first frame", "Moves slowly in, until the canvas fills the width", at=(0., .60)),
+    Beat("the painting opens", 4, "The canvas turns into the world, exactly in line. The fog lies on the mountain as it was painted, and stays", "Rests at the painter's eye", at=(.30, .90)),
     Beat("out of the frame", 9, "We leave the picture. The hill is an island in the fog, cut to about the painter's view, with the mountain behind it",
          "Draws back from the canvas and climbs", at=(.34, .66, .97)),
     Beat("the world grows", 31, "It sinks to bare earth. The tall fir rises, low firs spread, the trail is worn in and roots surface, an ant crosses it with a bit of leaf, the bank unfolds and turns gold, stones are cut, and the butterfly gets its wings",
          "One flight, backwards down the trail from the crest, close to each thing as it forms. Then up and out with the butterfly", at=tuple(x / 31 for x in (1.2, 4.9, 6.8, 9.3, 12.2, 14.9, 17.6, 19.4, 21.3, 22.7, 25.2, 27.3, 30.9))),
     Beat("he leads me", 9, "Steps of light go up the trail, one at a time. We come down behind them and follow", "From outside, down to standing height, then up to the crest", at=(.21, .47, .80)),
     Beat("for his name's sake", 10, "Over the crest: the way goes on through the fog, and the buck looks up. The verse", "The film's own last shot, at rest", at=(.80,)),
-], events=[Event("light on the butterfly", "the low place", 3.4), Event("canvas dissolves", "what the fog hides", .2), Event("fog lifts", "what the fog hides", 2.0),
-           Event("summit", "what the fog hides", 4.6), Event("fog returns", "what the fog hides", 5.9), Event("leaves the frame", "out of the frame", .6), Event("bare earth", "the world grows", 1.8),
+], events=[Event("canvas dissolves", "the painting opens", .2),
+           Event("leaves the frame", "out of the frame", .6), Event("bare earth", "the world grows", 1.8),
            Event("tall fir", "the world grows", 3.4), Event("low firs", "the world grows", 7.4), Event("trail and roots", "the world grows", 10), Event("the ant", "the world grows", 13.6), Event("the bank", "the world grows", 16.4),
            Event("stones", "the world grows", 20.2), Event("butterfly", "the world grows", 24), Event("takes off", "the world grows", 27.6), Event("first step", "he leads me", .5),
            Event("crest", "he leads me", 8), Event("verse", "for his name's sake", 1.5)])
 S = {k: a for k, (a, _) in take.spans.items()}
-m_, a_, b_, c_, d_ = (S[k] for k in ("what the fog hides", "out of the frame", "the world grows", "he leads me", "for his name's sake"))
+m_, a_, b_, c_, d_ = (S[k] for k in ("the painting opens", "out of the frame", "the world grows", "he leads me", "for his name's sake"))
 EYE = tuple(W.EYE)
 AXIS = tuple(W.EYE + W.ray(.5, .5) * 9)
-FILMT = Keys([(0, 1.2), (3.4, 4.7), (7, 7.0)])
 END = 28.3                                             # the film's own second at which "home" begins: he has just stopped walking
 
 
@@ -109,7 +106,7 @@ def shot(x):
 def view(t):
     """Camera place, target and lens for the beats with the canvas in them, and the flight."""
     if t < m_:                                         # the canvas alone: seen from behind the painter's eye
-        back = .72 * (1 - ramp(t, S["the painting"] + 2.4, m_))
+        back = .72 * (1 - ramp(t, S["the painting"] + 1.6, m_))
         d = np.array(AXIS) - W.EYE
         return tuple(W.EYE - d / np.linalg.norm(d) * back), AXIS, W.LENS
     if t < b_:
@@ -412,7 +409,7 @@ def build(look):
         o = K.mesh(f"step {n}", np.c_[gx.ravel(), gy.ravel(), 0 * gx.ravel()], np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4), None, m, True)
         o.matrix_world = Matrix.Translation((x, y, float(z.max()))) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Rotation(math.atan2(float(z[5, -1] - z[5, 0]), .52), 4, "X") @ Matrix.Diagonal((.17, .26, 1, 1))
         o.visible_shadow = False
-        marks.append((o, e, .5 + .36 * (n - 2)))
+        marks.append((o, e, .97 + .345 * (n - 3)))                                              # every half beat of the hymn, see sound/score.py
     # ---- the ant from the film's own tryouts for the opening, with its bit of leaf
     import critters
     from mathutils.bvhtree import BVHTree
@@ -438,10 +435,8 @@ def build(look):
         if beat == "the world grows":
             x = warp(real)
         cut = a_ + .4 <= t < BACK                                             # only the island
-        if beat == "the low place":
-            film = FILMT(t)
-        elif t < BACK:                                                        # one clock for wind and cloud. It is reset while only the ant is in focus, so that it runs into the film's own walk without a jump
-            film = 12.5 + max(t - m_, 0) if t < b_ + 14.9 else 16 - (BACK - t)
+        if t < BACK:                                                        # one clock for wind and cloud. It is reset while only the ant is in focus, so that it runs into the film's own walk without a jump
+            film = 17.5 + max(t - m_, 0) if t < b_ + 14.9 else 16 - (BACK - t)
         elif beat == "he leads me":
             film = lerp(16., END, ramp(x, 3.65, 9.))
         else:
@@ -500,29 +495,28 @@ def build(look):
                 o.matrix_world = o.matrix_world @ Matrix.Scale(max(k, .001), 4)
         else:
             for o in bug:
-                o.hide_render = beat != "the low place"
+                o.hide_render = True
         for o, e, t0 in marks:
             age = x - t0
             hot = ramp(age, 0, .35) * (.55 + .45 * math.exp(-max(age, 0) / 1.6)) * (1 - ramp(x, 7.2, 9)) if beat == "he leads me" else 0
             o.hide_render, e.default_value = hot < .01, 3.0 * hot
-        if beat == "the low place" or beat == "for his name's sake":
+        if beat == "for his name's sake":
             return
 
-        # ---- fog. As painted, lifted off the mountain, and thin round the island
+        # ---- fog. As painted, and thin round the island
         if t < BACK:
-            up = ramp(t, m_ + 1.9, m_ + 4.6) * (1 - ramp(t, m_ + 5.7, m_ + 7.7))
             wide = ramp(t, a_ + .5, a_ + 5)
             thick = .0065 if t < a_ else lerp(.0065, .0035, wide)
             for k in air.near:
                 k.default_value = -thick
-            tt = t if t < b_ + 17.6 else 16 - (BACK - t)                         # and the cloud while the bank hides the mountain
+            tt = t + 13 if t < b_ + 17.6 else 16 - (BACK - t)                         # and the cloud while the bank hides the mountain
             air.bright.default_value = 2.1
             for shift, churn, much in air.hill:
                 shift.default_value, churn.default_value = (-5.5 * tt, 0, -1.6 * tt), .022 * tt
-                much.default_value = -.085 - .22 * up
+                much.default_value = -.085
             for lift, most in air.veil:
-                lift.default_value, most.default_value = -.62 * up, 1.
-            air.sun.default_value = .25 * up
+                lift.default_value, most.default_value = 0., 1.
+            air.sun.default_value = 0.
             lead = 5.6 if t < c_ else 5.6 + .12 * x
             aim = np.array([middle(lead), lead, float(W.ground(middle(lead), lead))])
             spot = aim + (5.5, 5.0, 13.)
@@ -562,7 +556,7 @@ def build(look):
 def track():
     n = take.frame_count("film")
     (FILM / "track.json").write_text(json.dumps({"fps": take.fps, "seconds": take.seconds, "beats": take.spans, "board": {i: t for i, t, _ in take.board()},
-                                                 "canvas": [[[round(v, 5) for v in p] for p in corners(i / take.fps)] if S["the painting"] <= i / take.fps < c_ else None for i in range(n + 1)]}), encoding="utf-8")
+                                                 "canvas": [[[round(v, 5) for v in p] for p in corners(i / take.fps)] if i / take.fps < a_ else None for i in range(n + 1)]}), encoding="utf-8")
     print("track: written")
 
 
