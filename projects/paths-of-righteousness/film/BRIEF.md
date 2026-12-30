@@ -40,6 +40,6 @@ Over the last frame, in the white fog above the mountain, drawn by `tools/verse.
 - Walking pace and story: liked by Bjorn, 29 December 2026.
 - Mountain (Bjorn, same day): the painted outline is the fog's edge, not the ridge. The true summit is a broad dome above it, which he drew. It is hidden at the painter's viewpoint and shows faintly through the cloud from the crest.
 - Trail edge (Bjorn): as ragged as the painting, dirt spilling into the plants.
-- The buck from Hinds' Feet on High Places stands in the fog off the trail, so both films share one world.
-- Opening creature: butterfly, ant and snail built (`CRITTER=butterfly|ant|snail`). Waiting for his choice; butterfly for now.
-- Polished stills in `stills/` are from before these changes.
+- The buck from Hinds' Feet on High Places stands in the fog off the trail, so both films share one world. Bjorn approved him and the summit showing at the end, 29 December 2026.
+- Opening creature: the butterfly (Bjorn, 29 December 2026). The ant and the snail still work: `CRITTER=ant` or `CRITTER=snail`.
+- Polished stills in `stills/` are the final look.

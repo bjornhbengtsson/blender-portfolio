@@ -1,6 +1,6 @@
 # Handoff: final render of Paths of Righteousness
 
-Start only once Bjorn has approved the polished stills in `stills\`. The job is to render it on his PC, check it, and stop there.
+Bjorn approved the picture on 29 December 2026; `stills\` shows how it should look. The job is to render it on his PC, check it, and stop there.
 
 - **Folder:** `D:\blender-portfolio\projects\paths-of-righteousness\film`
 - **If that folder is missing or incomplete:** `git clone --depth 1 --branch paths-of-righteousness https://github.com/bjornhbengtsson/blender-portfolio D:\render-branch` and use `D:\render-branch\projects\paths-of-righteousness\film`
@@ -25,7 +25,7 @@ Start only once Bjorn has approved the polished stills in `stills\`. The job is 
 
 ## Not yet tested
 
-The polished plants, trees and roots have only been seen in stills on a CPU, never in motion or on this graphics card. If it runs out of memory, lower the 34000 in the mountain forest first. The seconds per frame on this PC are unknown.
+This scene has only run on Linux on a CPU, never on this graphics card, and the seconds per frame here are unknown. Its motion has been seen in a small preview, not at full size: look for flicker in the leaves and needles in the first frames of the walk (from frame 450). It is a heavy scene. If it runs out of memory, lower the 46000 in the mountain forest in `scene\film.py` first, then the 26000 in the gravel.
 
 ## Do not
 
