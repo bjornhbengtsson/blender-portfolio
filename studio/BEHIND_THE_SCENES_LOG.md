@@ -21,6 +21,16 @@ Copy this for a new one:
 - **Next time:**
 ```
 
+## Paths of Righteousness, Behind the Scenes
+
+- **Status:** storyboard shown 30 December 2026, not yet approved
+- **Film:** [scene](../projects/paths-of-righteousness/film)
+- **Brief:** [BRIEF.md](../projects/paths-of-righteousness-behind-the-scenes/film/BRIEF.md)
+- **Length and shape:** 79 seconds, 1080 x 1920
+- **Learned so far:** a film whose fog is worked out per surface needs no room lights for the outside view: the island hangs in the film's own white sky, and the mountain still wears its painted fog from any side.
+- **Growing trees hung with boughs:** when the ground sinks to bare earth, take the boughs away from the top down. Shrinking them all in place leaves a pole in the sky.
+- **Close-ups in an upright frame:** bare ground fills the lower half unless the lens is within about a metre of the thing that forms.
+
 ## Hinds' Feet on High Places, Behind the Scenes
 
 - **Status:** brief approved 29 December 2026, final render and score done, approved 30 December 2026
