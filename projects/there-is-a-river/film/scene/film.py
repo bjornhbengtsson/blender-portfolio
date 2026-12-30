@@ -7,7 +7,7 @@
     final    renders every missing frame on the graphics card; stops if there is no card
     finish   despeckles, sets the verse, writes renders/final.mp4 and renders/check.jpg
 """
-import hashlib, os, py_compile, runpy, shutil, subprocess, sys, urllib.request, zipfile
+import hashlib, importlib, os, py_compile, runpy, shutil, subprocess, sys, urllib.request, zipfile
 from pathlib import Path
 
 import numpy as np
@@ -58,6 +58,7 @@ def setup():
         with urllib.request.urlopen(url, timeout=120) as r, open(f, "wb") as o: shutil.copyfileobj(r, o)
         if hashlib.sha256(f.read_bytes()).hexdigest() != sha: f.unlink(); stop(f"{name} did not match its published checksum")
         zipfile.ZipFile(f).extractall(LIBS); f.unlink()
+    importlib.invalidate_caches()      # Python remembers that the folder was not there a moment ago
     import cv2, scipy.ndimage
     print("libraries ready: scipy", scipy.__version__, "OpenCV", cv2.__version__)
 
