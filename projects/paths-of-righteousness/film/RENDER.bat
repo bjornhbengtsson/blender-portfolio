@@ -16,7 +16,7 @@ echo You can close this window at any time and start it again: finished frames a
 echo.
 "%BLENDER%" -b --python-exit-code 1 -P scene\film.py -- final --engine cycles || goto bad
 rem The colour grade and the verse go on here, over the frames, so both can change without a new render. The verse fades in at 27.8 s.
-ffmpeg -y -v error -framerate 30 -i renders\final\%%05d.png -framerate 30 -loop 1 -t 32 -i assets\verse.png -filter_complex "[0:v]format=gbrp,lut3d=file=assets/grade.cube:interp=tetrahedral[g];[1:v]format=rgba,fade=t=in:st=27.8:d=1.6:alpha=1[v];[g][v]overlay=shortest=1:format=gbrp,format=yuv420p" -c:v libx264 -crf 15 -preset slow -movflags +faststart renders\final.mp4 || goto bad
+ffmpeg -y -v error -framerate 30 -i renders\final\%%05d.png -framerate 30 -loop 1 -t 32 -i assets\verse.png -i assets\sound.m4a -filter_complex "[0:v]format=gbrp,lut3d=file=assets/grade.cube:interp=tetrahedral[g];[1:v]format=rgba,fade=t=in:st=27.8:d=1.6:alpha=1[v];[g][v]overlay=shortest=1:format=gbrp,format=yuv420p[out]" -map "[out]" -map 2:a -c:a copy -c:v libx264 -crf 15 -preset slow -movflags +faststart renders\final.mp4 || goto bad
 start "" renders\final.mp4
 goto end
 :bad

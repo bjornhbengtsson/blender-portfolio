@@ -23,6 +23,8 @@ Bjorn approved the picture on 29 December 2026; `stills\` shows how it should lo
 - **No GPU found:** stop and tell Bjorn.
 - **"holds a different render":** an older run is in `renders\final`. Ask before deleting it.
 
+The approved nature sound (`assets\sound.m4a`) goes on by itself when `final.mp4` is made. Check that the film has it.
+
 ## Not yet tested
 
 This scene has only run on Linux on a CPU, never on this graphics card, and the seconds per frame here are unknown. Its motion has been seen in a small preview, not at full size: look for flicker in the leaves and needles in the first frames of the walk (from frame 450). It is a heavy scene. If it runs out of memory, lower the 46000 in the mountain forest in `scene\film.py` first, then the 26000 in the gravel.
