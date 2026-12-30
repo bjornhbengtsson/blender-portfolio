@@ -5,16 +5,16 @@
    0.0  the low place    close, muffled air. The fog sits on everything
    4.45 light            a shiver, and wings open like paper
    6.75 he lifts         soft wingbeats at the picture's own 8.5 a second, going away up the trail
-   7-11 restored         the air clears from the top down as we rise; a far chickadee
-  12.6  the painting     the chickadee of Hinds' Feet, nearer: the same hills
-  16.0  he leads me      steps on dirt and gravel, each on the frame the foot lands (steps.csv, from the walk itself)
+   7-11 restored         the air clears from the top down as we rise
+  12.6  the painting     the leaves stir on both banks
+  16.0  he leads me      soft steps in damp soil, each on the frame the foot lands (steps.csv, from the walk itself)
   23.6  the fir          its branches pass close on the right
   25-29 over the crest   the bank falls away and the whole valley's wind opens
   26.8  the buck         one soft step in the brush, far left
-  29.6  the verse        the wind settles; one last bird
+  29.6  the verse        the wind settles
 
 The outdoors recipe comes from projects/deer-at-first-light/film/sound/score.py. New here: the wind, leaves, gravel and
-steps are recordings (studio/sound-kit/nature), where that film made them from noise.
+steps are recordings (studio/sound-kit/nature), where that film made them from noise. No birds: Bjorn did not like the whistled chickadee here.
 """
 import csv, re, shutil, subprocess, sys
 from pathlib import Path
@@ -85,59 +85,51 @@ parts["fir"] = (fir + .3 * rev(fir, NEAR)) * db(-41)
 
 # ---- the butterfly ---------------------------------------------------------------------------------------------------------------
 wings = np.zeros((N, 2))
-for k in range(9): put(wings, pan(band(rustle(.05, 1.3), 1800, 9000), -.15) * db(-41 - .5 * abs(k - 4)), 4.33 + k / 28)          # shivering, to warm up
-put(wings, pan(band(rustle(1.0, .8), 1500, 8000), -.12) * db(-44), 4.75); put(wings, pan(band(rustle(.7, .8), 1500, 8000), -.12) * db(-46), 6.05)
+for k in range(9): put(wings, pan(band(rustle(.05, 1.3), 1800, 9000), -.15) * db(-46 - .5 * abs(k - 4)), 4.33 + k / 28)          # shivering, to warm up
+put(wings, pan(band(rustle(1.0, .8), 1500, 8000), -.12) * db(-48), 4.75); put(wings, pan(band(rustle(.7, .8), 1500, 8000), -.12) * db(-50), 6.05)
 LEAVE, BEAT = 6.75, 8.5
 for k in range(26):
     t = LEAVE + (k + .55) / BEAT                                                # each downstroke
-    away = (t - LEAVE) / 3.0; g = -27 - 33 * away ** .8
+    away = (t - LEAVE) / 3.0; g = -34.5 - 28 * away ** .8
     n = int(.085 * SR); u = np.arange(n) / SR
     puff = unit(band(rs.normal(size=n + 2000), 110, 520)[2000:]) * np.sin(np.pi * u / .085) ** 1.5               # air pushed down
     dry = band(rustle(.062, 1.1), 1400, 7000 - 4500 * min(away, 1)); m = min(n, len(dry)); puff[:m] = puff[:m] * .75 + dry[:m] * .50
     put(wings, pan(puff * rs.uniform(.8, 1.1) * db(g), -.15 + .28 * away), t - .03)
 parts["wings"] = wings + .18 * rev(wings, HILL)
 
-# ---- steps: heel, then the roll onto the toe, dirt under both and a little gravel ----------------------------------------------------
-walk = rec("kenney-walking.ogg")
-env = uniform_filter1d(np.abs(walk), int(.02 * SR)); hot = env > .12 * env.max()
-on = np.flatnonzero(np.diff(hot.astype(int)) == 1); on = [i for j, i in enumerate(on) if j == 0 or i - on[j - 1] > .3 * SR]
-SOLE = [fade(walk[max(i - 300, 0):i + int(.26 * SR)], .002, .12) for i in on if i + int(.26 * SR) < len(walk)]
-SOLE = [x / np.abs(x).max() for x in SOLE]
-GRIT = [fade(rec(f"179341-gravel-{k}.ogg"), .003, .08) for k in range(1, 6)]
-GRIT = [x / np.abs(x).max() for x in GRIT]
+# ---- steps: soft, damp soil giving way. Nothing hard and no echo: fog and earth take both (Bjorn, 30 December 2026) ----------------------
+GRIT = [rec(f"179341-gravel-{k}.ogg") for k in range(1, 6)]
 STEPS = [(float(r["seconds"]), r["foot"], float(r["pace"])) for r in csv.DictReader(open(Path(__file__).with_name("steps.csv")))]
 STEPS = [(16.10, "left", .35)] + STEPS + [(27.25, "left", .18)]                      # weight shifting to set off; the other foot coming to rest
-feet = np.zeros((N, 2)); last = -1
-for j, (t, foot, pace) in enumerate(STEPS):
-    k = rs.choice([i for i in range(len(SOLE)) if i != last]); last = k
-    side = -.13 if foot == "left" else .13; hard = db(-9 * (1 - pace)) * rs.uniform(.86, 1.12)
-    x = np.zeros(int(.75 * SR))
+
+
+def swell(n, peak, tail):
+    """Pressure of a foot: comes on over peak seconds, never as a click, then lets go."""
+    t = np.arange(n) / SR; return sm(0, peak, t) * np.exp(-np.maximum(t - peak, 0) / tail) * (1 - sm(.55 * n / SR, n / SR, t))
+
+
+def soil(seconds, speed, lo, hi):
+    """Recorded leaves slowed until they are crumbling earth."""
+    n = int(seconds * SR); x = LEAF[rs.randint(2)]; need = int(n * speed) + 400; i = rs.randint(0, max(len(x) - need, 1))
+    y = band(band(at(x[i:i + need], speed), lo, hi), None, hi); y = np.pad(y, (0, max(n - len(y), 0)))[:n]; return unit(y)
+
+
+feet = np.zeros((N, 2))
+for t, foot, pace in STEPS:
+    n = int(.62 * SR); x = np.zeros(n); hard = db(-8 * (1 - pace)) * rs.uniform(.85, 1.12)
 
     def lay(y, when, g):
-        i = int(when * SR); m = min(len(y), len(x) - i); x[i:i + m] += y[:m] * g
-    lay(band(at(SOLE[k], rs.uniform(.70, .78)), 70, 1500), 0, .95)                            # the heel into packed earth: low and soft
-    lay(band(at(GRIT[rs.randint(5)], rs.uniform(.62, .82)), 350, 5200), .006, .20 * rs.uniform(.7, 1.3))
-    roll = .15 + .05 * (1 - pace)
-    lay(band(at(GRIT[rs.randint(5)], rs.uniform(.55, .72)), 300, 4200), roll, .15 * rs.uniform(.6, 1.4))
-    lay(band(at(SOLE[(k + 3) % len(SOLE)], .85), 110, 1600), roll - .01, .24)
-    if rs.uniform() < .45: lay(band(rustle(.30, .8), 900, 6000), rs.uniform(.02, .16), .035)                  # a leaf under the foot now and then
-    put(feet, pan(x * hard, side), t - .012)
-steps = feet + .20 * rev(feet, NEAR) + .07 * rev(feet, HILL)
-parts["steps"] = steps * db(-14.5)
+        i = int(when * SR); m = min(len(y), n - i); x[i:i + m] += y[:m] * g
+    m = int(.30 * SR)
+    lay(unit(band(rs.normal(size=m + 9600), 48, 125)[9600:]) * swell(m, .030, .045), 0, .95 * rs.uniform(.85, 1.1))          # weight going into the ground
+    lay(soil(.30, rs.uniform(.30, .40), 110, 430) * swell(m, .034, .050), .004, .80)                                      # the heel sinking
+    lay(soil(.34, rs.uniform(.34, .46), 130, 560) * swell(int(.34 * SR), .070, .050), .125 + .04 * (1 - pace), .42)         # the roll to the toe
+    lay(soil(.30, rs.uniform(.55, .70), 420, 1300) * swell(m, .050, .050), .03, .085 * rs.uniform(.5, 1.3))                 # crumbs
+    if rs.uniform() < .35: lay(band(fade(at(GRIT[rs.randint(5)], .5), .02, .1), 250, 1300, 3), rs.uniform(.05, .15), .10)      # a buried pebble shifting
+    put(feet, pan(band(x, 45, 1000) * hard, -.10 if foot == "left" else .10), t - .022)
+parts["steps"] = feet * db(-25.5)
 
 # ---- others in the fog ---------------------------------------------------------------------------------------------------------------
-def chickadee(level, p, far):
-    """Fee-bee-bee, as in Hinds' Feet on High Places: three plain whistles, each on one steady note."""
-    out = np.zeros(int(1.2 * SR)); t0 = 0
-    for fr, d in ((hz(105), .30), (hz(102), .20), (hz(102), .22)):
-        n = int(d * SR); t = np.arange(n) / SR; e = np.minimum(np.minimum(t / .025, 1), np.maximum(d - t, 0) / .05); i = int(t0 * SR)
-        out[i:i + n] += (np.sin(2 * np.pi * fr * t) + .03 * np.sin(4 * np.pi * fr * t)) * e * (.85 + .15 * np.sin(np.pi * t / d)); t0 += d + .035
-    x = np.concatenate([pan(out, p), np.zeros((int(2.0 * SR), 2))]); return (x * (1 - far) + rev(x, HILL) * far * 1.3) * db(level)
-
-
-birds = np.zeros((N, 2))
-for t, g, p, far in ((8.7, -42, .7, .9), (12.55, -31, .55, .6), (14.5, -42, -.75, .9), (21.7, -41, -.7, .9), (30.0, -34, .65, .8)): put(birds, chickadee(g, p, far), t)
-parts["birds"] = birds
 buck = np.zeros((N, 2))
 for t, g in ((26.72, 0), (26.98, -5)): put(buck, pan(band(rustle(.30, .6), 350, 2600), -.62) * db(g), t)
 parts["buck"] = (buck * .5 + rev(buck, HILL) * .9) * db(-30)
@@ -162,6 +154,6 @@ if __name__ == "__main__":
     g = uniform_filter1d(minimum_filter1d(need, int(.06 * SR)), int(.03 * SR)) * gain
     save(out / "mix.wav", mix * g[:, None])
     for k, x in parts.items(): save(out / f"{k}.wav", x * ends * g[:, None])
-    print("gain %.1f dB; mix %.1f LUFS, true peak %.1f dB, range %.1f LU; limiter at most %.1f dB" % (20 * np.log10(gain), *lufs(out / "mix.wav"), 20 * np.log10((g / gain).min())), "soles", len(SOLE))
+    print("gain %.1f dB; mix %.1f LUFS, true peak %.1f dB, range %.1f LU; limiter at most %.1f dB" % (20 * np.log10(gain), *lufs(out / "mix.wav"), 20 * np.log10((g / gain).min())))
     if len(sys.argv) > 2:
         subprocess.run([FF, "-y", "-v", "error", "-i", sys.argv[2], "-i", str(out / "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", str(out / "film.mp4")], check=True)
