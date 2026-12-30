@@ -60,7 +60,7 @@ Every new film starts from these and improves on them. When a film makes one bet
 | Thunder, 4 channels, 2 min | [BlueDelta](https://freesound.org/s/367222), 24-bit 48 kHz | Low thunder with weight. Surround file: mix to stereo first | CC0 |  |
 | Wind, 60 s | `studio/sound-kit/nature/139337-wind.ogg`, [Felix Blume](https://freesound.org/s/139337/) | Real stereo wind. Take out the rumble below 130 Hz; roll off the top to put it in fog | CC0, see `sources.json` | Paths of Righteousness |
 | Small waterfall, 40 s | `studio/sound-kit/nature/155940-water.ogg`, [ali.k](https://freesound.org/people/ali-k/sounds/155940) | Kept between 260 and 1900 Hz with a hillside behind it: a stream far down a valley | CC0, see `sources.json` | Paths of Righteousness |
-| Leaves, gravel | `studio/sound-kit/nature/` | Rustles layered into a bed or a wingbeat; slowed to a third and kept below 600 Hz they are a step in soft soil. Not a recorded shoe on a floor, and no echo in fog: Bjorn heard that as hard ground. He also disliked the whistled chickadee here | CC0, see `sources.json` | Paths of Righteousness |
+| Leaves, gravel | `studio/sound-kit/nature/` | Rustles layered into a bed. A butterfly is 40 to 60 ms of rustle above 2 kHz at each end of the stroke; any low puff of air makes it a bird. slowed to a third and kept below 600 Hz they are a step in soft soil. Not a recorded shoe on a floor, and no echo in fog: Bjorn heard that as hard ground. He also disliked the whistled chickadee here | CC0, see `sources.json` | Paths of Righteousness |
 | Desert wind, 18 min | [Benbojangles](https://freesound.org/s/457159), 24-bit 96 kHz, binaural | Launch site, desert, open ground | CC0 |  |
 | `cinematic-thunder-big` | SFX Kit | Distant thunder | CC0 | |
 

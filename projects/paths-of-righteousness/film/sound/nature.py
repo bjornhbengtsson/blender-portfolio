@@ -4,7 +4,7 @@
 
    0.0  the low place    close, muffled air. The fog sits on everything
    4.45 light            a shiver, and wings open like paper
-   6.75 he lifts         soft wingbeats at the picture's own 8.5 a second, going away up the trail
+   6.75 he lifts         a papery flutter at the picture's own 8.5 beats a second, soon gone up the trail
    7-11 restored         the air clears from the top down as we rise
   12.6  the painting     the leaves stir on both banks
   16.0  he leads me      soft steps in damp soil, each on the frame the foot lands (steps.csv, from the walk itself)
@@ -88,14 +88,15 @@ wings = np.zeros((N, 2))
 for k in range(9): put(wings, pan(band(rustle(.05, 1.3), 1800, 9000), -.15) * db(-46 - .5 * abs(k - 4)), 4.33 + k / 28)          # shivering, to warm up
 put(wings, pan(band(rustle(1.0, .8), 1500, 8000), -.12) * db(-48), 4.75); put(wings, pan(band(rustle(.7, .8), 1500, 8000), -.12) * db(-50), 6.05)
 LEAVE, BEAT = 6.75, 8.5
-for k in range(26):
-    t = LEAVE + (k + .55) / BEAT                                                # each downstroke
-    away = (t - LEAVE) / 3.0; g = -32.8 - 28 * away ** .8
-    n = int(.085 * SR); u = np.arange(n) / SR
-    puff = unit(band(rs.normal(size=n + 2000), 110, 520)[2000:]) * np.sin(np.pi * u / .085) ** 1.5               # air pushed down
-    dry = band(rustle(.062, 1.1), 1400, 7000 - 4500 * min(away, 1)); m = min(n, len(dry)); puff[:m] = puff[:m] * .75 + dry[:m] * .50
-    put(wings, pan(puff * rs.uniform(.8, 1.1) * db(g), -.15 + .28 * away), t - .03)
-parts["wings"] = wings + .18 * rev(wings, HILL)
+for k in range(17):
+    # A butterfly moves next to no air: any low puff turns it into a bird. Only the scales are heard, brushing at the top of the
+    # stroke and, fainter, at the bottom: dry, high, each one blurring into the next, never two alike.
+    away = k / 17
+    for half, g in ((.05, 0), (.55, -7)):
+        t = LEAVE + (k + half + rs.normal(0, .035)) / BEAT
+        touch = band(rustle(rs.uniform(.040, .062), rs.uniform(.85, 1.1)), 2000, 6500 - 3000 * away); touch = touch / (np.abs(touch).max() + 1e-9)
+        put(wings, pan(touch * db(-34.5 + g + rs.uniform(-5, 1) - 26 * away), -.15 + .28 * away), t)
+parts["wings"] = wings
 
 # ---- steps: soft, damp soil giving way. Nothing hard and no echo: fog and earth take both (Bjorn, 30 December 2026) ----------------------
 GRIT = [rec(f"179341-gravel-{k}.ogg") for k in range(1, 6)]
