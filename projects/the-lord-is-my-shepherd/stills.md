@@ -1,14 +1,28 @@
 # The LORD is my Shepherd, stills
 
-A short film in progress, from my oil painting *The LORD is my Shepherd*. Form and movement came first in grey clay; colour and light are now under way.
+A 27 second film from my oil painting *The LORD is my Shepherd*, in one unbroken shot. Form and movement came first in grey clay, then colour and light.
 
-<img src="hero.jpg" width="100%" alt="The final frame, composed like the painting">
+<a href="final.mp4"><img src="hero.jpg" width="100%" alt="The Shepherd walks into the sunrise with his flock"></a>
 
-[In colour](#in-colour) · [The flock in colour](#the-flock-in-colour) · [Storyboard](#storyboard) · [The making of](#the-making-of) · [The Shepherd](#the-shepherd) · [Close-ups](#close-ups) · [The twelve in clay](#the-twelve-sheep-in-clay) · [Sheep in motion](#sheep-in-motion)
+[The film](#the-film) · [Along the way](#along-the-way) · [The flock in colour](#the-flock-in-colour) · [Storyboards](#storyboards) · [The making of](#the-making-of) · [The Shepherd](#the-shepherd) · [Close-ups](#close-ups) · [The twelve in clay](#the-twelve-sheep-in-clay) · [Sheep in motion](#sheep-in-motion)
 
-## In colour
+## The film
 
-The frame at the top is the end of the shot, built in 3D from the outlines, folds and light of the painting.
+He stood among them all night, keeping watch. The sun comes, he walks, and they follow. [Watch it](final.mp4).
+
+<img src="stills/film-1-caterpillar.jpg" width="100%" alt="Before sunrise, a caterpillar climbs a stalk">
+
+<img src="stills/film-2-lamb.jpg" width="100%" alt="The lamb asleep among anemones at his feet">
+
+The hem reads מלך המלכים ואדני האדנים, "King of kings and Lord of lords" (Revelation 19:16).
+
+<img src="stills/film-3-hem.jpg" width="100%" alt="First light through the Hebrew hem of his mantle">
+
+<img src="stills/film-5-they-follow.jpg" width="100%" alt="The flock walks with him">
+
+<img src="stills/film-6-tree-on-the-hill.jpg" width="100%" alt="The flock follows him over the hill, a lone tree on the far ridge">
+
+## Along the way
 
 He steps off through the wild grass.
 
@@ -35,9 +49,13 @@ Five designs came first. The second was chosen, with a kinder eye.
 
 <img src="stills/sheep-five-styles.jpg" width="100%" alt="Five sheep designs from realistic to stylized">
 
-## Storyboard
+## Storyboards
 
-One unbroken shot, about 24 seconds: his hem, the walk, John waking, Mop's wool, and the painting. These boards still use the first clay sheep.
+The film, "A morning with him".
+
+<img src="stills/a-morning-with-him-storyboard.jpg" width="100%" alt="Six storyboard frames of the film">
+
+An earlier one, with the first clay sheep.
 
 <img src="stills/opening-shot-storyboard.jpg" width="100%" alt="Six clay storyboard frames of the opening shot">
 

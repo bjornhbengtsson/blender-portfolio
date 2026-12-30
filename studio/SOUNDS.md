@@ -25,6 +25,7 @@ Every new film starts from these and improves on them. When a film makes one bet
 | Reverent film: a painting, scripture, an animal | Harp plays one note on each footfall, soft low strings, one horn call at the high point, solo violin alone for the quiet moment. No climax at the end: the violin steps down and home, and the horn call returns on single harp strings | `projects/deer-at-first-light/film/sound/score.py` |
 | The same music for a longer film, such as its behind the scenes | The same players and horn call, with the harp turning in threes while things grow, a different voice for each flower on the same rising notes, one gentle high point when the whole world is seen, and rest at the end. Bjorn: "perfect", first version | `projects/hinds-feet-on-high-places-behind-the-scenes/film/sound/score.py` |
 | Outdoors: wind, leaves, a far bird, hooves on leaves and granite | Wind and leaves follow the same gust as the plants in the picture; the chickadee sings notes of the chord; the first crack of each step is exactly on the landing | the same file |
+| Dawn on a hillside: crickets fading, wind in grass, waking birds, sheep, steps in grass | All synthesised, no recordings and no music. Bjorn: "I like the sounds, it's good". Steps sit on the real footfall times, crickets fade as the light comes | `projects/the-lord-is-my-shepherd/film/morning/figure/sound.py` |
 | Dark synth score, horn call A D E | Synthesised horn, pads and sub | `film/sound/score.py` in the squid-debugger repo; `projects/mahony-short/film/scene/cold_music.py` |
 
 ## Packs
