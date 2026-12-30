@@ -26,7 +26,7 @@ Blender work by Bjorn Bengtsson: rendered films, visuals and tools.
 
 <h3 align="center">The LORD is my Shepherd</h3>
 
-<p align="center"><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/the-lord-is-my-shepherd/final.mp4"><img src="projects/the-lord-is-my-shepherd/loop.webp" width="100%" alt="The LORD is my Shepherd"></a><br><sub><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/the-lord-is-my-shepherd/final.mp4">Watch the full film</a> · <a href="projects/the-lord-is-my-shepherd/stills.md">Stills</a></sub></p>
+<p align="center"><a href="https://youtu.be/QkPBMbJUBlQ"><img src="projects/the-lord-is-my-shepherd/loop.webp" width="100%" alt="The LORD is my Shepherd"></a><br><sub><a href="https://youtu.be/QkPBMbJUBlQ">Watch the full film</a> · <a href="projects/the-lord-is-my-shepherd/stills.md">Stills</a></sub></p>
 
 <br>
 
