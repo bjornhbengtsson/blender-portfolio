@@ -33,6 +33,8 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - To go close on a painting and stay sharp, lay close-up photos into the photo of the whole: `scene/blend.py` in the Hinds' Feet print video finds each one's place by its brushwork, takes its broad colour from the main photo and feathers its edges. Turn phone photos upright first (`ImageOps.exif_transpose`); sideways ones cannot match.
 - A shaky 30 fps phone clip looks calm at half speed with ffmpeg `minterpolate` to 60: only every second frame is invented, and hands and brush stayed clean (same video, command at the top of `scene/cut.py`).
 
+- Crowds: space animals by their real outlines (four discs from nose to rump worked), not as points, and print the smallest gap for every frame. Points let a sheep walk through the Shepherd (`film/morning/figure/flow4.py`).
+- Objects shared between shots keep still ones too: birds and insects left unposed read as frozen. List everything that hangs in the air at the motion test (The LORD is my Shepherd).
 ## Rendering
 
 - Stars for a moving camera: render with `film_transparent`, save the camera matrix per frame, and draw them in 2D behind the picture at real depths. They stay sharp, survive the denoiser and can change without a rerender (SquidSat bus short).
@@ -64,6 +66,11 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - To hold a shot longer after the sound is finished, slow it by a whole bar of the music and move the soundtrack by the same bar, then write new music for the gap. Measure the new picture against the old at three places: a slowed clip came out six frames short the first time.
 - Measure a vibrato note's tuning by its average pitch, weighted by loudness (Hilbert transform), not by the tallest spectrum peak. The peak called a flute note 17 cents flat when it was 3, and the "fix" made it sharp (Hinds' Feet print video).
 
+- On the cloud workspace, bake posed animals once into a `.blend` library per animal and load only the poses a frame needs. Twelve sheep held live used over 15 GB (`film/morning/figure/ewe_poses.py`).
+- Turn off `use_global_undo` in scripts that render many frames, and restart the process every few frames: memory still grows after each render with `bpy` 5.3.1.
+- `os.fork()` per frame saves memory but leaves Cycles on one core, and hung at 1280x720. Restart the process instead.
+- Rendering every second frame and filling the rest with optical flow held up for slow walking, but tore where a near object leaves the frame. Render every frame there (`film/morning/figure/assemble.py`).
+- Small things against sky can be fixed without a new render: save the camera per frame, paint the old ones out, draw the new ones in (`film/morning/figure/birds2.py`).
 ## Publishing
 
 - A vertical film is far too tall at full page width. The Mahony short's loop is three moments side by side.

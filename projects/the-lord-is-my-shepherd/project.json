@@ -1,7 +1,8 @@
 {
   "title": "The LORD is my Shepherd",
-  "status": "in-progress",
+  "status": "finished",
   "show": true,
-  "loop": "hero.jpg",
-  "order": 3
+  "loop": "loop.webp",
+  "order": 9,
+  "video": "https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/the-lord-is-my-shepherd/final.mp4"
 }
