@@ -22,10 +22,15 @@ shade = Image.new("L", im.size, 0); ds = ImageDraw.Draw(shade)
 for x in range(700): ds.line([(x, 0), (x, 720)], fill=int(150 * (1 - x / 700) ** 1.5))
 im = Image.composite(Image.new("RGB", im.size, (0, 0, 0)), im, shade)
 d = ImageDraw.Draw(im)
-text(d, (52, 52), "SQUIDSAT", font("bahnschrift.ttf", 112), track=3)
-d.rectangle([56, 188, 56 + 372, 192], fill=(255, 176, 64))
-text(d, (56, 206), "MISSION", font("bahnschrift.ttf", 84), track=6)
-text(d, (58, 344), "A 3U CubeSat, from bare boards to orbit", font("segoeui.ttf", 28), fill=(205, 215, 230))
+text(d, (52, 30), "SQUIDSAT", font("bahnschrift.ttf", 104), track=3)        # the name alone, clear of the antenna
+import os, numpy as np
+# the lab's name under the title, then its mark in white, with the same clear space between each
+lab = "Sun Devil Satellite Laboratory"; fl = font("seguisb.ttf", 28); GAP = 30                       # the same clear space above the lab's name as below it
+nb = d.textbbox((52, 30), "SQUIDSAT", font=font("bahnschrift.ttf", 104))[3]; tb = d.textbbox((0, 0), "Sun Devil Satellite Laboratory".replace("y", "r"), font=fl)
+ty = nb + GAP - tb[1]; text(d, (60, ty), lab, fl, fill=(225, 228, 235)); LOGO_Y = ty + tb[3] + GAP
+lg = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sdsl_logo.webp")).convert("RGBA"); la = np.array(lg); ys, xs = np.nonzero(la[..., 3] > 30)
+la[..., :3] = 255; lg = Image.fromarray(la).crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)); lg = lg.resize((150, round(lg.height * 150 / lg.width)), Image.LANCZOS)
+im.paste(lg, (62, LOGO_Y), lg)                                              # and the lab's mark under its name
 im.save(OUT + "/squidsat_title_card.png"); im.convert("RGB").save(OUT + "/squidsat_title_card.jpg", quality=92)
 
 # ---- tall card for the Short, 1080 x 1920: the finished satellite, title above, line below

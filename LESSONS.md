@@ -26,6 +26,9 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - Marching-cubes shells can come out facing inward. Shading looks normal, but hair grown on them vanishes inside. Check the sign of the volume (same film).
 - When light runs on several boards and cables, give it one speed and one spacing in mm. Tuned one by one they looked hurried and mismatched (SquidSat bus short).
 - Titles can use the board's own lettering. Altium's default silkscreen font is pen strokes on a grid with capitals 6 units high, and the Gerbers hold every stroke, so letters can be read back exactly and drawn over the finished frames with no rerender (SquidSat bus short).
+- Fog without a volume: mix each surface toward the sky's colour by its distance from the camera, for camera rays only. It has no noise, and cloud can be cut to a line drawn on the canvas (`Air` in the Paths of Righteousness film's `scene/film.py`, on its branch).
+- A walking camera feels real when bob, sway and roll follow metres walked, at about 0.9 m/s and 1.7 steps a second, and the eyes drop to the ground before they lift (`walker` in the same file). The first try covered the ground in half the time and felt like a jog.
+- Seat plants and stones on the ground as it is drawn, with its wear and bumps, not on the smooth hill below it. Up close, grass hovered (same film).
 
 ## Rendering
 
@@ -36,6 +39,8 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - The built-in smoke and liquid solver aborts in the `bpy` module on 5.3.1. Use the desktop app, or the small solver in [example 11](guides/examples/11_smoke_test_stand.py).
 - Grease Pencil lines did not show in a final render through `bpy` 5.3.1. Use Freestyle, or the Line Art modifier exported to SVG.
 - Glowing see-through shells: turn off their shadow, diffuse and glossy visibility. An x-ray frame of the Mahony short went from 33-44 s to about 18 s on two CPU cores.
+- An emission shader anywhere in a material makes Cycles treat every triangle that uses it as a lamp. Setting `material.cycles.emission_sampling = "NONE"` on glow that only the camera sees took rough frames from 25 s to 10 s (Paths of Righteousness).
+- A finished 720p film can come out of a cloud chat overnight: 4 samples with one bounce and the denoiser looked nearly the same as 16 with three, at a quarter of the time. Draw every frame where the camera walks or something flies, every second or third where little moves, and fill those with optical flow. 553 frames made 32 s at 24 fps in under 5 hours (Paths of Righteousness).
 
 ## Sound
 
@@ -45,6 +50,13 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - A ringing tone bed of narrow resonators between 1 and 3.5 kHz sat 20 dB over the music and buried the theme at the film's high point (SquidSat). Keep such beds 10 dB under the score.
 - For a cut to silence, close the reverb's input before the cut and render the next scene's reverb separately. Muting only the output let the old tail come back when the mute opened (SquidSat, 1:11).
 - A sound effect with a clear pitch must use the score's notes at that moment. A D3 tone over a C# bass beat audibly on SquidSat's antenna flips.
+- When a mechanical sound keeps failing, stop reshaping it and get recordings of the real thing (Freesound, CC0). On SquidSat Mission synthesised and re-pitched kit clicks were called watery and like a toy five times; real latches and bolts passed first time.
+- Review sound in short clips of the one moment that changed, and offer two or three plainly different versions when a note repeats. Whoever makes the sound by script cannot hear it; the listener decides.
+- Filtered noise that swells reads as wind: cymbal swells, whooshes, a noise "charge whine". Use a tone for anything electrical that rises.
+- Music has to keep a beat through every transition, and a cut to black should not cut the music: let it ring and carry one note and the pulse across.
+- Do not end the first half on the home chord with everything playing. It sounds like the film is over. Land the melody over a different chord, stop the theme one note short, and bring the home chord in the next scene.
+- A sound that worked in an earlier film must be played the way that film played it. The same recordings with an added filter and an air sound before them were not "the same sound".
+- To hold a shot longer after the sound is finished, slow it by a whole bar of the music and move the soundtrack by the same bar, then write new music for the gap. Measure the new picture against the old at three places: a slowed clip came out six frames short the first time.
 
 ## Publishing
 

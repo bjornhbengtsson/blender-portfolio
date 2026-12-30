@@ -51,5 +51,8 @@ After he approves the final film, follow "Finishing and publishing" in [CLAUDE.m
 | Isaiah 9:2 | 1920x1080 final | | 45 s |
 | Hinds' Feet on High Places | 1080x1468, 40 samples | 455 to 649 s | not yet timed |
 | Hinds' Feet on High Places | 288x392 rough pass | about 10 s | |
+| Paths of Righteousness | 1080x1442, 40 samples | 8 to 14 min | not yet timed |
+| Paths of Righteousness | 360x480 rough pass | about 12 s | |
+| Paths of Righteousness | 720x962, 4 samples | 25 to 31 s | |
 
 Add a row after each film.

@@ -35,13 +35,17 @@ def main():
     import music, fx
     m, ms = music.render(); print("music %.0f s" % (time.time() - t0)); t1 = time.time()
     e, es = fx.render(); print("effects %.0f s" % (time.time() - t1))
+    # the picture rests on the lab's logo for music.HOLD seconds before the film proper: everything moves back by that much,
+    # and the music's prelude (written from the film's first frame) goes in front and rings over the join
+    S = int(round(music.HOLD * SR)); pm, _ = music.render(only_prelude=True)
+    m = np.concatenate([np.zeros((S, 2)), m]); e = np.concatenate([np.zeros((S, 2)), e]); m[:N] += pm
     m *= MUSIC_GAIN; e *= FX_GAIN
     mix = m + e
     meter = pyln.Meter(SR)
     lufs = meter.integrated_loudness(mix); gain = 10 ** ((TARGET_LUFS - lufs) / 20)
     g = limiter_gain(mix * gain, 10 ** (CEILING_DB / 20)) * gain
     mix *= g[:, None]; m *= g[:, None]; e *= g[:, None]
-    assert len(mix) == N == 8294400
+    assert len(mix) == N + S == 8400000                              # 175.000 s
     for name, x in (("mix", mix), ("music", m), ("effects", e)):
         sf.write(os.path.join(out, "squidsat_%s.wav" % name), x, SR, subtype="PCM_24")
     red = 20 * np.log10(g / gain)

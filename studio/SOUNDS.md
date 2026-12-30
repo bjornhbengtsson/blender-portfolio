@@ -12,9 +12,11 @@ Every new film starts from these and improves on them. When a film makes one bet
 
 | For | Sound | Recipe, and where it is |
 |---|---|---|
-| Small parts landing on a board | `click-latch-soft` or `mechanical-switch-light`, smaller parts pitched higher, each at its own place left to right | `smd` in `projects/squidsat-mission/sound/fx.py`; first made in `film/sound/score.py` of the squid-debugger repo |
+| Small parts landing on a board | `click-latch-soft` or `mechanical-switch-light`, smaller parts pitched higher, each at its own place left to right. Play the recording whole: no filter, no air sound before it, louder for bigger parts, a large dark room behind | `smd` in `projects/squidsat-mission/sound/fx.py`; first made in `film/sound/score.py` of the squid-debugger repo |
 | Connectors and large parts seating | `mechanical-latch-heavy` pitched up 15%, with `mechanical-switch-light` 10 ms later | `connector`, same file |
 | The heaviest seat (processor, payload, stack locking, rails) | `mechanical-lock-heavy` slowed to 0.8, then `mechanical-latch-heavy` | `lock`, same file. No sub-bass under it: Bjorn hears that as a dull thud |
+| A satellite being built: boards stacking, rails, payload seating, panels closing | Recordings of real latches, bolts, a lever, a press and clunks from Freesound (CC0), each cut to start on its own hit so it lands on the frame the part seats; dry, 12 dB or more under the music | `fs` and `assembly` in `projects/squidsat-mission/sound/fx.py`; files and sources in `studio/sound-kit/freesound/`. Bjorn approved these after rejecting synthesised and SFX Kit versions as watery or like a toy |
+| Solar panels opening in orbit | An airy swell on the chord with a slowed slider and latch 9 dB under it. Not clicks (a toy), not a slap | `panels.py`, same folder |
 | Latches, hinges, solar panels, antennas | `mechanical-latch-heavy` or `-light`; a short bright ring at most, never a boom | `latch`, same file |
 | Current in the traces | Mains hum (73 Hz and harmonics 2, 3, 4, 6, 8) plus a fizz of 2.6 to 8 kHz noise gated at the mains rate, travelling with the light, swelling for 0.7 s and dying over 1.5 s on each wave | `power_up` in the same file; first made in the squid-debugger score. Bjorn's favourite. Pitch must not slide, or it sounds slimy |
 | A board powering up, a title typing on | `digital-power-up`, `digital-power-down`, `data-tick` | `power_up` and `title_on`, same file |
@@ -34,6 +36,8 @@ Every new film starts from these and improves on them. When a film makes one bet
 | Sonniss GDC Game Audio Bundle, a new one most years | sonniss.com; which year was used is not recorded. [2026 bundle](https://gdc.sonniss.com/) | Field recordings, machines, ambience | [Free in films](https://sonniss.com/gdc-bundle-license), no credit needed. Never share the raw files or train AI on them | Mahony full film, `sound/fable_v14.py` |
 | Versilian Community Sample Library (VCSL) | [github.com/sgossner/VCSL](https://github.com/sgossner/VCSL); `sampler.py` in the SquidSat project fetches only the files it needs | Marimba, piano, harp, glockenspiel, vibraphone, tubular bells, timpani, claps, shakers, frame drum, cajon, cymbals, wine glasses, woodblock, thumb pianos (up to 0.6 semitone off, so measure them) | CC0 | SquidSat Mission; SquidSat bus short; Hinds' Feet on High Places |
 | VSCO 2 Community Edition | [github.com/sgossner/VSCO-2-CE](https://github.com/sgossner/VSCO-2-CE), fetched the same way | Violin, viola and cello sections, sustained, pizzicato and spiccato, French horn, solo bass, slit drums | CC0 | SquidSat Mission; SquidSat bus short; Hinds' Feet on High Places |
+
+| Freesound, CC0 only | Search with the filter `license:"Creative Commons 0"`, confirm CC0 on each sound's own page, keep id, author and page in a `sources.json` | Real latches, bolts, levers, relays, clunks | CC0 | SquidSat Mission (`studio/sound-kit/freesound/`) |
 
 ## Electrical
 
