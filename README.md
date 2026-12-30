@@ -6,6 +6,12 @@ Blender work by Bjorn Bengtsson: rendered films, visuals and tools.
 
 <!-- projects:start -->
 
+<h3 align="center">Paths of Righteousness</h3>
+
+<p align="center"><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/paths-of-righteousness/final.mp4"><img src="projects/paths-of-righteousness/loop.webp" width="100%" alt="Paths of Righteousness"></a><br><sub><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/paths-of-righteousness/final.mp4">Watch the full film</a></sub></p>
+
+<br>
+
 <h3 align="center">The LORD is my Shepherd</h3>
 
 <p align="center"><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/the-lord-is-my-shepherd/final.mp4"><img src="projects/the-lord-is-my-shepherd/loop.webp" width="100%" alt="The LORD is my Shepherd"></a><br><sub><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/the-lord-is-my-shepherd/final.mp4">Watch the full film</a> · <a href="projects/the-lord-is-my-shepherd/stills.md">Stills</a></sub></p>
