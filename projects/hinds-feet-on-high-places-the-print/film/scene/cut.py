@@ -115,5 +115,6 @@ if __name__ == "__main__":
     p = subprocess.Popen([FF, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{T}", "-r", str(FPS), "-i", "-", "-i", str(F / "renders/score/mix.wav"), "-c:v", "libx264", *enc, "-pix_fmt", "yuv420p",
                           "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "scale=out_color_matrix=bt709", "-c:a", "aac", "-b:a", "320k", "-t", str(END), "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
     with Pool(6) as pool:
-        for b in pool.imap(frame, range(round(END * FPS)), 4): p.stdin.write(b)
+        for i in range(0, round(END * FPS), 48):                               # a block at a time, or frames pile up in memory while the encoder works
+            for b in pool.map(frame, range(i, min(i + 48, round(END * FPS))), 4): p.stdin.write(b)
     p.stdin.close(); sys.exit(p.wait() or print(out))

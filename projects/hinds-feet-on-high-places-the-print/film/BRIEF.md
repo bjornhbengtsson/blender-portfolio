@@ -4,7 +4,7 @@ Status: plan approved by Bjorn, 30 December 2026. Close-up photos still to come.
 
 - **Asked for (Bjorn, 30 December 2026):** a YouTube video to promote the print of this painting. Bjorn can take close-up photos of it.
 - **Story:** You look for the deer, find him, see the paint up close, and then see him on your own wall.
-- **Length:** 30 seconds, upright. The approved plan said 24; the first cut's words went by too fast to read, so Bjorn asked for longer, 1080 x 1920, a Short
+- **Length:** 43 seconds, upright. The plan said 24. Bjorn asked for longer twice: the words went by too fast to read, then the painting shots and close-ups did. 1080 x 1920, a Short
 - **Reference:** none given
 - **Must show:** the real painting, real brushwork, the print as it is sold (white border, unframed) at its true size, and the sizes
 - **Ending:** the print on the wall, the title and bjornbengtsson.com. Calm, no hard sell

@@ -30,6 +30,8 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - A walking camera feels real when bob, sway and roll follow metres walked, at about 0.9 m/s and 1.7 steps a second, and the eyes drop to the ground before they lift (`walker` in the same file). The first try covered the ground in half the time and felt like a jog.
 - Seat plants and stones on the ground as it is drawn, with its wear and bumps, not on the smooth hill below it. Up close, grass hovered (same film).
 - Plants that grow close to the lens: scaling a finished plant looks fake. Run the plant's own recipe again and remember where each leaf is attached, so stems rise, leaves unfold and petals open (`Record` in `projects/hinds-feet-on-high-places-behind-the-scenes/film/scene/grow.py`).
+- To go close on a painting and stay sharp, lay close-up photos into the photo of the whole: `scene/blend.py` in the Hinds' Feet print video finds each one's place by its brushwork, takes its broad colour from the main photo and feathers its edges. Turn phone photos upright first (`ImageOps.exif_transpose`); sideways ones cannot match.
+- A shaky 30 fps phone clip looks calm at half speed with ffmpeg `minterpolate` to 60: only every second frame is invented, and hands and brush stayed clean (same video, command at the top of `scene/cut.py`).
 
 ## Rendering
 
