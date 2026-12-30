@@ -5,7 +5,7 @@ Start only once Bjorn has approved the polished stills in `stills\`. The job is 
 - **Folder:** `D:\blender-portfolio\projects\paths-of-righteousness\film`
 - **If that folder is missing or incomplete:** `git clone --depth 1 --branch paths-of-righteousness https://github.com/bjornhbengtsson/blender-portfolio D:\render-branch` and use `D:\render-branch\projects\paths-of-righteousness\film`
 - **Blender, ffmpeg:** the paths at the top of `RENDER.bat`
-- **Output:** 900 frames, 1080x1442, 30 fps, 30 s, Cycles. `renders\final\00000.png` onward, then `renders\final.mp4`
+- **Output:** 960 frames, 1080x1442, 30 fps, 32 s, Cycles. `renders\final\00000.png` onward, then `renders\final.mp4`
 
 `RENDER.bat` does all of it. It ends with a `pause`, so from a script run its commands instead.
 
@@ -14,8 +14,8 @@ Start only once Bjorn has approved the polished stills in `stills\`. The job is 
 1. Check nothing else is using the graphics card (`nvidia-smi`). If another render is running, ask Bjorn first. Ask him to keep the PC awake; do not change power settings yourself.
 2. Start the render detached so it outlives the chat, with output to `renders\render.log`. Finished frames are skipped, so the same command resumes after a stop.
 3. After the first 3 frames: open one, confirm the log shows the GPU and not the CPU, and tell Bjorn the seconds per frame and the finish time.
-4. When all 900 exist, run the rest of `RENDER.bat`. In a terminal write `%05d`; the doubled `%%` is only for .bat files.
-5. Check `final.mp4`: 1080x1442, 900 frames, 30 s. Look at a frame from every beat in `events.csv`, and watch for flicker.
+4. When all 960 exist, run the rest of `RENDER.bat`. In a terminal write `%05d`; the doubled `%%` is only for .bat files.
+5. Check `final.mp4`: 1080x1442, 960 frames, 32 s. Look at a frame from every beat in `events.csv`, and watch for flicker.
 
 ## If it fails
 

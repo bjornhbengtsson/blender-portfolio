@@ -4,7 +4,7 @@ Working title, not yet confirmed by Bjorn.
 
 - **Verse (Bjorn, 29 December 2026):** the painting is inspired by Psalm 23:3, "He restores my soul; He leads me in the paths of righteousness For His name's sake."
 - **Story:** Face down in the fog, we are lifted up into the painting, and then led on up the trail and over the crest, past where the canvas ends. (proposed)
-- **Length:** 30 seconds, one unbroken take, 30 fps. The walk was slowed to under 1 m/s after Bjorn found the first cut too fast (29 December 2026)
+- **Length:** 32 seconds, one unbroken take, 30 fps. The walk was slowed to under 1 m/s after Bjorn found the first cut too fast (29 December 2026)
 - **Shape:** the painting's own, 1918 x 2560, so 1080 x 1442
 - **Reference:** none given. Proposed: the single-take camera of Bamidbar (`studio/studies/bamidbar.md`)
 - **Must show:** the ochre trail with its roots and stones, the blue mountain going into cloud, the leaning tree, the dark boughs on the left, the turning leaves, the granite
@@ -35,12 +35,11 @@ Over the last frame, in the white fog above the mountain, drawn by `tools/verse.
 - Everything beyond the crest is invented: the meadow, the firs, where the trail goes. So is the ground behind the painter.
 - Species read from the painting: subalpine fir and mountain hemlock, huckleberry or similar turning yellow.
 
-## Approvals
+## Approvals and direction
 
-- Story, camera and walking pace: approved by Bjorn, 29 December 2026 ("I like it"), on the 30 second rough cut.
-- Polished stills: waiting for Bjorn.
-
-## Still to check
-
-- The polished plants, trees and roots have been seen in stills, not in motion.
-- The storyboard pictures are from the first version, except frame 6. The walk and ending are later now: `events.csv` has the right times.
+- Walking pace and story: liked by Bjorn, 29 December 2026.
+- Mountain (Bjorn, same day): the painted outline is the fog's edge, not the ridge. The true summit is a broad dome above it, which he drew. It is hidden at the painter's viewpoint and shows faintly through the cloud from the crest.
+- Trail edge (Bjorn): as ragged as the painting, dirt spilling into the plants.
+- The buck from Hinds' Feet on High Places stands in the fog off the trail, so both films share one world.
+- Opening creature: butterfly, ant and snail built (`CRITTER=butterfly|ant|snail`). Waiting for his choice; butterfly for now.
+- Polished stills in `stills/` are from before these changes.

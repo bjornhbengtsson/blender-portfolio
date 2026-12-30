@@ -7,6 +7,8 @@ sys.path.insert(0, str(film.FILM / "tools"))
 from grade import grade  # noqa: E402
 out, n = sys.argv[1], int(sys.argv[2])
 pose, s = film.take.build("film", "still", "cycles"), bpy.context.scene
+import os
+s.render.resolution_percentage = int(os.environ.get("PERCENT", 100))
 s.cycles.samples, s.render.use_border, s.render.use_crop_to_border = n, True, True
 for i, a in enumerate(sys.argv[3:]):
     t, u0, u1, w0, w1 = map(float, a.split(","))

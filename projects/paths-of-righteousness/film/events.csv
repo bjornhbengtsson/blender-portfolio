@@ -2,11 +2,11 @@ seconds,frame,name,kind
 0.000,0,the low place,beat
 4.000,120,he restores my soul,beat
 4.600,138,light touches the trail,event in he restores my soul
-8.000,240,mountain first seen,event in he restores my soul
-9.000,270,painting frame,event in the painting
-9.000,270,the painting,beat
-13.000,390,he leads me,beat
-13.400,402,first step,event in he leads me
-24.000,720,for his name's sake,beat
-24.300,729,over the crest,event in for his name's sake
-25.800,774,verse,event in for his name's sake
+10.000,300,mountain first seen,event in he restores my soul
+11.000,330,painting frame,event in the painting
+11.000,330,the painting,beat
+15.000,450,he leads me,beat
+15.400,462,first step,event in he leads me
+26.000,780,for his name's sake,beat
+26.300,789,over the crest,event in for his name's sake
+27.800,834,verse,event in for his name's sake

@@ -19,6 +19,8 @@ import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 
 import blend as K  # noqa: E402
+import critters  # noqa: E402
+import deer as D  # noqa: E402
 import flora as P  # noqa: E402
 from flightkit import scene  # noqa: E402
 from flightkit.curves import Keys, lerp, ramp  # noqa: E402
@@ -32,12 +34,14 @@ HALF = math.tan(math.radians(30))                      # half the frame height a
 LENS = 18 / HALF                                       # 36 mm tall sensor
 CREST = 8.6                                            # metres from the painter to where the trail goes over
 import os  # noqa: E402
+ANT_WAY = np.array([(-.590, 3.030), (-.525, 3.062), (-.450, 3.085), (-.375, 3.130), (-.330, 3.215)])
+CRITTER = os.environ.get("CRITTER", "butterfly")          # butterfly, ant or snail: the small life in the opening
 SHRINK = {"storyboard": int(os.environ.get("BOARD", 540)), "still": 1080, "motion": 288, "final": 1080, "grey": 270}
 
 take = Take(FILM, beats=[
     Beat("the low place", 4.0, action="Fog. Only the ground in front of us: dirt, a root, small stones. No way ahead to be seen",
-         camera="Low, at the height of the grass, almost still", at=(.10, .85)),
-    Beat("he restores my soul", 5.0, action="Light touches the trail and the colour comes back into the ground",
+         camera="Close to one small living thing, almost still", at=(.10, .85)),
+    Beat("he restores my soul", 7.0, action="Light touches the trail and the colour comes back into the ground",
          camera="Lifts slowly, like a head being raised, from the dirt to standing", at=(.40, .75)),
     Beat("the painting", 4.0, action="The fog opens and the mountain is there, as painted",
          camera="Rests at the painter's own viewpoint; only wind and fog move", at=(.10, .80)),
@@ -45,7 +49,7 @@ take = Take(FILM, beats=[
          camera="An unhurried uphill walk, about 0.9 m a second. Eyes drop to the footing, then lift at the crest", at=(.40, .80)),
     Beat("for his name's sake", 6.0, action="Over the crest: the trail goes on, down and away toward the mountain. The verse appears in the fog",
          camera="Slows and comes to rest", at=(.25, 1.0)),
-], events=[Event("light touches the trail", "he restores my soul", .6), Event("mountain first seen", "he restores my soul", 4.0),
+], events=[Event("light touches the trail", "he restores my soul", .6), Event("mountain first seen", "he restores my soul", 6.0),
            Event("painting frame", "the painting", 0.0), Event("first step", "he leads me", .4),
            Event("over the crest", "for his name's sake", .3), Event("verse", "for his name's sake", 1.8)])
 
@@ -107,13 +111,28 @@ def trail(x, y):
     return out
 
 
+# Dirt that spills out of the trail, on the canvas (across, down, metres, how much): the golden bay on the left, the bare ground among the rocks on the right
+BARE = [(where(u, w)[:2], m, k) for u, w, m, k in ((.40, .765, .60, .95), (.33, .785, .45, .75), (.47, .725, .40, .7), (.76, .80, .55, .9), (.86, .795, .50, 1.15), (.95, .80, .45, 1.2), (.80, .845, .35, .9), (.72, .755, .45, .6))]
+
+
+def worn(x, y):
+    """trail(), but as feet and rain leave it: bays, spits and bare patches. Below about 1.1 it is dirt."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    r = np.random.default_rng(77)
+    k = trail(x, y).reshape(x.shape)
+    k = k + .62 * _fbm(x * .75 + 5, y * .75 + 5, r, 3) * np.clip(k - .3, 0, 1) + .42 * _fbm(x * 2.6 + 5, y * 2.6 + 5, r, 4) * np.clip(k - .3, 0, 1)
+    for (cx, cy), m, much in BARE:
+        k = k - much * np.exp(-((x - cx) ** 2 + (y - cy) ** 2) / m ** 2)
+    return np.maximum(k, 0)
+
+
 def surface(x, y):
     """The ground as it is drawn: the hill, with the trail worn into it. Returns height, share of trail, and the noise behind both."""
     x, y = np.asarray(x, float), np.asarray(y, float)
     r = np.random.default_rng(5)
     n1, n2, n3 = _fbm(x * .9 + 40, y * .9 + 40, r, 5), _fbm(x * 4 + 90, y * 4 + 90, r, 5), _fbm(x * .45 + 70, y * 1.1 + 70, r, 3)
-    k = trail(x, y).reshape(x.shape) + .38 * n1 + .16 * n2
-    on = np.clip((1.12 - k) / .30, 0, 1)
+    k = worn(x, y) + .20 * n1 + .42 * n2
+    on = np.clip((1.30 - k) / .42, 0, 1)
     on = on * on * (3 - 2 * on)
     return ground(x, y) - .055 * on + (.017 * n2 + .030 * n1) * (.35 + .65 * on), on, k, n1, n2, n3
 
@@ -130,6 +149,11 @@ def paint_of(x, y, lift=.2):
 
 
 # ---- fog
+# Where the cloud comes down to on the canvas. Below it the mountain shows; above it there is more mountain, not sky.
+FOG_LINE = [(0, .30), (.30, .27), (.38, .258), (.415, .270), (.45, .288), (.50, .315), (.56, .338), (.64, .352), (.70, .350), (.755, .328), (.80, .322), (.88, .36), (1.0, .40)]
+WISPS = [(.17, .462, .20, .050), (1.02, .50, .24, .085)]              # banks of cloud lying on it: across, down, half width, half height
+
+
 class Air:
     """The colour of the fog in every direction, and the dials that pose() turns."""
 
@@ -156,7 +180,7 @@ class Air:
         bright = N("ShaderNodeVectorMath", {0: (warm, 2), "Scale": 1.}, operation="SCALE")
         g.links.new(bright.outputs[0], o.inputs[0])
         self.drift, self.sun, self.bright = cloud.inputs["W"], amount.inputs[1], bright.inputs["Scale"]
-        self.near, self.hill = [], []
+        self.near, self.hill, self.veil = [], [], []
 
     def _over(self, m, shader):
         """nodes for a material whose surface is to be seen through fog; returns the mix to drive."""
@@ -205,7 +229,7 @@ class Air:
         broken = N("ShaderNodeTexNoise", {"Vector": (lean, 0), "Scale": 1., "Detail": 7., "Roughness": .62, "Distortion": 1.6})
         both = N("ShaderNodeMath", {0: (broken, 0), 1: 1.5, 2: (pale, 0)}, operation="MULTIPLY_ADD")
         tone = N("ShaderNodeMapRange", {"Value": (both, 0), "From Min": 1.03, "From Max": 1.47})
-        blue = N("ShaderNodeMix", {0: (tone, 0), 6: (.018, .125, .340, 1), 7: (.34, .64, .95, 1)}, data_type="RGBA")
+        blue = N("ShaderNodeMix", {0: (tone, 0), 6: (.045, .195, .405, 1), 7: (.40, .72, .94, 1)}, data_type="RGBA")
         d = N("ShaderNodeBsdfDiffuse", {0: (col, 0)})
         haze = N("ShaderNodeEmission", {0: (blue, 2)})
         body = N("ShaderNodeMixShader", {0: .68, 1: (d, 0), 2: (haze, 0)})
@@ -214,13 +238,41 @@ class Air:
         flat = N("ShaderNodeVectorMath", {0: (shift, 0), 1: (.0060, .0060, .0130)}, operation="MULTIPLY")
         n = N("ShaderNodeTexNoise", {"Vector": (flat, 0), "Scale": 1., "Detail": 6., "Roughness": .55, "Distortion": .4}, noise_dimensions="4D")
         z = N("ShaderNodeSeparateXYZ", {0: (geo, "Position")})
-        crown = N("ShaderNodeMapRange", {"Value": (z, 2), "From Min": 105., "From Max": 215., "To Min": 0., "To Max": .34}, interpolation_type="SMOOTHSTEP")
+        crown = N("ShaderNodeMapRange", {"Value": (z, 2), "From Min": 105., "From Max": 215., "To Min": 0., "To Max": 0.}, interpolation_type="SMOOTHSTEP")
         foot = N("ShaderNodeMapRange", {"Value": (z, 2), "From Min": -24., "From Max": -4., "To Min": .42, "To Max": 0.}, interpolation_type="SMOOTHSTEP")
         a = N("ShaderNodeMath", {0: (n, 0), 1: (crown, 0)}, operation="ADD")
         a = N("ShaderNodeMath", {0: (a, 0), 1: (foot, 0)}, operation="ADD")
         a = N("ShaderNodeMath", {0: (a, 0), 1: 0.}, operation="ADD")
-        f = N("ShaderNodeMapRange", {"Value": (a, 0), "From Min": .40, "From Max": .80, "To Min": .12, "To Max": 1.}, interpolation_type="SMOOTHSTEP")
-        t.links.new(f.outputs[0], seen.inputs[1])
+        f = N("ShaderNodeMapRange", {"Value": (a, 0), "From Min": .40, "From Max": .80, "To Min": .17, "To Max": 1.}, interpolation_type="SMOOTHSTEP")
+        # the cloud the painter saw: worked out in his own view, so its edge falls where he painted it
+        M = lambda op, a, b=0., c=0.: N("ShaderNodeMath", {0: a, 1: b, 2: c}, operation=op)  # noqa: E731
+        q = N("ShaderNodeVectorMath", {0: (geo, "Position"), 1: tuple(EYE)}, operation="SUBTRACT")
+        q = N("ShaderNodeSeparateXYZ", {0: (q, 0)})
+        c_, s_ = math.cos(UP), math.sin(UP)
+        deep = M("ADD", (M("MULTIPLY", (q, 1), c_), 0), (M("MULTIPLY", (q, 2), s_), 0))
+        high = M("ADD", (M("MULTIPLY", (q, 1), -s_), 0), (M("MULTIPLY", (q, 2), c_), 0))
+        u = M("MULTIPLY_ADD", (M("DIVIDE", (q, 0), (deep, 0)), 0), .5 / HALF / ASPECT, .5)
+        w = M("MULTIPLY_ADD", (M("DIVIDE", (high, 0), (deep, 0)), 0), -.5 / HALF, .5)
+        line = N("ShaderNodeFloatCurve", {"Value": (u, 0)})
+        cv = line.mapping.curves[0]
+        cv.points[0].location, cv.points[1].location = FOG_LINE[0], FOG_LINE[-1]
+        for at in FOG_LINE[1:-1]:
+            cv.points.new(*at)
+        line.mapping.update()
+        rag = M("MULTIPLY_ADD", (n, 0), .16, -.080)                         # the edge is torn, and drifts
+        over = M("ADD", (M("SUBTRACT", (line, 0), (w, 0)), 0), (rag, 0))
+        lift = M("ADD", (over, 0), 0.)
+        veil = N("ShaderNodeMapRange", {"Value": (lift, 0), "From Min": -.030, "From Max": .032}, interpolation_type="SMOOTHSTEP")
+        total = M("MAXIMUM", (f, 0), (veil, 0))
+        long_ = N("ShaderNodeVectorMath", {0: (shift, 0), 1: (.011, .011, .030)}, operation="MULTIPLY")
+        torn = N("ShaderNodeTexNoise", {"Vector": (long_, 0), "Scale": 1., "Detail": 7., "Roughness": .6, "Distortion": .8})
+        for uu, ww, a_, b_ in WISPS:
+            dx, dy = M("MULTIPLY_ADD", (u, 0), 1 / a_, -uu / a_), M("MULTIPLY_ADD", (w, 0), 1 / b_, -ww / b_)
+            rr = M("ADD", (M("MULTIPLY", (dx, 0), (dx, 0)), 0), (M("MULTIPLY", (dy, 0), (dy, 0)), 0))
+            rr = M("MULTIPLY_ADD", (torn, 0), -4.6, (rr, 0))
+            total = M("MAXIMUM", (total, 0), (N("ShaderNodeMapRange", {"Value": (rr, 0), "From Min": -.9, "From Max": -2.7, "To Max": .86}, interpolation_type="SMOOTHSTEP"), 0))
+        t.links.new(total.outputs[0], seen.inputs[1])
+        self.veil.append((lift.inputs[1], veil.inputs["To Max"]))
         self.hill.append((shift.inputs[1], n.inputs["W"], a.inputs[1]))
         return m
 
@@ -271,9 +323,10 @@ def build(look):
         z, on, k, n1, n2, n3 = surface(x, y)
         z = z - lower
         warm = np.clip(.42 + 1.5 * n2 + 1.5 * n3, 0, 1)[:, None]
-        dirt = np.array([.105, .036, .009]) * (1 - warm) + np.array([.56, .255, .055]) * warm
+        dirt = np.array([.095, .034, .010]) * (1 - warm) + np.array([.56, .285, .062]) * warm
         dirt = dirt * (1 - .35 * np.clip(1 - k, 0, 1)[:, None] * (n1[:, None] < 0))
-        dark = np.array([.050, .034, .016]) * (1 + .8 * n2[:, None])
+        duff = np.clip(1.25 - .55 * k + 1.1 * n2 + .5 * n1, 0, 1)[:, None]                  # under the plants: needles and old leaves near the trail, dark soil further in
+        dark = (np.array([.045, .030, .015]) * (1 - duff) + np.array([.24, .115, .028]) * duff) * (1 + .7 * n2[:, None])
         i = np.arange(len(x)).reshape(gx.shape)
         q = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4)
         K.mesh(name, np.c_[x, y, z], q, np.clip(dirt * on[:, None] + dark * (1 - on[:, None]), 0, 1), soil, True)
@@ -302,6 +355,12 @@ def build(look):
 
     def plant(name, makers, x, y, size, mat, lean=.12, stir=.10, sink=.02, kind=None):
         protos = [K.mesh("p", *m, mat, mat is leaf, link=False) for m in makers]
+        if CRITTER == "ant" and name in ("pebbles", "gravel", "edge stones", "litter", "edge litter"):      # it picks a clear way between the stones
+            q = np.stack([np.interp(np.linspace(0, 4, 60), range(5), ANT_WAY[:, i]) for i in (0, 1)], 1)
+            off = np.array([np.hypot(*(q - (a, b)).T).min() for a, b in zip(x, y)])
+            ok = off > (.012 + 1.2 * np.broadcast_to(size, len(x)) if "litter" not in name else .055)
+            x, y, size, kind = x[ok], y[ok], np.broadcast_to(size, len(ok))[ok], kind if kind is None else kind[ok]
+            sink = sink if np.ndim(sink) == 0 else sink[ok]
         n = len(x)
         rot = np.c_[rng.normal(0, lean, (n, 2)), rng.uniform(0, 6.283, n)]
         o = K.instances(name, protos, np.c_[x, y, surface(x, y)[0] - sink], rot, size, rng.integers(0, len(protos), n) if kind is None else kind)
@@ -323,10 +382,15 @@ def build(look):
     chips = []
     for j in range(4):
         H, r3 = P.Heap(), np.random.default_rng(640 + j)
-        m = 22
-        ax = P._n(np.c_[r3.normal(0, 1, (m, 2)), r3.normal(0, .12, m)])
-        H.blades(np.c_[r3.normal(0, .12, (m, 2)), r3.uniform(.002, .01, m)], ax, P._n(np.cross(ax, [0, 0, 1.])), r3.uniform(.012, .045, m), .0035,
-                 np.array([.42, .20, .055]) * r3.uniform(.3, 1.5, (m, 1)))
+        m, g = 9, 26                                                       # curled leaves lying flat, and fir needles
+        th = r3.uniform(0, 6.283, m)
+        ax = P._n(np.c_[np.cos(th), np.sin(th), r3.normal(0, .07, m)])
+        ln = r3.uniform(.014, .034, m)
+        H.leaves(np.c_[r3.normal(0, .12, (m, 2)), r3.uniform(.002, .006, m)], ax, P._n(np.cross(ax, np.array([0, 0, 1.]) + r3.normal(0, .22, (m, 3)))), ln, ln * r3.uniform(.13, .24, m),
+                 np.array([.40, .185, .050]) * r3.uniform(.35, 1.45, (m, 1)))
+        th = r3.uniform(0, 6.283, g)
+        ax = P._n(np.c_[np.cos(th), np.sin(th), r3.normal(0, .05, g)])
+        H.blades(np.c_[r3.normal(0, .12, (g, 2)), r3.uniform(.001, .004, g)], ax, P._n(np.cross(ax, [0, 0, 1.])), r3.uniform(.014, .028, g), .0008, np.array([.30, .13, .040]) * r3.uniform(.4, 1.5, (g, 1)))
         chips.append(H.done())
     m = rng.random(n) < .22 * few
     plant("litter", chips, x[m], y[m], rng.uniform(.7, 1.5, m.sum()), leaf, .05, 0, .002)
@@ -366,7 +430,7 @@ def build(look):
             K.mesh(f"rootlet {j} {k}", v, f, np.full((len(v), 3), (.36, .20, .09)), wood, True)
 
     def free(x, y, edge=1.12, pad=1.0):
-        ok = trail(x, y) + .30 * _fbm(x * .9 + 40, y * .9 + 40, np.random.default_rng(5), 5) > edge
+        ok = worn(x, y) > edge
         for cx, cy, cr in clear:
             ok &= (x - cx) ** 2 + (y - cy) ** 2 > (cr * pad) ** 2
         return ok
@@ -388,7 +452,10 @@ def build(look):
     ok = free(x, y, 1.22) & (u < .54) & ((w < .90) | (x < -2.6)) & ~((np.abs(x) < 1.0) & (y < 3.4))
     x, y, u, w = x[ok], y[ok], u[ok], w[ok]
     size = np.clip(height_to(top_u, top_w, x, y, .55), .25, 2.1) * rng.uniform(.45, 1.12, len(x)) * (1 + .35 * _fbm(x * .8 + 9, y * .8 + 9, np.random.default_rng(2), 3))
-    size = np.minimum(size, .35 + .65 * np.clip(trail(x, y) - 1, 0, 2.5))
+    k_ = worn(x, y)
+    size = np.minimum(size, .16 + .62 * np.clip(k_ - 1.05, 0, 2.6) ** 1.15 * rng.uniform(.6, 1.35, len(x)))              # low and broken at the trail, not a wall
+    keep = rng.random(len(x)) < np.clip(.30 + .75 * (k_ - 1.1), .22, 1)
+    x, y, u, w, size = x[keep], y[keep], u[keep], w[keep], size[keep]
     c = paint_of(x, y)
     turned = (c[:, 0] - c[:, 2] > .16) & (rng.random(len(x)) < .36) | (rng.random(len(x)) < .10)
     kind = np.where(turned, rng.choice([4, 4, 5], len(x)), rng.choice(4, len(x), p=(.36, .24, .28, .12)))
@@ -419,6 +486,44 @@ def build(look):
     ok = free(x, y, .1, .8) & (y < 4.0) & ~((x > -.75) & (x < .02) & (y < 2.9))
     plant("front tufts", blades[:3], x[ok], y[ok], rng.uniform(.35, .72, ok.sum()), leaf, .16, .14, .02)
 
+    # ---- the ragged edge: what grows, lies and has rolled between the trail and the bank
+    n = 60000
+    x, y = rng.uniform(-6, 5, n), rng.uniform(1.2, 10.4, n)
+    k_ = worn(x, y)
+    edge = np.exp(-((k_ - 1.25) / .42) ** 2) * (k_ > .72)
+    clump = np.clip(.5 + 1.5 * _fbm(x * 1.7 + 3, y * 1.7 + 3, np.random.default_rng(8), 3), 0, 1) ** 1.6                    # in patches, with bare dirt between
+    clearof = np.ones(n, bool)
+    for cx, cy, cr in clear:
+        clearof &= (x - cx) ** 2 + (y - cy) ** 2 > (cr * .85) ** 2
+    lens_ = (np.abs(x + .35) < .55) & (y < 3.0)
+    def some(share, by):
+        m = clearof & ~lens_ & (rng.random(n) < share * by)
+        return x[m], y[m], m.sum()
+    a_, b_, m = some(.080, edge * clump)
+    plant("edge seedlings", low + greens[4:5], a_, b_, rng.uniform(.18, .75, m), leaf, .22, .08, .012, rng.choice(5, m, p=(.28, .22, .22, .16, .12)))
+    a_, b_, m = some(.075, edge * clump)
+    plant("edge tufts", blades, a_, b_, rng.uniform(.18, .55, m), leaf, .22, .14, .012, rng.choice(4, m, p=(.30, .28, .20, .22)))
+    a_, b_, m = some(.022, edge * clump)
+    plant("edge stems", [P.stalks(380 + k, .42, t, 4) for k, t in enumerate((.3, .8, 1.1))], a_, b_, rng.uniform(.4, .95, m), leaf, .22, .10, .012)
+    a_, b_, m = some(.20, np.clip(1.9 - k_, 0, 1) * np.clip(k_ - .5, 0, 1) * 1.6)
+    plant("edge litter", chips, a_, b_, rng.uniform(.7, 1.6, m), leaf, .10, 0, .001)
+    a_, b_, m = some(.050, edge)
+    size = np.minimum(.013 * (1 + rng.pareto(1.6, m)), .085)
+    plant("edge stones", peb, a_, b_, size, stone, .35, 0, size * .22)
+    sticks = []
+    for j in range(5):                                                     # bleached twigs, forked and lying anyhow
+        H, r3 = P.Heap(), np.random.default_rng(70 + j)
+        for f_ in range(3):
+            t = np.linspace(0, 1, 12)[:, None]
+            a0 = 0. if f_ == 0 else r3.choice([-1, 1]) * r3.uniform(.4, .9)
+            p0 = np.array([0, 0, .006]) if f_ == 0 else np.array([r3.uniform(.08, .22), 0, .007])
+            path = p0 + np.array([math.cos(a0), math.sin(a0), 0]) * t * (.34 if f_ == 0 else .15) + np.array([0, 1, 0]) * .02 * np.sin(5 * t + j) + np.array([0, 0, 1]) * .022 * np.sin(3 * t + f_)
+            v, f = P._tube(path, (.0052 if f_ == 0 else .0028) * (1.1 - .8 * t[:, 0]), 6)
+            H.add(v, f, np.array([.56, .38, .18]) * r3.uniform(.7, 1.2))
+        sticks.append(H.done())
+    a_, b_, m = some(.013, edge)
+    plant("twigs", sticks, a_, b_, rng.uniform(.5, 1.5, m), wood, .08, 0, .001)
+
     # ---- the low firs massed on the right
     cold = (.75, 1.05, 1.75)
     kinds = [P.mat_fir(200 + k) for k in range(5)]
@@ -426,10 +531,10 @@ def build(look):
     x, y = rng.uniform(.4, 10, 1100), rng.uniform(4.2, 10.8, 1100)
     u, w = canvas(x, y, ground(x, y))
     rx, ry = _line[8, 0], 9.55                                         # where the walk ends: nothing at the lens there
-    ok = free(x, y, 1.65) & (u > .56) & (w < .765) & ~((np.hypot(x - rx, y - ry - .6) < 2.9) & (y > 9.2))
+    ok = free(x, y, 1.5) & (u > .56) & (w < .765) & ~((np.hypot(x - rx, y - ry - .6) < 2.9) & (y > 9.2))
     x, y = x[ok], y[ok]
     size = np.clip(height_to(right_u, right_w, x, y, .95), .25, 1.7) * rng.uniform(.55, 1.08, len(x))
-    size = np.minimum(size, .28 + .62 * np.clip(trail(x, y) - 1.4, 0, 3))
+    size = np.minimum(size, .20 + .62 * np.clip(worn(x, y) - 1.35, 0, 3))
     plant("low firs", kinds, x, y, size, needle, .22, .02, .05)
 
     # ---- the trees that are painted one by one
@@ -491,12 +596,27 @@ def build(look):
     size = rng.uniform(.45, 1.5, 420)
     lane = (u > .22) & (u < .66)
     size[lane] = np.minimum(size[lane], (EYE[2] - y[lane] * .105 - ground(x[lane], y[lane])) / 6)     # out of the painting's open middle
-    ok = (trail(x, y) > 3.2) & (size > .22) & ~((np.abs(x - 2) < 5) & (y < 26))
+    at_ = np.array([1.3, 9.5])                                           # an open line from the end of the walk to the buck, and firs close round him
+    way_ = (spot_ := np.array([-7.0, 42.5])) - at_
+    t_ = np.clip(((x - at_[0]) * way_[0] + (y - at_[1]) * way_[1]) / (way_ @ way_), 0, 1)
+    shows = np.hypot(x - at_[0] - t_ * way_[0], y - at_[1] - t_ * way_[1]) > 1.9
+    x, y, size, shows = np.r_[x, spot_[0] - 2.6, spot_[0] + 2.4, spot_[0] - .6, spot_[0] + 1.0], np.r_[y, spot_[1] + 1.2, spot_[1] + 2.6, spot_[1] + 4.5, spot_[1] + 6.5], np.r_[size, .85, .62, 1.05, .8], np.r_[shows, True, True, True, True]
+    ok = shows & (trail(x, y) > 3.2) & (size > .22) & ~((np.abs(x - 2) < 5) & (y < 26))
     plant("firs in the fog", far, x[ok], y[ok], size[ok], needle, .03, .008, .1)
 
-    # ---- the mountain: its outline is the painted one
-    out_u = [-1.6, -.9, -.3, 0, .10, .19, .265, .31, .335, .355, .375, .40, .415, .44, .50, .55, .60, .66, .72, .775, .82, .87, .92, .96, 1.05, 1.3, 1.9, 2.6]
-    out_w = [.50, .47, .56, .555, .535, .510, .440, .410, .375, .345, .312, .290, .287, .302, .325, .330, .345, .358, .345, .335, .360, .388, .415, .430, .47, .44, .50, .52]
+    # ---- the buck of Hinds' Feet on High Places, standing off the trail in the fog
+    base = np.array([*spot_, float(ground(*spot_)) - .02])
+    head_ = math.radians(72)
+    turn_ = np.array([[math.cos(head_), -math.sin(head_), 0], [math.sin(head_), math.cos(head_), 0], [0, 0, 1]])
+    buck = D.Deer()
+    coat = D.Coat(buck, 35000)
+    hide = air.through(K.leafy("hide", 0, .7, 0))
+    body = K.mesh("buck", buck.v @ turn_.T + base, buck.f, buck.color * .8, hide, True)
+    fur = K.hair("fur", coat.at(buck.v) @ turn_.T + base, coat.color, .0016, air.through(K.leafy("coat", .22, .5, 0)))
+
+    # ---- the mountain: a broad summit that the painting hides. Bjorn drew the true outline, 29 December 2026; FOG_LINE gives the painted shape
+    out_u = [-1.6, -.9, -.3, 0, .10, .19, .265, .31, .35, .388, .43, .481, .506, .536, .575, .616, .633, .67, .705, .72, .78, .82, .87, .92, .96, 1.05, 1.3, 1.9, 2.6]
+    out_w = [.50, .47, .56, .555, .535, .510, .440, .405, .350, .287, .262, .235, .207, .181, .176, .176, .190, .210, .230, .255, .310, .355, .388, .415, .430, .47, .44, .50, .52]
     az, rr = np.meshgrid(np.linspace(-1.6, 2.6, 640), np.linspace(0, 1.35, 260), indexing="ij")
     line = np.interp(az, out_u, out_w)
     a, b = (2 * az - 1) * HALF * ASPECT, (1 - 2 * line) * HALF
@@ -516,7 +636,7 @@ def build(look):
     q = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4)
     rockm, treem = air.mountain("mountain rock"), air.mountain("mountain trees")
     K.mesh("mountain", v, q, np.full((len(v), 3), (.38, .44, .48)), rockm, True)
-    n = 34000
+    n = 46000
     ai, ri = rng.uniform(60, 600, n), 258 * rng.random(n) ** 1.0 / 1.35 * 1.03
     i0, j0 = ai.astype(int), ri.astype(int)
     p = np.stack([X[i0, j0] + rng.uniform(-3, 3, n), Y[i0, j0], Z[i0, j0]], -1)
@@ -524,9 +644,11 @@ def build(look):
     thick = _fbm(p[:, 0] / 60 + 11, p[:, 2] / 45 + 11, np.random.default_rng(3), 4)
     ok = (thick > -.42) & (rng.random(n) < few)
     p = p[ok]
+    u_, w_ = canvas(p[:, 0], p[:, 1], p[:, 2])
+    p = p[w_ > np.interp(u_, *np.array(FOG_LINE).T) - .30]                     # none where the cloud is always thick
     small = [tint(P.fir(260 + k, 6, .15, ragged=.2, dense=.75, needle=2.6), (.45, .75, 1.15), .8) for k in range(4)]
     protos = [K.mesh("p", *m, treem, link=False) for m in small]
-    K.instances("forest", protos, p - (0, 0, 1), np.c_[rng.normal(0, .03, (len(p), 2)), rng.uniform(0, 6.283, len(p))], rng.uniform(1.5, 3.6, len(p)), rng.integers(0, 4, len(p)))
+    K.instances("forest", protos, p - (0, 0, 1), np.c_[rng.normal(0, .03, (len(p), 2)), rng.uniform(0, 6.283, len(p))], rng.uniform(1.1, 2.7, len(p)), rng.integers(0, 4, len(p)))
 
     # ---- light: white fog all round, a soft sun behind it, and the light that goes ahead on the trail
     w_ = s.world.node_tree
@@ -559,16 +681,51 @@ def build(look):
     G = lambda x, y, h: (x, y, float(ground(x, y)) + h)  # noqa: E731
     on = lambda y: float(np.interp(y, TRAIL[::-1, 1][TRAIL[::-1, 1] > 2.6], TRAIL[::-1, 0][TRAIL[::-1, 1] > 2.6]))  # noqa: E731   the trail's middle
     straight = lambda k: tuple(EYE + ray(.5, .5) * k)  # noqa: E731
-    place = Keys([(0, G(-.42, 2.25, .17)), (t_up + .3, G(-.34, 2.15, .20)), (t_up + 2.6, G(-.14, 1.05, .85)), (t_paint, tuple(EYE)), (t_walk, tuple(EYE)),
+    # ---- the small life in the opening
+    from mathutils.bvhtree import BVHTree
+    slab = bpy.data.objects["granite 82"]
+    bpy.context.view_layer.update()
+    hit = BVHTree.FromPolygons([slab.matrix_world @ v.co for v in slab.data.vertices], [tuple(f.vertices) for f in slab.data.polygons])
+
+    def top(x, y):
+        h = hit.ray_cast((x, y, 5.), (0, 0, -1.))[0]
+        return max(h.z if h else -9., float(surface(np.array([x]), np.array([y]))[0][0]))
+    def drawn(x, y):
+        """Height of the hill mesh itself, between its points."""
+        a, b = (x + 7) / 14 * 469, (y + 2) / 16 * 539
+        i, j = int(a), int(b)
+        px, py = np.array([i, i + 1, i, i + 1]) * 14 / 469 - 7, np.array([j, j, j + 1, j + 1]) * 16 / 539 - 2
+        z = surface(px, py)[0]
+        return float((z[0] * (1 - a % 1) + z[1] * (a % 1)) * (1 - b % 1) + (z[2] * (1 - a % 1) + z[3] * (a % 1)) * (b % 1))
+    dawn = t_up + .7
+    seat = (-.315, 3.505)
+    seat = (*seat, top(*seat))
+    if CRITTER == "butterfly":
+        G2 = lambda x, y, h: (x, y, float(ground(x, y)) + h)  # noqa: E731
+        live = critters.butterfly(air, seat, [(t_up + 3.2, (seat[0] + .02, seat[1] + .10, seat[2] + .13)), (t_up + 4.0, G2(-.12, 4.3, .62)), (t_up + 5.0, G2(.30, 5.6, 1.05)),
+                                              (t_up + 6.2, G2(.62, 7.2, 1.15)), (t_up + 7.6, G2(1.0, 9.0, 1.45)), (t_up + 10., G2(1.5, 13.5, 3.2)), (t_up + 14., G2(2.2, 24., 6.5))], (dawn, t_up + 2.75))
+    elif CRITTER == "ant":
+        rail = Keys([(q, tuple(p_)) for q, p_ in zip((0., .07, .15, .24, .34), ANT_WAY)] + [(.6, (-.30, 3.47))])
+        live = critters.ant(air, rail, drawn)
+    else:
+        live = critters.snail(air, (seat[0], seat[1], seat[2] - .0008), math.radians(-68), (dawn,))
+    # the lens starts close to it, a little above, and looks past it into the fog
+    sub, near_, above = {"butterfly": ((seat[0], seat[1], seat[2] + .030), .33, 13.), "snail": ((seat[0], seat[1], seat[2] + .020), .235, 11.),
+                         "ant": ((-.468, 3.080, float(surface(np.array([-.468]), np.array([3.080]))[0][0]) + .010), .165, 22.)}[CRITTER]
+    sub, tip_ = np.array(sub), math.radians(above)
+    start_ = sub + near_ * np.array([-.10 * math.cos(tip_), -math.cos(tip_), math.sin(tip_)])
+    aim_ = sub + (.0, .0, near_ * .085)
+
+    place = Keys([(0, tuple(start_)), (t_up + 2.1, tuple(start_ + (.004, -.020, .006))), (t_up + 4.3, G(-.20, 1.55, .78)), (t_paint, tuple(EYE)), (t_walk, tuple(EYE)),
                   (end, tuple(EYE))])
     a1, a2 = where(.50, .80), where(.56, .72)
-    see = Keys([(0, tuple(a1 + (.05, 0, .02))), (t_up + .4, tuple(a1 + (.1, .1, .05))), (t_up + 2.6, tuple(a2 + (0, 0, .25))), (t_paint, straight(9)), (end, straight(9))])
-    lens = Keys([(0, 50.), (t_up + .4, 48.), (t_paint, LENS), (end, LENS)])
-    stop = Keys([(0, 5.6), (t_up + .4, 5.6), (t_paint, 11.), (end, 11.)])
-    fog = Keys([(0, .30), (t_up, .24), (t_up + 2.5, .13), (t_paint - .6, .030), (t_paint + 1.5, .0065), (t_rest, .0055), (end, .0048)])
-    cloud = Keys([(0, .60), (t_paint - 2.2, .50), (t_paint + 1.2, -.085), (t_walk + 1, -.085), (t_rest + 1, -.09), (end, -.10)])
+    see = Keys([(0, tuple(aim_)), (t_up + 2.1, tuple(aim_)), (t_up + 4.5, tuple(a2 + (0, 0, .25))), (t_paint, straight(9)), (end, straight(9))])
+    lens = Keys([(0, 50.), (t_up + 2.1, 50.), (t_paint, LENS), (end, LENS)])
+    stop = Keys([(0, 9.), (t_up + 2.1, 9.), (t_paint, 11.), (end, 11.)])
+    fog = Keys([(0, .30), (t_up + .5, .25), (t_up + 4.2, .13), (t_paint - .6, .030), (t_paint + 1.5, .0065), (t_rest, .0055), (end, .0048)])
+    cloud = Keys([(0, .60), (t_paint - 2.6, .50), (t_paint + 1.2, -.085), (t_walk + 1, -.085), (t_rest + 1, -.09), (end, -.10)])
     glow = Keys([(0, 0.), (t_walk + 5, .0), (t_rest + 1.5, .75), (end, .95)])
-    lead = Keys([(0, 3.0), (t_up + 1., 4.0), (t_paint, 5.4), (t_walk + .6, 6.0), (t_walk + 5.5, 8.8), (t_rest - 1., 13.), (t_rest + 3.5, 22.), (end, 25.)])      # metres up the hill
+    lead = Keys([(0, 3.0), (t_up + 2., 3.9), (t_paint, 5.4), (t_walk + .6, 6.0), (t_walk + 5.5, 8.8), (t_rest - 1., 13.), (t_rest + 3.5, 22.), (end, 25.)])      # metres up the hill
     warmth = Keys([(0, 0.), (t_up + .2, 0.), (t_up + 2.2, 1.), (end, 1.)])
 
     # ---- the walk. Everything a body does is driven by metres walked, not by seconds, so the feet never slide
@@ -607,6 +764,7 @@ def build(look):
         return p, p + 9 * np.array([math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e)]), roll
 
     def pose(t):
+        live(t)
         for o, rot, x, y, stir, ph in wild:
             gust = .55 + .45 * math.sin(.55 * t + .6)
             wave = np.sin(1.7 * t - .55 * x - .20 * y) + .45 * np.sin(4.1 * t - 1.1 * x + ph) + .16 * np.sin(7.7 * t + 2 * ph)
@@ -623,6 +781,16 @@ def build(look):
             k.default_value = -fog(t)
         for shift, churn, thick_ in air.hill:
             shift.default_value, churn.default_value, thick_.default_value = (-5.5 * t, 0, -1.6 * t), .022 * t, cloud(t)
+        for v_, thick_ in air.veil:                                        # from the crest it thins, and the summit shows through
+            thin = ramp(t, t_rest - 4., t_rest + 3.)
+            v_.default_value = .5 * (1 - ramp(t, t_paint - 2.4, t_paint + 1.2)) - .030 * thin
+            thick_.default_value = 1 - .30 * thin
+        # the buck: he hears us come over the crest, and looks
+        turn = ramp(t, t_rest + .5, t_rest + 1.9)
+        flick = math.exp(-((t - t_rest - .3) / .15) ** 2) + .8 * math.exp(-((t - t_rest - 3.9) / .14) ** 2)
+        v = buck.pose(neck=.10 - .10 * (1 - turn), look=1.88 * turn, nod=.02, ears=(-.7 * flick, .10 * math.sin(1.3 * t)), breath=math.sin(1.7 * t))
+        K.move(body, v @ turn_.T + base)
+        K.comb(fur, coat.at(v) @ turn_.T + base)
         # light
         g = warmth(t)
         y = lead(t)
@@ -640,7 +808,7 @@ def build(look):
         if t > t_walk:
             p, q, roll = walker(t)
         scene.camera(tuple(p), tuple(q), lens(t), fstop=stop(t), roll=roll)
-        cam.data.dof.focus_distance = lerp(1.15, 9., ramp(t, t_up + .6, t_paint - .5))
+        cam.data.dof.focus_distance = lerp(float(np.linalg.norm(sub - p)), 9., ramp(t, t_up + 2.6, t_paint - .5))
 
     return pose
 

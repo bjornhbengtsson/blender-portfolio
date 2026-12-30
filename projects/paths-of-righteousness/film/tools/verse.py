@@ -15,7 +15,7 @@ from grade import grade  # noqa: E402
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 FONTS = Path(__file__).resolve().parent / "titles" / "fonts"
-FROM, IN = 25.8, 1.6                                   # seconds: when it starts to appear, how long it takes
+FROM, IN = 27.8, 1.6                                   # seconds: when it starts to appear, how long it takes
 HEBREW = "נַפְשִׁי יְשׁוֹבֵב יַנְחֵנִי בְמַעְגְּלֵי־צֶדֶק לְמַעַן שְׁמוֹ"          # Psalm 23:3, Masoretic Text, accents left out
 ENGLISH = ["He restores my soul;", "He leads me in the paths of righteousness", "For His name's sake."]
 SOURCE = "Psalm 23:3  NKJV"
