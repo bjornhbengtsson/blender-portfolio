@@ -51,3 +51,7 @@ Bjorn likes the cut as it is, so this only sharpens it. No survey of people who 
 | 57% of Americans 16 and over watched wildlife in 2022; 6% hunted | [US Fish and Wildlife Service](https://www.fws.gov/press-release/2023-10/americans-spent-394b-hunting-fishing-and-wildlife-associated-activities-22) | The deer opens the video |
 | 95% of collectors call a listed price important when buying art online (collectors, not print buyers) | [Artsy, 2024](https://pages.artsy.net/rs/609-FDY-207/images/Collector%20Insights%20Report%202024.pdf?version=0) | "From $35" is on screen |
 | Links in a Short's description and comments cannot be clicked | [YouTube Help](https://support.google.com/youtube/answer/13748639) | The web address stays on screen to the end |
+
+## Music
+
+Bjorn chose the hymn version on 30 December 2026: `sound/score_hymn.py`, on the video as `renders/final-hymn.mp4`. The first score (`score.py`) and an original worship-style tune (`score_psalm.py`) are kept.

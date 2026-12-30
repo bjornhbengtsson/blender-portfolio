@@ -62,6 +62,7 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - Do not end the first half on the home chord with everything playing. It sounds like the film is over. Land the melody over a different chord, stop the theme one note short, and bring the home chord in the next scene.
 - A sound that worked in an earlier film must be played the way that film played it. The same recordings with an added filter and an air sound before them were not "the same sound".
 - To hold a shot longer after the sound is finished, slow it by a whole bar of the music and move the soundtrack by the same bar, then write new music for the gap. Measure the new picture against the old at three places: a slowed clip came out six frames short the first time.
+- Measure a vibrato note's tuning by its average pitch, weighted by loudness (Hilbert transform), not by the tallest spectrum peak. The peak called a flute note 17 cents flat when it was 3, and the "fix" made it sharp (Hinds' Feet print video).
 
 ## Publishing
 
