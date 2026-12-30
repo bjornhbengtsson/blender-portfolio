@@ -1,4 +1,7 @@
 {
   "title": "There Is a River",
-  "status": "in-progress"
+  "status": "finished",
+  "loop": "loop.webp",
+  "order": 12,
+  "video": "https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/there-is-a-river/final.mp4"
 }

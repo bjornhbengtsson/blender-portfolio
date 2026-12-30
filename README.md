@@ -6,6 +6,12 @@ Blender work by Bjorn Bengtsson: rendered films, visuals and tools.
 
 <!-- projects:start -->
 
+<h3 align="center">There Is a River</h3>
+
+<p align="center"><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/there-is-a-river/final.mp4"><img src="projects/there-is-a-river/loop.webp" width="100%" alt="There Is a River"></a><br><sub><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/there-is-a-river/final.mp4">Watch the full film</a></sub></p>
+
+<br>
+
 <h3 align="center">Hinds&#x27; Feet on High Places, the Print</h3>
 
 <p align="center"><a href="https://youtube.com/shorts/zL4ALT95or0"><img src="projects/hinds-feet-on-high-places-the-print/loop.webp" width="100%" alt="Hinds&#x27; Feet on High Places, the Print"></a><br><sub><a href="https://youtube.com/shorts/zL4ALT95or0">Watch the full film</a></sub></p>
