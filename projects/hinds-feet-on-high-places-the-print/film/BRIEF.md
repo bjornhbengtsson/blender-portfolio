@@ -15,11 +15,12 @@ Status: plan approved by Bjorn, 30 December 2026. Close-up photos still to come.
 | # | Seconds | Picture | Words |
 |---|---|---|---|
 | 1 | 0 to 3.5 | The hillside with the deer small in it, there to be found (Bjorn's change) | Can you see him? |
-| 2 | 3.5 to 7 | The camera goes to him, looking straight at you | none |
-| 3 | 7 to 12 | Bjorn's own close-ups in raking light: flowers, a rock, the signature | Painted by hand, oil on canvas |
-| 4 | 12 to 19 | Back to the whole painting | the verse, Psalm 18:33 NKJV |
-| 5 | 19 to 25.3 | It becomes the print on a sunlit wall, with moving leaf shadows | Art print on thick matte paper / 12 x 16 or 18 x 24 in, from $35 |
-| 6 | 25.3 to 30 | The print at rest | title, bjornbengtsson.com |
+| 2 | 3.5 to 7 | The camera goes to him, sharp to the canvas weave: Bjorn's close-ups are laid into the main photo | none |
+| 3 | 7 to 16 | Bjorn at work, from a phone clip at half speed: mixing the green, the brush by the deer, the brush in the leaves | Painted by hand, oil on canvas |
+| 4 | 16 to 25 | Details, 3 seconds each: flowers, treetop, signature | none |
+| 5 | 25 to 32 | Out of the flowers to the whole painting | the verse, Psalm 18:33 NKJV |
+| 6 | 32 to 38.6 | It becomes the print on a sunlit wall, with moving leaf shadows | Art print on thick matte paper / 12 x 16 or 18 x 24 in, from $35 |
+| 7 | 38.6 to 43 | The print at rest | title, bjornbengtsson.com |
 
 ## Text on screen
 
