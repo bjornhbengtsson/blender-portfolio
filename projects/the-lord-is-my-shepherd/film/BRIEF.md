@@ -111,3 +111,39 @@ Plants seen in the painting: long golden grass, russet low shrubs by his feet an
 - `flockfit.py`: each sheep has a box measured on the canvas; the hill and lens give its place and size. John is the one looking at the Shepherd.
 - Hillside, sun, cliff and the blue rock moved to match. These changes are switched on by FINAL=1, so the approved walking shot is untouched.
 - Open: the walking clothes must settle into this drape as he stops, and the two hillsides must become one.
+
+## Final frame, new version (27 Dec 2026, evening)
+
+- Bjorn on the traced version: "I don't really like the painting version of the animation, it feels forced." Dropped. Then, on the pose: "does not look natural."
+- New approach: the frame grows out of the walking shot. Real simulated cloth, no tracing (`last3.py`, `rest.py`, `rest_sim.py`).
+- Pose: weight on the staff-side leg, other knee soft, head bent to John, left hand open under John's muzzle. The rest of the twelve gather close; the lamb is by the anemones.
+- Waiting for Bjorn. Not pushed.
+
+## First full animation (28 Dec 2026)
+
+- Bjorn: "Go for a full animation, make the scene as you like, inspired by my earlier ideas."
+- One unbroken shot, 22 s, 1280x720, no sound: hem and Hebrew (0-3), he steps off and the hillside opens (3-8), John wakes, watches and rises (6-11), John follows and the hand opens (11-15), muzzle in his palm, then the Shepherd lifts his head to the horizon (15-22).
+- `act.py` his performance, `act_sim.py`/`act_simb.py` cloth, `take.py` the shot, `interp.py` the in-between frames. 236 of 526 frames are rendered at 960x540, every one from 3.4 to 7.1 s; the rest are filled in from their neighbours.
+- For the hem close-up the cloak hangs in its standing drape so the words stay legible, then joins the simulated cloth.
+- Waiting for Bjorn. Not pushed.
+
+## New storyboard: A morning with him (28 Dec 2026)
+
+- Bjorn on the first full animation: does not like its story, camera or feeling. Keep the Hebrew hem, the walk in the grass, the sunrise and hillside. Still one shot. Chose "A morning with him": quiet nature first, then he rises and the flock follows.
+- Six stills (`board2.py`, `board2_sets.py`): before sunrise, a caterpillar; the lamb asleep; the hem beside it, he has kept watch all night; he rises as the sun breaks; he walks; high view, the flock follows him.
+- The light carries the story: blue hour to gold in one take. The camera travels from the grass to the sky.
+- Fixed: the hillside mesh was a stale copy from the dropped painting version (bare lump by the rock).
+- Waiting for Bjorn before animating.
+
+## A morning with him: rough moving version (28 Dec)
+Sit, rise and walk in one performance with fresh cloth; 58 sheep that wake, get up and follow; one travelling camera; light from blue hour to gold; a lone bare tree on the far skyline that resembles a cross (Bjorn's idea). Rough: 3 to 6 frames a second, filled in between.
+
+Second rough (29 Dec), after Bjorn's notes: he stands from the start, looks down at the lamb, lifts his head to the light and walks; the caterpillar really crawls (stretch, grip, hump); the open slope is planted with grass, poppies, daisies, burnet, thistle, low bushes and an oak; wind in the grass; the lamb's eye closes properly; 29 s.
+
+Third rough (29 Dec), after Bjorn's notes: caterpillar shot shortened (27 s in all); every sheep, bush and rock, his robe and his staff now have a real footprint and are checked frame by frame so nothing passes through anything; an open lane behind him so his walk shows; the sun through the cloak is a soft warmth instead of an orange patch.
+
+Full-size film (30 Dec): 1280x720, 27 s, every second frame rendered plus every frame where the camera moves fastest near things; the rest filled in. Finer steps for the sheep waking, rising and walking; the lamb's eyelid; a weathered rock in place of the waxy one. Sound (sound.py): wind, grass, crickets, birds, bleats, his footsteps on their real beats. No music.
+
+Birds (30 Dec), after Bjorn's note: the frozen storks and midges were lifted out of the finished frames and living ones flown through (birds.py): nine storks that beat and glide past the sun, midges that drift. He likes the picture and the sound.
+
+Correction (30 Dec): Bjorn preferred the version before, so the new flock and drifting midges were dropped (birds.py). The original nine birds fly where they already were, behind his head and staff (birds2.py). The bugs stay as they were.

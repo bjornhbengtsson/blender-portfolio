@@ -29,7 +29,12 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - Fog without a volume: mix each surface toward the sky's colour by its distance from the camera, for camera rays only. It has no noise, and cloud can be cut to a line drawn on the canvas (`Air` in the Paths of Righteousness film's `scene/film.py`, on its branch).
 - A walking camera feels real when bob, sway and roll follow metres walked, at about 0.9 m/s and 1.7 steps a second, and the eyes drop to the ground before they lift (`walker` in the same file). The first try covered the ground in half the time and felt like a jog.
 - Seat plants and stones on the ground as it is drawn, with its wear and bumps, not on the smooth hill below it. Up close, grass hovered (same film).
+- Plants that grow close to the lens: scaling a finished plant looks fake. Run the plant's own recipe again and remember where each leaf is attached, so stems rise, leaves unfold and petals open (`Record` in `projects/hinds-feet-on-high-places-behind-the-scenes/film/scene/grow.py`).
+- To go close on a painting and stay sharp, lay close-up photos into the photo of the whole: `scene/blend.py` in the Hinds' Feet print video finds each one's place by its brushwork, takes its broad colour from the main photo and feathers its edges. Turn phone photos upright first (`ImageOps.exif_transpose`); sideways ones cannot match.
+- A shaky 30 fps phone clip looks calm at half speed with ffmpeg `minterpolate` to 60: only every second frame is invented, and hands and brush stayed clean (same video, command at the top of `scene/cut.py`).
 
+- Crowds: space animals by their real outlines (four discs from nose to rump worked), not as points, and print the smallest gap for every frame. Points let a sheep walk through the Shepherd (`film/morning/figure/flow4.py`).
+- Objects shared between shots keep still ones too: birds and insects left unposed read as frozen. List everything that hangs in the air at the motion test (The LORD is my Shepherd).
 ## Rendering
 
 - Stars for a moving camera: render with `film_transparent`, save the camera matrix per frame, and draw them in 2D behind the picture at real depths. They stay sharp, survive the denoiser and can change without a rerender (SquidSat bus short).
@@ -40,6 +45,9 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - Grease Pencil lines did not show in a final render through `bpy` 5.3.1. Use Freestyle, or the Line Art modifier exported to SVG.
 - Glowing see-through shells: turn off their shadow, diffuse and glossy visibility. An x-ray frame of the Mahony short went from 33-44 s to about 18 s on two CPU cores.
 - An emission shader anywhere in a material makes Cycles treat every triangle that uses it as a lamp. Setting `material.cycles.emission_sampling = "NONE"` on glow that only the camera sees took rough frames from 25 s to 10 s (Paths of Righteousness).
+- A finished 720p film can come out of a cloud chat overnight: 4 samples with one bounce and the denoiser looked nearly the same as 16 with three, at a quarter of the time. Draw every frame where the camera walks or something flies, every second or third where little moves, and fill those with optical flow. 553 frames made 32 s at 24 fps in under 5 hours (Paths of Righteousness).
+- Render a long film in short runs that skip finished frames (`projects/hinds-feet-on-high-places-behind-the-scenes/film/final.sh`), then open every frame with `python toolkit/library/flightkit/frames.py FOLDER FIRST-LAST`. A USB drive dropped out for a second in the middle of a 10 hour render and Windows lost some writes; the check showed nothing was damaged (Hinds' Feet, Behind the Scenes).
+- On an 8 GB card two rough renders at once fit and three ran out of memory. At full quality run one (same film).
 
 ## Sound
 
@@ -56,7 +64,13 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - Do not end the first half on the home chord with everything playing. It sounds like the film is over. Land the melody over a different chord, stop the theme one note short, and bring the home chord in the next scene.
 - A sound that worked in an earlier film must be played the way that film played it. The same recordings with an added filter and an air sound before them were not "the same sound".
 - To hold a shot longer after the sound is finished, slow it by a whole bar of the music and move the soundtrack by the same bar, then write new music for the gap. Measure the new picture against the old at three places: a slowed clip came out six frames short the first time.
+- Measure a vibrato note's tuning by its average pitch, weighted by loudness (Hilbert transform), not by the tallest spectrum peak. The peak called a flute note 17 cents flat when it was 3, and the "fix" made it sharp (Hinds' Feet print video).
 
+- On the cloud workspace, bake posed animals once into a `.blend` library per animal and load only the poses a frame needs. Twelve sheep held live used over 15 GB (`film/morning/figure/ewe_poses.py`).
+- Turn off `use_global_undo` in scripts that render many frames, and restart the process every few frames: memory still grows after each render with `bpy` 5.3.1.
+- `os.fork()` per frame saves memory but leaves Cycles on one core, and hung at 1280x720. Restart the process instead.
+- Rendering every second frame and filling the rest with optical flow held up for slow walking, but tore where a near object leaves the frame. Render every frame there (`film/morning/figure/assemble.py`).
+- Small things against sky can be fixed without a new render: save the camera per frame, paint the old ones out, draw the new ones in (`film/morning/figure/birds2.py`).
 ## Publishing
 
 - A vertical film is far too tall at full page width. The Mahony short's loop is three moments side by side.

@@ -17,6 +17,8 @@ How to make an engineering film from real CAD, one approval at a time.
 
 Don't start a stage until the one before it is approved. If a later stage breaks something, go back to the cheapest stage that can fix it.
 
+A video about how a finished film was made follows [the behind the scenes workflow](BEHIND_THE_SCENES_WORKFLOW.md).
+
 ## 1. Brief
 
 Write down:
@@ -128,5 +130,8 @@ Add a line after each film: what took longest, what was redone, and which stage 
 - SquidSat Mission (sound, second review): every effect had been synthesised from nothing although the Squid Debugger film already had latches, part landings and trace sounds Bjorn liked. They were swapped in afterwards. Open the last film's sound script before making a single sound.
 - Hinds' Feet on High Places (render): moving the tail also dragged a hind leg, seen only after the final render, so 111 frames were redone. At the stills stage, look at one frame of every small move (tail, ear, blink) beside the same frame without it.
 - Hinds' Feet on High Places (sound): the score swelled to a big finish and Bjorn wanted none; softening it was not enough and the last 7 seconds were rewritten. Before composing, ask where the music should peak, or whether it should. In this film the high point is the deer reaching the height, and the end is rest.
+- Hinds' Feet on High Places, Behind the Scenes: the world growing was first shown from far away, and Bjorn wanted to be down in it, so three motion tests were made. The black backdrop became the film's sky after all of them. Show close shots and the backdrop at the look test. The score, built from the last film's and timed to the approved picture, passed first time.
 - SquidSat bus short: the speed of the current was redone twice, and each time meant a new 25 minute motion pass. Settle speeds on a 3 second clip of one shot before the full motion test. Making the film an exact number of music bars let it loop and put the plugs on the beat.
 - Paths of Righteousness: the mountain was built from the painted outline, but that was the fog's edge and not the ridge; Bjorn had to draw the real one. Before building a painting, ask what is hidden in it and what its shapes really are. The walk was also too fast in the first cut, which a 3 second clip would have shown.
+- Hinds' Feet, The Print (product video): it grew from 24 to 43 seconds because the words, then the shots of Bjorn painting, went by too fast. Give words at least 3 seconds fully on screen and each close-up 3 seconds from the first cut. Ask for close-up photos and a phone clip of the artist at work in the brief; both arrived after the first cut and became the best part. Print the price only after opening the shop page the same day. The music was made three times: when a song is named as the feel, ask whether an old hymn on the same scripture would do, since its tune is free to use.
+- The LORD is my Shepherd: copying the painting's composition felt forced, and a sit-and-rise was built, simulated and then cut. Ask what the film should feel like before matching a picture, and approve the performance in clay before any cloth. The flock walked through him in a rough because sheep were spaced as points; give everything an outline before the first motion test.

@@ -41,6 +41,10 @@ Run `film/scene/film.py` with `blender -b -P film.py -- STAGE`, or `python film.
 
 Before any render of more than a few minutes, time one real frame and run `python projects/render.py decide`. It weighs the cloud chat (what Bjorn has on his phone) against his PC. Tell him the answer and the reason in one line, then go ahead; his choice wins. For the PC, `render.py handoff` prepares it: the film goes on its own branch, with a message for him to paste. The method and the weights are in [guides/where-to-render.md](guides/where-to-render.md).
 
+## Making-of videos
+
+When Bjorn asks for a behind the scenes, how it was made or inspiration video about a film, follow [BEHIND_THE_SCENES_WORKFLOW.md](BEHIND_THE_SCENES_WORKFLOW.md), read [its log](studio/BEHIND_THE_SCENES_LOG.md) first, and keep that video's entry current as you work.
+
 ## Behind the scenes
 
 - [studio/REFERENCES.md](studio/REFERENCES.md): when Bjorn gives a reference, log it under the project with what he likes about it.

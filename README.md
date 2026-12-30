@@ -6,6 +6,30 @@ Blender work by Bjorn Bengtsson: rendered films, visuals and tools.
 
 <!-- projects:start -->
 
+<h3 align="center">Hinds&#x27; Feet on High Places, the Print</h3>
+
+<p align="center"><a href="https://youtube.com/shorts/zL4ALT95or0"><img src="projects/hinds-feet-on-high-places-the-print/loop.webp" width="100%" alt="Hinds&#x27; Feet on High Places, the Print"></a><br><sub><a href="https://youtube.com/shorts/zL4ALT95or0">Watch the full film</a></sub></p>
+
+<br>
+
+<h3 align="center">Paths of Righteousness</h3>
+
+<p align="center"><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/paths-of-righteousness/final.mp4"><img src="projects/paths-of-righteousness/loop.webp" width="100%" alt="Paths of Righteousness"></a><br><sub><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/paths-of-righteousness/final.mp4">Watch the full film</a></sub></p>
+
+<br>
+
+<h3 align="center">The LORD is my Shepherd</h3>
+
+<p align="center"><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/the-lord-is-my-shepherd/final.mp4"><img src="projects/the-lord-is-my-shepherd/loop.webp" width="100%" alt="The LORD is my Shepherd"></a><br><sub><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/the-lord-is-my-shepherd/final.mp4">Watch the full film</a> · <a href="projects/the-lord-is-my-shepherd/stills.md">Stills</a></sub></p>
+
+<br>
+
+<h3 align="center">Hinds&#x27; Feet on High Places, Behind the Scenes</h3>
+
+<p align="center"><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/hinds-feet-on-high-places-behind-the-scenes/final.mp4"><img src="projects/hinds-feet-on-high-places-behind-the-scenes/loop.webp" width="100%" alt="Hinds&#x27; Feet on High Places, Behind the Scenes"></a><br><sub><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/hinds-feet-on-high-places-behind-the-scenes/final.mp4">Watch the full film</a></sub></p>
+
+<br>
+
 <h3 align="center">Hinds&#x27; Feet on High Places</h3>
 
 <p align="center"><a href="https://youtube.com/shorts/dNuJKTEq8tg"><img src="projects/deer-at-first-light/loop.webp" width="100%" alt="Hinds&#x27; Feet on High Places"></a><br><sub><a href="https://youtube.com/shorts/dNuJKTEq8tg">Watch the full film</a></sub></p>
@@ -27,12 +51,6 @@ Blender work by Bjorn Bengtsson: rendered films, visuals and tools.
 <h3 align="center">Isaiah 9:2, A Great Light</h3>
 
 <p align="center"><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/isaiah-9-2-a-great-light/final.mp4"><img src="projects/isaiah-9-2-a-great-light/loop.webp" width="100%" alt="Isaiah 9:2, A Great Light"></a><br><sub><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/isaiah-9-2-a-great-light/final.mp4">Watch the full film</a></sub></p>
-
-<br>
-
-<h3 align="center">The LORD is my Shepherd</h3>
-
-<p align="center"><a href="projects/the-lord-is-my-shepherd/stills.md"><img src="projects/the-lord-is-my-shepherd/hero.jpg" width="100%" alt="The LORD is my Shepherd"></a><br><sub><a href="projects/the-lord-is-my-shepherd/stills.md">Stills</a></sub></p>
 
 <br>
 
