@@ -6,6 +6,12 @@ Blender work by Bjorn Bengtsson: rendered films, visuals and tools.
 
 <!-- projects:start -->
 
+<h3 align="center">Hinds&#x27; Feet on High Places, the Print</h3>
+
+<p align="center"><img src="projects/hinds-feet-on-high-places-the-print/loop.webp" width="100%" alt="Hinds&#x27; Feet on High Places, the Print"></p>
+
+<br>
+
 <h3 align="center">Paths of Righteousness</h3>
 
 <p align="center"><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/paths-of-righteousness/final.mp4"><img src="projects/paths-of-righteousness/loop.webp" width="100%" alt="Paths of Righteousness"></a><br><sub><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/paths-of-righteousness/final.mp4">Watch the full film</a></sub></p>
