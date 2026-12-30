@@ -26,6 +26,9 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - Marching-cubes shells can come out facing inward. Shading looks normal, but hair grown on them vanishes inside. Check the sign of the volume (same film).
 - When light runs on several boards and cables, give it one speed and one spacing in mm. Tuned one by one they looked hurried and mismatched (SquidSat bus short).
 - Titles can use the board's own lettering. Altium's default silkscreen font is pen strokes on a grid with capitals 6 units high, and the Gerbers hold every stroke, so letters can be read back exactly and drawn over the finished frames with no rerender (SquidSat bus short).
+- Fog without a volume: mix each surface toward the sky's colour by its distance from the camera, for camera rays only. It has no noise, and cloud can be cut to a line drawn on the canvas (`Air` in the Paths of Righteousness film's `scene/film.py`, on its branch).
+- A walking camera feels real when bob, sway and roll follow metres walked, at about 0.9 m/s and 1.7 steps a second, and the eyes drop to the ground before they lift (`walker` in the same file). The first try covered the ground in half the time and felt like a jog.
+- Seat plants and stones on the ground as it is drawn, with its wear and bumps, not on the smooth hill below it. Up close, grass hovered (same film).
 
 ## Rendering
 
@@ -36,6 +39,7 @@ Rules for this file: one line each, only things that happened, say where. If a l
 - The built-in smoke and liquid solver aborts in the `bpy` module on 5.3.1. Use the desktop app, or the small solver in [example 11](guides/examples/11_smoke_test_stand.py).
 - Grease Pencil lines did not show in a final render through `bpy` 5.3.1. Use Freestyle, or the Line Art modifier exported to SVG.
 - Glowing see-through shells: turn off their shadow, diffuse and glossy visibility. An x-ray frame of the Mahony short went from 33-44 s to about 18 s on two CPU cores.
+- An emission shader anywhere in a material makes Cycles treat every triangle that uses it as a lamp. Setting `material.cycles.emission_sampling = "NONE"` on glow that only the camera sees took rough frames from 25 s to 10 s (Paths of Righteousness).
 
 ## Sound
 
