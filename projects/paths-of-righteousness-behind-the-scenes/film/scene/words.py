@@ -19,7 +19,6 @@ from grade import grade  # noqa: E402
 
 FONT = FILM / "tools" / "titles" / "fonts" / "EBGaramond-Latin.ttf"
 LIGHT, DARK, BLACK, FOG = (250, 236, 210), (38, 50, 62), (9, 8, 7), (236, 234, 228)
-ASPECT = 1918 / 2560
 T = json.loads((FILM / "track.json").read_text(encoding="utf-8"))
 B = {k: a for k, (a, _) in T["beats"].items()}
 END = T["seconds"]
@@ -33,10 +32,6 @@ WORDS = [
     (d + 3.4, d + 8.7, .062, 60, "dark", ["He leads me in the", "paths of righteousness"]),
     (h + 1.4, END + 9, .085, 64, "dark", ["For His name’s sake.", "small:Psalm 23:3  NKJV", "small:", "small:Bjorn Bengtsson  ·  bjornbengtsson.com"]),
 ]
-# the true outline of the mountain, across and down on the canvas, as Bjorn drew it over the painting on 29 December 2026
-RIDGE = list(zip([.235, .265, .31, .35, .388, .43, .481, .506, .536, .575, .616, .633, .67, .705, .72, .78, .82, .87, .92, .96],
-                 [.468, .440, .405, .350, .287, .262, .235, .207, .181, .176, .176, .190, .210, .230, .255, .310, .355, .388, .415, .430]))
-
 
 def s_(x):
     x = min(max(x, 0.), 1.)
@@ -66,7 +61,7 @@ def canvas_alpha(t):
     if t < m: return s_((t - p) / 1.2)
     if t < m + 2.4: return 1 - s_((t - m - .3) / 1.7)                      # turns into the world, exactly in line
     if t < o: return 0.
-    if t < d: return .97 * s_((t - o - 1.4) / 1.2) * (1 - s_((t - g - 1.9) / .8) * (1 - s_((t - g - 27.) / .8)))      # hangs where it was painted, except close up
+    if t < d: return .97 * s_((t - o - 1.4) / 1.2) * (1 - s_((t - g - 1.9) / .8) * (1 - s_((t - g - 30.) / .8)))      # hangs where it was painted, except close up
     return 0.
 
 
@@ -94,23 +89,6 @@ def paste_canvas(im, corners, alpha, edge):
     return Image.composite(pic, im, mask.point(lambda v: round(v * alpha)))
 
 
-def ridge(im, t):
-    """The line, drawn left to right while the fog lifts, gone before it returns."""
-    much, show = s_((t - m - 3.0) / 2.2), 1 - s_((t - m - 5.5) / .7)
-    if much <= 0 or show <= 0:
-        return im
-    w, h_ = im.size
-    k, H = 2, w / ASPECT
-    n = np.linspace(0, len(RIDGE) - 1, 300)
-    pts = np.stack([np.interp(n, range(len(RIDGE)), np.array(RIDGE)[:, i]) for i in (0, 1)], 1)
-    for _ in range(90):                                                    # a drawn line has no corners
-        pts[1:-1] = (pts[:-2] + 2 * pts[1:-1] + pts[2:]) / 4
-    pts = [(k * u * w, k * ((h_ - H) / 2 + (v - .002) * H)) for u, v in pts[:max(int(much * 300), 2)]]
-    ink = Image.new("L", (k * w, k * h_), 0)
-    ImageDraw.Draw(ink).line(pts, fill=round(215 * show), width=round(k * w / 170), joint="curve")
-    return Image.composite(Image.new("RGB", im.size, (196, 44, 34)), im, ink.resize(im.size, Image.LANCZOS))
-
-
 def finish(im, t):
     im = grade(im)
     black = Image.new("RGB", im.size, BLACK)
@@ -121,7 +99,6 @@ def finish(im, t):
     a = canvas_alpha(t)
     if a > 0:
         im = paste_canvas(im, T["canvas"][min(round(t * T["fps"]), len(T["canvas"]) - 1)], a, float(t > o))
-    im = ridge(im, t)
     w, h_ = im.size
     for k, (x0, x1, at, size, ink_, lines) in enumerate(WORDS):
         show = s_((t - x0) / .8) * (1 - s_((t - x1 + .6) / .6))
@@ -145,7 +122,7 @@ if __name__ == "__main__":
         import shutil
         import subprocess
         what = sys.argv[1]
-        fps, size = {"motion": (12, (720, 1280)), "final": (T["fps"], (1080, 1920))}[what]
+        fps, size = {"motion": (8, (720, 1280)), "final": (T["fps"], (1080, 1920))}[what]
         out = FILM / "renders" / f"{what}-words.mp4"
         cmd = [shutil.which("ffmpeg") or r"D:\ffmpeg\ffmpeg-9.1-essentials_build\bin\ffmpeg.exe", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % size, "-r", str(fps), "-i", "-",
                "-c:v", "libx264", "-crf", "16", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)]

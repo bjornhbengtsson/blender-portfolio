@@ -23,12 +23,16 @@ Copy this for a new one:
 
 ## Paths of Righteousness, Behind the Scenes
 
-- **Status:** storyboard shown 30 December 2026, not yet approved
+- **Status:** storyboard approved 30 December 2026; motion test with sound shown the same day
 - **Film:** [scene](../projects/paths-of-righteousness/film)
 - **Brief:** [BRIEF.md](../projects/paths-of-righteousness-behind-the-scenes/film/BRIEF.md)
-- **Length and shape:** 79 seconds, 1080 x 1920
+- **Length and shape:** 82 seconds, 1080 x 1920
 - **Learned so far:** a film whose fog is worked out per surface needs no room lights for the outside view: the island hangs in the film's own white sky, and the mountain still wears its painted fog from any side.
 - **Growing trees hung with boughs:** when the ground sinks to bare earth, take the boughs away from the top down. Shrinking them all in place leaves a pole in the sky.
+- **Music:** a solo harp, quiet, over the film's own nature sounds. One string for each step of light. `film/sound/score.py`
+- **Bjorn changed:** no red line over the mountain; an ant carrying its leaf crosses the ground during the growing.
+- **Stepping back into the film's own scene:** swap the island for the full world only when the lens is at the painter's eye, and keep one clock for wind, cloud and lights across the swap. A puff of fog to hide it flashed instead, because the painted mountain has its own fog and stayed clear.
+- **Rough pass in the cloud:** 288 x 512 at 3 samples still costs about 10 seconds a frame, so 8 frames a second is the saving that counts. Blender and the sound script together run out of memory: do one, then the other.
 - **Close-ups in an upright frame:** bare ground fills the lower half unless the lens is within about a metre of the thing that forms.
 
 ## Hinds' Feet on High Places, Behind the Scenes

@@ -40,14 +40,14 @@ take = Take(FILM, fps=24, beats=[
          "Rests at the painter's eye", at=(.15, .58, .87)),
     Beat("out of the frame", 9, "We leave the picture. The hill is an island in the fog, cut to about the painter's view, with the mountain behind it",
          "Draws back from the canvas and climbs", at=(.34, .66, .97)),
-    Beat("the world grows", 28, "It sinks to bare earth. The tall fir rises, low firs spread, the trail is worn in and roots surface, the bank unfolds and turns gold, stones are cut, and the butterfly gets its wings",
-         "One flight, backwards down the trail from the crest, close to each thing as it forms. Then up and out with the butterfly", at=tuple(x / 28 for x in (1.2, 4.9, 6.8, 9.3, 12.4, 14.2, 16.4, 18.3, 19.7, 22.2, 24.3, 27.9))),
+    Beat("the world grows", 31, "It sinks to bare earth. The tall fir rises, low firs spread, the trail is worn in and roots surface, an ant crosses it with a bit of leaf, the bank unfolds and turns gold, stones are cut, and the butterfly gets its wings",
+         "One flight, backwards down the trail from the crest, close to each thing as it forms. Then up and out with the butterfly", at=tuple(x / 31 for x in (1.2, 4.9, 6.8, 9.3, 12.2, 14.9, 17.6, 19.4, 21.3, 22.7, 25.2, 27.3, 30.9))),
     Beat("he leads me", 9, "Steps of light go up the trail, one at a time. We come down behind them and follow", "From outside, down to standing height, then up to the crest", at=(.21, .47, .80)),
     Beat("for his name's sake", 10, "Over the crest: the way goes on through the fog, and the buck looks up. The verse", "The film's own last shot, at rest", at=(.80,)),
 ], events=[Event("light on the butterfly", "the low place", 3.4), Event("canvas dissolves", "what the fog hides", .2), Event("fog lifts", "what the fog hides", 2.0),
            Event("summit", "what the fog hides", 4.6), Event("fog returns", "what the fog hides", 5.9), Event("leaves the frame", "out of the frame", .6), Event("bare earth", "the world grows", 1.8),
-           Event("tall fir", "the world grows", 3.4), Event("low firs", "the world grows", 7.4), Event("trail and roots", "the world grows", 10), Event("the bank", "the world grows", 13),
-           Event("stones", "the world grows", 17.2), Event("butterfly", "the world grows", 21), Event("takes off", "the world grows", 24.6), Event("first step", "he leads me", .5),
+           Event("tall fir", "the world grows", 3.4), Event("low firs", "the world grows", 7.4), Event("trail and roots", "the world grows", 10), Event("the ant", "the world grows", 13.6), Event("the bank", "the world grows", 16.4),
+           Event("stones", "the world grows", 20.2), Event("butterfly", "the world grows", 24), Event("takes off", "the world grows", 27.6), Event("first step", "he leads me", .5),
            Event("crest", "he leads me", 8), Event("verse", "for his name's sake", 1.5)])
 S = {k: a for k, (a, _) in take.spans.items()}
 m_, a_, b_, c_, d_ = (S[k] for k in ("what the fog hides", "out of the frame", "the world grows", "he leads me", "for his name's sake"))
@@ -65,18 +65,45 @@ SEAT = np.array([-.315, 3.505, .26])
 OUT = Keys([(a_ + .5, EYE), (a_ + 3.0, (-.5, -2.2, 2.5)), (a_ + 5.8, (-3.0, -7.0, 6.0)), (b_, (-6.6, -11.8, 9.6))])
 OLOOK = Keys([(a_ + .5, AXIS), (a_ + 3.0, (0., 8., 2.2)), (a_ + 5.8, (0., 9., 2.2)), (b_, (-.1, 9., 2.8))])
 FLY = Keys([(0, (-6.6, -11.8, 9.6)), (1.8, (-4.8, -8.5, 7.8)), (3.8, on(.35, 5.4, 1.5)), (6.8, on(.30, 5.0, 1.0)), (8.4, on(1.05, 6.25, .52)), (9.8, on(1.0, 6.2, .42)),
-            (11.6, on(.12, 6.45, .34)), (13.0, on(.10, 6.05, .30)), (14.4, on(-.62, 4.68, .34)), (16.4, on(-.72, 4.50, .28)), (17.8, on(.52, 3.52, .32)), (19.6, on(.66, 3.42, .26)), (21.0, on(-.05, 3.05, .22)),
+            (11.6, on(.12, 6.45, .34)), (13.0, on(.10, 6.05, .30)), (14.4, on(-.62, 4.68, .34)), (16.0, on(-.70, 4.52, .28)), (18.2, on(.50, 3.54, .32)), (19.7, on(.62, 3.44, .26)), (21.0, on(-.05, 3.05, .22)),
             (22.2, tuple(SEAT + (-.055, -.185, .085))), (24.3, tuple(SEAT + (-.035, -.20, .080))), (25.6, (-.6, .6, 1.5)), (28., (-5.4, -10.8, 8.6))])
 SEE = Keys([(0, (-.1, 9., 2.8)), (1.8, (0., 9., 2.4)), (3.8, (1.7, 9.6, 1.2)), (6.8, (1.9, 9.8, 3.3)), (8.4, on(1.85, 7.5, .5)), (9.8, on(1.70, 7.3, .34)),
-            (11.6, on(.22, 7.35, .06)), (13.0, on(.24, 7.0, .05)), (14.4, on(-1.25, 5.3, .30)), (16.4, on(-1.45, 4.95, .34)), (17.8, on(.85, 4.3, .14)), (19.6, on(1.06, 4.15, .13)), (21.0, tuple(SEAT + (.12, .2, .02))),
+            (11.6, on(.22, 7.35, .06)), (13.0, on(.24, 7.0, .05)), (14.4, on(-1.25, 5.3, .30)), (16.0, on(-1.42, 4.98, .34)), (18.2, on(.88, 4.3, .14)), (19.7, on(1.04, 4.15, .13)), (21.0, tuple(SEAT + (.12, .2, .02))),
             (22.2, tuple(SEAT + (.0, .0, .022))), (24.3, tuple(SEAT + (.0, .0, .030))), (25.6, (.1, 6., 1.2)), (28., (-.1, 9., 2.6))])
 DOWN = Keys([(0, (-5.4, -10.8, 8.6)), (1.9, (-2.2, -5.5, 4.4)), (3.6, EYE)])
 DLOOK = Keys([(0, (-.1, 9., 2.6)), (1.9, (.1, 7., 1.0)), (3.6, on(.3, 6.8, .1))])
-BACK = c_ + 3.4                                        # here the rest of the film's world is behind the crest again
+BACK = c_ + 3.65                                       # here the rest of the film's world is behind the crest again
 
 
 def fly(x):
     return np.array(FLY(x)), np.array(SEE(x))
+
+
+def warp(x):
+    """The growing nearly holds its breath for three seconds while the ant goes by."""
+    u = min(max((x - 12.3) / 4.5, 0), 1)
+    return x - 3 * u * u * (3 - 2 * u)
+
+
+ANT = np.array([.02, 5.42])                            # where it is in the middle of its shot
+HEAD = np.array([-.96, -.28])                          # and which way it goes: toward the bank we look at next
+
+
+def ant_way(d):
+    p = ANT + HEAD * (d - .05) + np.array([.28, -.96]) * (.006 * math.sin(38 * d) + .003 * math.sin(90 * d + 1))
+    return float(p[0]), float(p[1])
+
+
+def shot(x):
+    """The flight in real seconds, with the ant's close-up let into it."""
+    p, q = fly(warp(x))
+    k = ramp(x, 12.3, 13.9) * (1 - ramp(x, 16.0, 18.3))
+    if k > 0:
+        a = ANT + HEAD * .0215 * .8 * (min(max(x, 13.2), 16.8) - 14.9)                    # keeps it company, a little slower
+        z = float(on(*a)[2]) - .004                                                       # the worn trail, not the hill under it
+        p1, q1 = np.array([a[0] - .034, a[1] - .088, z + .036]), np.array([a[0] - .002, a[1] + .01, z + .0125])
+        p, q = p * (1 - k) + p1 * k, q * (1 - k) + q1 * k
+    return p, q
 
 
 def view(t):
@@ -88,7 +115,7 @@ def view(t):
     if t < b_:
         return OUT(max(t, a_ + .5)), OLOOK(max(t, a_ + .5)), W.LENS
     if t < c_:
-        p, q = fly(t - b_)
+        p, q = shot(t - b_)
         return tuple(p), tuple(q), W.LENS
     return DOWN(t - c_), DLOOK(t - c_), W.LENS
 
@@ -136,7 +163,8 @@ class Slab:
         dark = (np.array([.045, .030, .015]) * (1 - duff) + np.array([.24, .115, .028]) * duff) * (1 + .7 * n2[:, None])
         self.done = np.clip(dirt * on_[:, None] + dark * (1 - on_[:, None]), 0, 1)
         self.bare = np.array([.115, .070, .040]) * (1 + .8 * n2 + .5 * n1)[:, None]
-        self.z0, self.z1, self.y = W.ground(X, Y) + .012 * n2, z, Y
+        self.z0, self.z1 = W.ground(X, Y) + .012 * n2, z
+        self.y = Y + 1.35 * np.exp(-((X - ANT[0]) ** 2 + (Y - ANT[1]) ** 2) / .8 ** 2)             # worn in sooner where the ant will cross: only used for when
         v, c = [np.c_[X, Y, z]], [self.done]
         f = [np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)]
         rim = np.r_[i[0, :-1], i[:-1, -1], i[-1, :0:-1], i[:0:-1, 0]]
@@ -253,6 +281,8 @@ def build(look):
     c = dict(zip(inner.__code__.co_freevars, (x.cell_contents for x in inner.__closure__)))      # the film's own parts
     air, live, lamp, beam, sun, lit, body, fur, walker, middle = (c[k] for k in "air live lamp beam sun lit body fur walker on".split())
     tier = next((k for k, n in {"storyboard": 25, "still": 64, "motion": 8, "final": 128, "grey": 8}.items() if s.cycles.samples == n), "storyboard")
+    if tier == "motion":
+        s.cycles.samples = 3                                                 # a frame costs the same few seconds however rough it is, so 8 a second and few samples
     if "SPP" in os.environ:
         s.cycles.samples = int(os.environ["SPP"])
     s.render.resolution_x, s.render.resolution_y = SIZE[tier], SIZE[tier] * 16 // 9
@@ -288,7 +318,7 @@ def build(look):
             begin = front(p[:, 1]) + .9 + jit * 1.2
             long = .7
         elif o.name.startswith(("left bank", "stalks", "turning stems", "grass", "edge")):
-            begin = np.where((p[:, 0] < -.5) & (p[:, 1] < 7.6), 13.0 + jit * 2.6 + np.clip(5 - p[:, 1], 0, 3) * 1.2, begin)
+            begin = np.where((p[:, 0] < -.5) & (p[:, 1] < 7.6), 12.7 + jit * 2.4 + np.clip(5 - p[:, 1], 0, 3) * 1.2, begin)
             long = 1.6
         elif o.name.startswith("firs in the fog"):
             begin = 3. + jit
@@ -299,6 +329,19 @@ def build(look):
                 w = np.clip(((p - e) @ (f - e)) / ((f - e) @ (f - e)), 0, 1)
                 hit = np.linalg.norm(p[:, :2] - (e + (f - e) * w[:, None])[:, :2], axis=1) < .16 + .34 * w
                 begin[hit] = np.maximum(begin[hit], q + .5)
+        along = np.clip((p[:, :2] - ANT) @ HEAD, -.12, .12)
+        off = np.linalg.norm(p[:, :2] - ANT - along[:, None] * HEAD, axis=1)                # the ant picks a clear way
+        small = o.name.startswith(("pebbles", "gravel", "edge stones"))
+        begin[off < ((.010 + 1.1 * z) if small else .055)] = 24.5
+        if small or "litter" in o.name:                                       # grit is already there when we come down to it
+            close = (np.hypot(*(p[:, :2] - ANT).T) < .8) & (begin < 20)
+            begin[close] = 10.6 + jit[close] * 1.2
+        a = ANT + (-.035, -.155)
+        w = np.clip((p[:, :2] - a) @ (ANT - a) / ((ANT - a) @ (ANT - a)), -.5, 1)
+        off = np.linalg.norm(p[:, :2] - a - w[:, None] * (ANT - a), axis=1)
+        if not small or o.name == "pebbles":
+            hit = off < (.10 if not small else .035)
+            begin[hit] = np.maximum(begin[hit], 14.8) if o.name != "pebbles" else 24.5
         keep = inside(p, .05) | o.name.startswith(("dark tree", "right edge"))
         beds.append((o, z, begin, long, keep))
     trunks = []
@@ -370,19 +413,37 @@ def build(look):
         o.matrix_world = Matrix.Translation((x, y, float(z.max()))) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Rotation(math.atan2(float(z[5, -1] - z[5, 0]), .52), 4, "X") @ Matrix.Diagonal((.17, .26, 1, 1))
         o.visible_shadow = False
         marks.append((o, e, .5 + .36 * (n - 2)))
+    # ---- the ant from the film's own tryouts for the opening, with its bit of leaf
+    import critters
+    from mathutils.bvhtree import BVHTree
+    patch = [i for i, v in enumerate(slab.v[:slab.n]) if abs(v[0] - ANT[0]) < .45 and abs(v[1] - ANT[1]) < .35]
+    at_, faces = {i: n for n, i in enumerate(patch)}, []
+    for f in slab.o.data.polygons:
+        if all(i in at_ for i in f.vertices):
+            faces.append(tuple(at_[i] for i in f.vertices))
+    under = {}
+
+    def floor(x, y):
+        h = under["tree"].ray_cast((x, y, 5.), (0, 0, -1.))[0]
+        return h.z if h else float(W.surface(np.array([x]), np.array([y]))[0][0])
+    under["tree"] = BVHTree.FromPolygons([tuple(slab.v[i]) for i in patch], faces)
+    ant = critters.ant(air, ant_way, floor, start=0.)
+    ants = [bpy.data.objects["ant"], bpy.data.objects["ant's leaf"]]
     bug = [N["butterfly"], N["wing 1"], N["wing -1"]] + [o for o in s.collection.objects if o.name.startswith("butterfly fur")]
     full = {}
 
     def pose(t):
         beat = next(k for k, (a, b) in take.spans.items() if t < b or k == "for his name's sake")
-        x = t - S[beat]
+        x = real = t - S[beat]
+        if beat == "the world grows":
+            x = warp(real)
         cut = a_ + .4 <= t < BACK                                             # only the island
         if beat == "the low place":
             film = FILMT(t)
-        elif t < c_:
-            film = 12.5 + max(t - m_, 0)
+        elif t < BACK:                                                        # one clock for wind and cloud. It is reset while only the ant is in focus, so that it runs into the film's own walk without a jump
+            film = 12.5 + max(t - m_, 0) if t < b_ + 14.9 else 16 - (BACK - t)
         elif beat == "he leads me":
-            film = lerp(16., END, ramp(x, 2.6, 9.))
+            film = lerp(16., END, ramp(x, 3.65, 9.))
         else:
             film = END + x * .5
         inner(film)
@@ -422,6 +483,13 @@ def build(look):
         slab.wear((lambda y: np.full(len(y), 1 - gone)) if grows and x <= 1.9 else
                   (lambda y: G.ease((x - front(y) - .1) / 2.4)) if grows else (lambda y: np.ones(len(y))))
 
+        crawl = grows and 12.4 < real < 18
+        for o in ants:
+            o.hide_render = not crawl
+        if crawl:
+            under["tree"] = BVHTree.FromPolygons([tuple(slab.o.data.vertices[i].co) for i in patch], faces)
+            ant(real - 14.9 + .05 / .0215)
+
         # ---- the butterfly: a bare body, then wings that fill out, then the film's own waking and flight
         if grows:
             live(Keys([(19., 3.4), (22.9, 4.68), (24.6, 6.75), (28., 9.7)])(x) if x > 19 else 3.4)
@@ -445,22 +513,25 @@ def build(look):
             up = ramp(t, m_ + 1.9, m_ + 4.6) * (1 - ramp(t, m_ + 5.7, m_ + 7.7))
             wide = ramp(t, a_ + .5, a_ + 5)
             thick = .0065 if t < a_ else lerp(.0065, .0035, wide)
-            if beat == "he leads me":
-                thick += .16 * math.exp(-((t - BACK) / .55) ** 2)
             for k in air.near:
                 k.default_value = -thick
+            tt = t if t < b_ + 17.6 else 16 - (BACK - t)                         # and the cloud while the bank hides the mountain
+            air.bright.default_value = 2.1
             for shift, churn, much in air.hill:
-                shift.default_value, churn.default_value = (-5.5 * t, 0, -1.6 * t), .022 * t
+                shift.default_value, churn.default_value = (-5.5 * tt, 0, -1.6 * tt), .022 * tt
                 much.default_value = -.085 - .22 * up
             for lift, most in air.veil:
                 lift.default_value, most.default_value = -.62 * up, 1.
             air.sun.default_value = .25 * up
-            lead = 5.6 if t < c_ else 5.6 + 1.2 * x
+            lead = 5.6 if t < c_ else 5.6 + .12 * x
             aim = np.array([middle(lead), lead, float(W.ground(middle(lead), lead))])
             spot = aim + (5.5, 5.0, 13.)
-            lamp.spot_size, lamp.energy = 2 * math.atan(1.3 / np.linalg.norm(spot - aim)), 40000
+            into = ramp(x, 1.2, 3.65) if beat == "he leads me" else 0.                # the lights ease into the film's own
+            own = lamp.spot_size, lamp.energy, sun.energy, lit.inputs[1].default_value
+            lamp.spot_size, lamp.energy = lerp(2 * math.atan(1.3 / np.linalg.norm(spot - aim)), own[0], into), lerp(40000, own[1], into)
             scene.aim(beam, tuple(spot), tuple(aim))
-            sun.energy, lit.inputs[1].default_value = 6.2, .62
+            sun.energy, lit.inputs[1].default_value = lerp(6.2, own[2], into), lerp(.62, own[3], into)
+        cam.data.clip_start = .003 if crawl else .02
         # ---- the camera
         if beat == "he leads me" and x > 3.6:
             g = ramp(x, 3.6, 9.) * .55 + .45 * min((x - 3.6) / 5.4, 1)
@@ -472,6 +543,7 @@ def build(look):
             mid = float(W.ground(p[0], p[1])) + 1.62
             p[2] = p[2] * (1 - math.sin(math.pi * g)) + mid * math.sin(math.pi * g)
             p = p * (1 - ramp(g, .9, 1)) + np.array(e_p) * ramp(g, .9, 1)
+            p[0] -= .48 * math.exp(-((p[1] - 8.2) / .9) ** 2)                       # wide of the low firs
             a = p + (np.array(e_q) - e_p)
             y = min(p[1] + 5.5, 15)
             b = np.array([middle(max(y, 2.7)), y, float(W.ground(middle(max(y, 2.7)), y)) + .25])
@@ -482,7 +554,7 @@ def build(look):
             return
         p, q, f = view(t)
         near = math.dist(p, q)
-        scene.camera(p, q, f, fstop=lerp(16., 5.6 if near > .6 else 8., ramp(9 - near, 0, 8)) if grows and 3 < x < 26 else None)
+        scene.camera(p, q, f, fstop=lerp(16., 5.6 if near > .6 else lerp(16., 8., ramp(near, .08, .2)), ramp(9 - near, 0, 8)) if grows and 3 < x < 26 else None)
 
     return pose
 
@@ -499,7 +571,7 @@ if __name__ == "__main__":
         track()
     elif "part" in sys.argv:                            # part motion 360 480: only these frames, so runs can be resumed or shared
         stage, one, two = sys.argv[-3:]
-        fps = {"motion": 12, "final": take.fps}[stage]
+        fps = {"motion": 8, "final": take.fps}[stage]
         take.frames("film", str(FILM / "renders" / stage), int(one), int(two) - 1, stage, "cycles", fps, False)
     else:
         take.main()
