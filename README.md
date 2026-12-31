@@ -26,7 +26,7 @@ Blender work by Bjorn Bengtsson: rendered films, visuals and tools.
 
 <h3 align="center">The LORD is my Shepherd</h3>
 
-<p align="center"><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/the-lord-is-my-shepherd/final.mp4"><img src="projects/the-lord-is-my-shepherd/loop.webp" width="100%" alt="The LORD is my Shepherd"></a><br><sub><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/the-lord-is-my-shepherd/final.mp4">Watch the full film</a> · <a href="projects/the-lord-is-my-shepherd/stills.md">Stills</a></sub></p>
+<p align="center"><a href="https://youtu.be/QkPBMbJUBlQ"><img src="projects/the-lord-is-my-shepherd/loop.webp" width="100%" alt="The LORD is my Shepherd"></a><br><sub><a href="https://youtu.be/QkPBMbJUBlQ">Watch the full film</a> · <a href="projects/the-lord-is-my-shepherd/stills.md">Stills</a></sub></p>
 
 <br>
 
@@ -44,7 +44,7 @@ Blender work by Bjorn Bengtsson: rendered films, visuals and tools.
 
 <h3 align="center">SquidSat Mission</h3>
 
-<p align="center"><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/squidsat-mission/film.mp4"><img src="projects/squidsat-mission/loop.webp" width="100%" alt="SquidSat Mission"></a><br><sub><a href="https://github.com/bjornhbengtsson/blender-portfolio/blob/main/projects/squidsat-mission/film.mp4">Watch the full film</a> · <a href="https://github.com/bjornhbengtsson/squidsat-showcase">Visit the Repo</a></sub><br><sub><a href="https://github.com/bjornhbengtsson/squidsat-showcase/blob/main/media/shorts/README.md">All 13 shorts</a></sub></p>
+<p align="center"><a href="https://youtu.be/N4NNtDfrl2c"><img src="projects/squidsat-mission/loop.webp" width="100%" alt="SquidSat Mission"></a><br><sub><a href="https://youtu.be/N4NNtDfrl2c">Watch the full film</a> · <a href="https://github.com/bjornhbengtsson/squidsat-showcase">Visit the Repo</a></sub><br><sub><a href="https://github.com/bjornhbengtsson/squidsat-showcase/blob/main/media/shorts/README.md">All 13 shorts</a></sub></p>
 
 <br>
 
