@@ -31,15 +31,17 @@ def stones_at(t):
         if (p, w) != getattr(stones_at, 'c', {}).get(o.name): m2.vertices.foreach_set('co', ((a*(1-p)+b*p)*(1-w)+c*w).astype(np.float32).ravel()); m2.update(); stones_at.c[o.name] = (p, w)
 stones_at.c = {}
 # ---- the lens
+FEND = math.degrees(2*math.atan(math.tan(math.radians(G['VERSE'][2]/2))*1920/1738))      # the film's own last picture, whole, in the taller frame
 CAM = dict(
  one=[(0, (.62, 5.75, .92), (.42, 9.4, .74), 50), (8, (.62, 6.25, .96), (.42, 9.4, .80), 50)],
  two=[(13.5, EYE, AIM, FV2), (15.9, EYE, AIM, FV2), (18.2, (.15, -5.6, 4.1), (.2, 9, 1.7), 46), (21.3, (-23, -30.5, 25.5), (1., 14.6, .2), 46), (24.3, (20, -25, 11.5), (2.0, 14.6, .8), 46), (27.6, (-15, -24, 19.), (.8, 13., .2), 46), (30.4, *H1), (32.6, (-1.7, 4.0, 1.0), (-.35, 7.3, .5), 46), (35.4, *H2), (37.2, (1.2, 8.4, 2.0), (-.6, 11.1, 1.95), 49),
       (38.6, (1.25, 9.1, 1.30), (.15, 11.3, 1.72), 46), (40.4, (1.2, 8.9, 1.32), (.2, 11.2, 1.68), 46), (44.2, (.75, 1.9, 3.0), (.45, 8.4, .75), 52), (46.8, (.95, 3.7, 1.7), (.42, 8.5, .88), 52), (51., (.9, 4.4, 1.2), (.38, 8.6, .92), 52), (53.8, (.55, 5.7, .80), (-1.35, 8.1, 1.02), 46), (57., (.25, 6.6, 1.15), (-1.7, 9.2, 1.7), 46), (60.2, (-1.05, 9.55, 2.62), (-2.6, 11.6, 2.75), 40), (63.6, (1.2, 12.9, 4.3), (-1.2, 24, 5.7), 56),
-      (66.9, (-.52, 4.25, .58), (-1.03, 5.02, .13), 37), (69.8, (-.62, 4.43, .48), (-1.03, 5.03, .13), 37), (72.2, (.20, 3.5, .86), (.17, 4.86, -.12), 38), (73.6, (.06, 3.5, .86), (.03, 4.88, -.12), 38), (77., (15, -31, 15), (2, 15, 1.9), 46), (79.8, (.6, -7.4, 5.2), (.1, 10, 1.4), 46), (82.2, EYE, AIM, FV2), (82.9, EYE, AIM, FV2), (85.4, G['VERSE'][0], G['VERSE'][1], 52), (88.1, G['VERSE'][0], G['VERSE'][1], 52)])
+      (66.9, (-.52, 4.25, .58), (-1.03, 5.02, .13), 37), (69.8, (-.62, 4.43, .48), (-1.03, 5.03, .13), 37), (72.2, (.20, 3.5, .86), (.17, 4.86, -.12), 38), (73.6, (.06, 3.5, .86), (.03, 4.88, -.12), 38), (77., (15, -31, 15), (2, 15, 1.9), 46), (79.8, (.6, -7.4, 5.2), (.1, 10, 1.4), 46), (82.2, EYE, AIM, FV2), (82.9, EYE, AIM, FV2), (86.6, (.17, .55, 1.98), (.05, 11, 1.28), 50), (90.7, (.17, .70, 1.97), (.05, 11, 1.26), 50), (95., *G['VERSE'][:2], FEND), (103.1, *G['VERSE'][:2], FEND)])
 PATH = {k_: PC([q[0] for q in v], np.array([[*q[1], *q[2], q[3]] for q in v], float)) for k_, v in CAM.items()}
 def lens(t): v = PATH['one' if t < 8 else 'two'](t); look(v[:3], v[3:6], v[6]); return v
 FT_, FY_ = [0, 1.6, 3.2, 4.9, 6.5, 8.5, 9.5], [10.9, 10.15, 9.34, 7.93, 6.28, 3., .3]      # how far the first water really gets, seconds after it spills
-def frame_no(t): return int(round((100+(t-13.5)*24) if t < 27 else (t-38)*24 if t < 54.5 else 100+(t-54.5)*24 if t < 68 else (240+(t-70.8)*24 if t < 75 else (t-75)*24) if t >= 70.8 else 300+(t-68)*24)) % 432
+TAIL = os.environ.get('TAIL')      # a second stretch of the same still shot, blended over the first so the water never runs out
+def frame_no(t): return int(round(290+(t-98)*24)) if TAIL else int(round((100+(t-13.5)*24) if t < 27 else (t-38)*24 if t < 54.5 else 100+(t-54.5)*24 if t < 68 else (240+(t-70.8)*24 if t < 75 else (t-75)*24 if t < 82.25 else 22+(t-82.25)*24) if t >= 70.8 else 300+(t-68)*24)) % 432
 FAR = [o for q in ('fir', 'young') for o in K[q] if not o['in']]; SOFT = [q for q in PLANTS if q not in ('fir', 'young', 'boughs')]
 mode = [None]; BEAMS = S.compositing_node_group
 def world_a():
@@ -108,7 +110,7 @@ def state(t):
 def skyness(t): return 1-e(36.6, 38.2, t)*(1-e(45.2, 47., t))
 if __name__ == '__main__':
     if args and args[0] == '@': TT = [float(a) for a in args[1:]]
-    else: fps = int(args[0]); a, b = (float(args[1]), float(args[2])) if len(args) > 2 else (0., 88.); TT = [i/fps for i in range(math.ceil(a*fps), math.ceil(b*fps))]
+    else: fps = int(args[0]); a, b = (float(args[1]), float(args[2])) if len(args) > 2 else (0., 99.); TT = [i/fps for i in range(math.ceil(a*fps), math.ceil(b*fps))]
     tp = OUTD+'/track.json'; T = json.load(open(tp)) if os.path.exists(tp) else {}
     for t in TT:
         n = round(t*24); p = f'{OUTD}/{n:05d}.png'

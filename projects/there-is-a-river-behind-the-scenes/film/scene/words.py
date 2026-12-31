@@ -2,11 +2,11 @@
 import json, os, sys, html, numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 B = os.path.dirname(os.path.abspath(__file__)); W, H = 1080, 1920; FT = os.environ.get('FONT', '/home/claude/blender-portfolio/projects/hinds-feet-on-high-places-behind-the-scenes/film/tools/titles/fonts/EBGaramond-Latin.ttf'); INK = (250, 243, 228); art = Image.open(os.environ.get('ART', '/mnt/user-data/uploads/6abee895-image.jpg')).convert('RGB'); T = json.load(open(B+'/track.json')); PH = 1738
-V1, V2, V3 = ['There is a river'], ['whose streams shall make glad', 'the city of God,'], ['The holy place of the tabernacle', 'of the Most High.', 's:Psalm 46:4  NKJV', 's:', 's:Bjorn Bengtsson  ·  bjornbengtsson.com']
+TITLE = ['There is a river whose streams', 'shall make glad the city of God,', 'The holy place of the tabernacle', 'of the Most High', 's:Psalm 46', 's:Painted by Bjorn Bengtsson  ·  bjornbengtsson.com', 's:Oil on canvas, 30 × 48 in, 2025']; V1, V2, V3 = ['There is a river'], ['whose streams shall make glad', 'the city of God,'], TITLE[:5]+['s:', 's:Bjorn Bengtsson  ·  bjornbengtsson.com']
 #     n: (second, beat, words, height, canvas 0-1, note, camera)
 A = {1: (1.5, 'The dry bed', None, .7, 0, 'Shade. The stream bed before any water: only stones.', 'Low, among the stones, looking up at the log. Still.'),
  2: (6, 'The dry bed', None, .70, 0, 'The first water comes over the log and down the dry stones toward us. This is the film’s own simulation, started from the empty bed.', 'Holds still and lets the water arrive.'),
- 3: (10.5, 'The painting', ['There Is a River', 's:Painted by Bjorn Bengtsson', 's:Oil on canvas, 30 × 48 in, 2025'], .085, 2, 'The real canvas, whole, on black.', 'Moves slowly in until the canvas fills the width.'),
+ 3: (10.5, 'The painting', TITLE, .055, 2, 'The real canvas, whole, on black.', 'Moves slowly in until the canvas fills the width.'),
  4: (15, 'Out of the frame', ['Watch the painting come to life'], .70, 0, 'The canvas turns into the 3D world, lined up with it.', 'Exactly where you stood to paint it.'),
  5: (18, 'Out of the frame', None, .7, 1, 'We step back out of the painting. It stays hanging where the picture was.', 'Draws back and climbs.'),
  6: (21, 'Out of the frame', None, .7, 1, 'The whole world: one piece of hillside, cut open at the edges, with the river running down it.', 'Rises and circles left.'),
@@ -17,7 +17,7 @@ A = {1: (1.5, 'The dry bed', None, .7, 0, 'Shade. The stream bed before any wate
  11: (35.5, 'The log', None, .7, 0, 'The stones take their colour and moss, and the fallen tree comes to rest across the river.', 'Rises to the log.'),
  12: (39, 'The water', None, .7, 0, 'The light goes down. The first drops fall. White is fast, blue is slow.', 'Close under the log.'),
  13: (43, 'The water', None, .7, 0, 'All of it: hundreds of thousands of drops, each one moved by the physics. The heart of the film.', 'Pulls back down the stream, over the falls.'),
- 14: (47, 'The water', None, .7, 0, 'The light returns. The drops become a clear skin of water over the stones.', 'Low over the stream.'),
+ 14: (47, 'The water', V1, .72, 0, 'The light returns. The drops become a clear skin of water over the stones.', 'Low over the stream.'),
  15: (50, 'The water', None, .7, 0, 'Air is beaten in: foam, spray and white water.', 'Same place, so the change is easy to see.'),
  16: (54, 'Made glad', V2, .72, 0, 'Where the water passes, the bank comes up green: sedge, ferns, broad leaves.', 'Turns from the water to the bank.'),
  17: (57, 'Made glad', None, .7, 0, 'The bank fills in, and the first red shows above the log.', 'Lifts along the bank.'),
@@ -28,14 +28,15 @@ A = {1: (1.5, 'The dry bed', None, .7, 0, 'Shade. The stream bed before any wate
  22: (72, 'Small things', None, .7, 0, 'The trout slides through the clear water.', 'Down at the pool, following him.'),
  23: (76, 'The way back', None, .7, 0, 'Up and out. The world is whole, seen once more.', 'Wide, the payoff.'),
  24: (79, 'The way back', None, .7, 1, 'Back in through the hanging canvas.', 'Flies to the painter’s place.'),
- 25: (84, 'The way back', V3, .655, 0, 'The film’s own last shot, with the end of the verse and your name.', 'Settles and holds.')}
-END = 88
+ 25: (86, 'The way back', V3, .585, 0, 'The whole verse over the painter’s view. Then the words go, the lens pulls back to the film’s own last shot, and it sits.', 'Drifts in, then pulls back and holds.')}
+END = 105
+A = {n: (v[0]+2*(v[0] > 13), *v[1:]) for n, v in A.items()}
 F = lambda z: ImageFont.truetype(FT, round(z))
 def lettering(im, lines, at, big=60):
     ink = Image.new('L', (W, H)); q = ImageDraw.Draw(ink); y = H*at; top = y-big; low = at > .3
     for l in lines:
         s = l.startswith('s:'); z = 34 if s else big; q.text((W/2, y), l[2:] if s else l, font=F(z), fill=215 if s else 255, anchor='mm'); y += z*1.32
-    sh = Image.new('L', (W, H)); at != .085 and ImageDraw.Draw(sh).ellipse((-W*.15, top-.05*H, W*1.15, y+.02*H), fill=200); sh = sh.filter(ImageFilter.GaussianBlur(95)); im = Image.composite(Image.new('RGB', im.size, (8, 14, 16)), im, sh); return Image.composite(Image.new('RGB', im.size, INK), im, ink)
+    sh = Image.new('L', (W, H)); at > .1 and ImageDraw.Draw(sh).ellipse((-W*.15, top-.05*H, W*1.15, y+.02*H), fill=200); sh = sh.filter(ImageFilter.GaussianBlur(95)); im = Image.composite(Image.new('RGB', im.size, (8, 14, 16)), im, sh); return Image.composite(Image.new('RGB', im.size, INK), im, ink)
 def hang(im, c):
     c = np.array(c)[:, :2]*(W, H); a0 = art; tall = np.linalg.norm(c[3]-c[0]); f = min(1, tall/art.height*1.5); a0 = art.resize((max(4, round(art.width*f)), max(4, round(art.height*f))), Image.LANCZOS); uv = ((0, 0), (a0.width, 0), (a0.width, a0.height), (0, a0.height)); M, b = [], []
     for (x, y), (u, v) in zip(c, uv): M += [[x, y, 1, 0, 0, 0, -u*x, -u*y], [0, 0, 0, x, y, 1, -v*x, -v*y]]; b += [u, v]
@@ -43,14 +44,14 @@ def hang(im, c):
 os.makedirs(B+'/out', exist_ok=True); cards = []; small = []
 for n, (t, beat, words, at, cv, note, camera) in A.items():
     p = f'{B}/raw/{n:02d}.png'
-    if cv == 2: im = Image.new('RGB', (W, H), (9, 8, 7)); a = art.resize((800, round(800*art.height/art.width)), Image.LANCZOS); im.paste(a, ((W-800)//2, 330))
+    if cv == 2: im = Image.new('RGB', (W, H), (9, 8, 7)); a = art.resize((700, round(700*art.height/art.width)), Image.LANCZOS); im.paste(a, ((W-700)//2, 490))
     elif os.path.exists(p):
         im = Image.open(p)
         if im.mode == 'RGBA': bg = Image.new('RGBA', im.size, (5, 9, 15, 255)); im = Image.alpha_composite(bg, im)
         im = im.convert('RGB').resize((W, H), Image.LANCZOS)
     else: continue
     if cv == 1: im = hang(im, T[str(n)])
-    if words: im = lettering(im, words, at, 50 if n == 25 else 60)
+    if words: im = lettering(im, words, at, 50 if n in (3, 25) else 60)
     im.save(f'{B}/out/{n:02d}.jpg', quality=90); s = im.resize((360, 640), Image.LANCZOS); q = ImageDraw.Draw(s); q.rounded_rectangle((8, 8, 52, 40), 6, fill=(0, 0, 0)); q.text((30, 24), str(n), font=F(24), fill=(255, 255, 255), anchor='mm'); small.append(s); cards.append(f'<div><img src="{n:02d}.jpg" alt="Frame {n}"><p><b>{n}</b> &nbsp;{t:g} s &nbsp;{beat}</p><p>{html.escape(note)}</p><p class="c">Camera: {html.escape(camera)}</p></div>')
 def sheet(ims, cols, name): R = -(-len(ims)//cols); o = Image.new('RGB', (cols*364-4, R*644-4), (17, 17, 17)); [o.paste(s, (i % cols*364, i//cols*644)) for i, s in enumerate(ims)]; o.save(f'{B}/out/{name}.jpg', quality=88)
 sheet(small, 7, 'all'); len(small) == 25 and [sheet(small[:8], 4, 'part-1'), sheet(small[8:16], 4, 'part-2'), sheet(small[16:], 5, 'part-3')]
