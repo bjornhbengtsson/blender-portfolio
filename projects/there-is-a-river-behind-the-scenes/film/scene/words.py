@@ -5,7 +5,7 @@ B = os.path.dirname(os.path.abspath(__file__)); W, H = 1080, 1920; FT = os.envir
 V1, V2, V3 = ['There is a river'], ['whose streams shall make glad', 'the city of God,'], ['The holy place of the tabernacle', 'of the Most High.', 's:Psalm 46:4  NKJV', 's:', 's:Bjorn Bengtsson  ·  bjornbengtsson.com']
 #     n: (second, beat, words, height, canvas 0-1, note, camera)
 A = {1: (1.5, 'The dry bed', None, .7, 0, 'Shade. The stream bed before any water: only stones.', 'Low, among the stones, looking up at the log. Still.'),
- 2: (6, 'The dry bed', V1, .70, 0, 'The first water comes over the log and down the dry stones toward us. This is the film’s own simulation, started from the empty bed.', 'Holds still and lets the water arrive.'),
+ 2: (6, 'The dry bed', None, .70, 0, 'The first water comes over the log and down the dry stones toward us. This is the film’s own simulation, started from the empty bed.', 'Holds still and lets the water arrive.'),
  3: (10.5, 'The painting', ['There Is a River', 's:Painted by Bjorn Bengtsson', 's:Oil on canvas, 30 × 48 in, 2025'], .085, 2, 'The real canvas, whole, on black.', 'Moves slowly in until the canvas fills the width.'),
  4: (15, 'Out of the frame', ['Watch the painting come to life'], .70, 0, 'The canvas turns into the 3D world, lined up with it.', 'Exactly where you stood to paint it.'),
  5: (18, 'Out of the frame', None, .7, 1, 'We step back out of the painting. It stays hanging where the picture was.', 'Draws back and climbs.'),

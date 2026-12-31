@@ -29,3 +29,7 @@ The frames, times, cameras and notes are in `storyboard/index.html`.
 - In the storyboard the young plants are only scaled down. In the film each must unfold (`grow.py` in the Psalm 18 one).
 - Sound: not started. The film's own stream, with quiet music if Bjorn wants it.
 - `scene/board.py` and `load.py` still point at the cloud folder. Fix before any handoff.
+
+## Changed by Bjorn
+
+- 31 December 2026, after the motion test: no words over the opening. The painting's title at 8 s now says "There Is a River" first.

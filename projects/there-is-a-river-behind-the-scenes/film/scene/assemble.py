@@ -4,7 +4,7 @@ from PIL import Image
 fps, outp = int(sys.argv[1]), sys.argv[2]; B = '/home/claude/bts'
 src = open(B+'/words.py').read(); exec(src.split("os.makedirs(B+'/out'")[0].replace("__file__", "'/home/claude/bts/words.py'").replace('W, H = 1080, 1920', 'W, H = 1080, 1920'))
 T = json.load(open(B+'/mo/track.json')); ez = lambda a, b, t: (lambda x: x*x*(3-2*x))(min(1., max(0., (t-a)/(b-a))))
-WORDS = [(3.0, 7.6, V1, .70, 60), (8.8, 12.4, ['There Is a River', 's:Painted by Bjorn Bengtsson', 's:Oil on canvas, 30 × 48 in, 2025'], .085, 60), (14.6, 17.6, ['Watch the painting come to life'], .70, 60), (52.4, 57.6, V2, .72, 60), (84.6, 99, V3, .655, 50)]
+WORDS = [(8.8, 12.4, ['There Is a River', 's:Painted by Bjorn Bengtsson', 's:Oil on canvas, 30 × 48 in, 2025'], .085, 60), (14.6, 17.6, ['Watch the painting come to life'], .70, 60), (52.4, 57.6, V2, .72, 60), (84.6, 99, V3, .655, 50)]
 black = Image.new('RGB', (W, H), (9, 8, 7)); p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '720x1280', '-r', str(fps), '-i', '-', '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', '20', '-preset', 'veryfast', '-movflags', '+faststart', outp+'.part.mp4'], stdin=subprocess.PIPE); last = black; miss = 0
 flat = lambda w: (W/2-w/2, W/2+w/2)
 def full(t):      # the canvas alone: grows until it fills the width, where the film's picture sits
