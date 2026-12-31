@@ -26,6 +26,8 @@ Copy this for a new one:
 - **Status:** storyboard approved 30 December 2026
 - **Brief:** [BRIEF.md](../projects/there-is-a-river-behind-the-scenes/film/BRIEF.md)
 - **Learned so far:** a simulation already holds its own making-of. Run from the empty bed, the film's solver gives the real first flood, and its raw drops coloured by speed need nothing added.
+- **Motion test:** 88 seconds, rough, made in the cloud 30 December 2026: 660 frames at 288 x 512 and 8 a second, about 9 seconds each. Shown to Bjorn, not yet approved.
+- **Turning one thing into another:** put both materials in one and mix them on a dial. Stones go from ball to cut to finished by moving the points of the finished stone, so nothing swaps in view.
 
 ## Hinds' Feet on High Places, Behind the Scenes
 

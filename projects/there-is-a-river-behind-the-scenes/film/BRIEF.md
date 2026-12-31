@@ -1,6 +1,6 @@
 # There Is a River, Behind the Scenes
 
-Status: storyboard approved 30 December 2026, no changes asked.
+Status: storyboard approved 30 December 2026, no changes asked. Motion test made the same day, waiting for Bjorn. `scene/motion.py` draws it, `scene/assemble.py` lays the painting and words over it.
 
 - **Asked for (Bjorn, 30 December 2026):** a behind the scenes of how the film was made, inspired by the Psalm 18 one in this repo
 - **Story:** A dry stream bed waits. The painting opens into its world, the world goes back to bare earth, and the river makes it glad again.
