@@ -121,7 +121,7 @@ def state(t):
         if t < 26: drops(fno); thin = fo
         elif t < 46.9:
             f = t-38.1; fr = np.interp(f, FT_, FY_); k_ = .12+.88*e(38.4, 41., t); drops(fno, None, raw=True); me = d.data; n = len(me.vertices); P = np.empty(n*3, np.float32); me.vertices.foreach_get('co', P); P = P.reshape(-1, 3); ra = np.empty(n, np.float32); me.attributes['rad'].data.foreach_get('value', ra); L_ = np.random.default_rng(5).random(n)
-            ok = np.where(P[:, 1] > 10.5, (P[:, 2] > 2.05-4.9*f*f) & (L_ < k_), P[:, 1] > fr) & (P[:, 1] > .6); me.attributes['rad'].data.foreach_set('value', np.where(ok, ra, 0)*(1-e(45.4, 46.9, t))); me.update(); thin = None
+            ok = np.where(P[:, 1] > 10.5, (P[:, 2] > 2.05-4.9*f*f) & (L_ < k_), P[:, 1] > fr+.75*L_**2+.16*np.sin(P[:, 0]*4.1)+.10*np.sin(P[:, 0]*9.7+1)) & (P[:, 1] > .6); me.attributes['rad'].data.foreach_set('value', np.where(ok, ra, 0)*(1-e(45.4, 46.9, t))); me.update(); thin = None
         else: drops(fno); thin = e(47.6, 50., t)*(.8+.2*e(56., 62., t))
         if thin is not None and thin < 1:
             me = d.data; ra = np.empty(len(me.vertices), np.float32); me.attributes['rad'].data.foreach_get('value', ra); me.attributes['rad'].data.foreach_set('value', ra*max(thin, 0)); d.hide_render = thin < .02
