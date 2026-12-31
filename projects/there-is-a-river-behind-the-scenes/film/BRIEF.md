@@ -34,8 +34,8 @@ The frames, times, cameras and notes are in `storyboard/index.html`.
 - 31 December 2026, after the motion test:
   - no words over the opening; "There is a river" comes with the clear water instead, just before "whose streams shall make glad the city of God,"
   - the painting's card carries its full title, "There is a river whose streams shall make glad the city of God, The holy place of the tabernacle of the Most High", Psalm 46, and bjornbengtsson.com
-  - the whole verse over the painter's view, then the lens pulls back to the original film's last shot, with its Hebrew, and it sits
+  - at the end the lens pulls back to the original film's last shot, with its Hebrew, and it sits
   - sound: the stream and nature first, then a quiet instrument. First mix: a soft piano. `sound/score.py`
 - Length is now 105 seconds. The painting waits two seconds longer so its title can be read.
 - The film's lettering is lifted 215 pixels at the end, clear of YouTube's buttons.
-- The water simulation is 18 seconds long. The last shot blends two stretches of it: `TAIL=1 OUT=mo2 python motion.py 8 98 103.05`
+- 31 December 2026, second round: the painting's credit sits below it; the first water really moves; the painting stops near the end with "Get a print at bjornbengtsson.com"; no verse over the shot after it.

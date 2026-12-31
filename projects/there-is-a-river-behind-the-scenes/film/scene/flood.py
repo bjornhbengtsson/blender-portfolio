@@ -46,9 +46,9 @@ def logtop(x): x = np.asarray(x, float); r = rad(x); return yaxis(x), 2.12-r-TIL
 ly, lz, lr = logtop(X); d = np.abs(Y-ly)*.894; lt = np.where(d < lr, lz+np.sqrt(np.clip(lr**2-d**2, 0, None)), -9); bed = np.maximum(bed, lt); lf, lt_ = ledge(X); inl = (X > -1.5) & (X < 2.1); bed = np.where(inl & (Y > lf) & (Y < lf+.55), np.maximum(bed, lt_-.10*np.clip((Y-lf-.12)/.43, 0, 1)), bed)
 if True:
     t0 = time.time(); g, dt, n = 9.8, .0045, 14000; h = np.where(Y > lf+.1, np.maximum(2.08-bed, 0), np.maximum(-bed, 0)); fx = np.zeros((h.shape[0], h.shape[1]+1)); fy = np.zeros((h.shape[0]+1, h.shape[1])); src = (Y > 13.1) & (bed < 1.95); q = .23/src.sum()/DX**2
-    n = 7000; keep = []
+    n = 2200; keep = []
     for i in range(n):
-        if i % 90 == 0: keep.append((i*dt, h.astype(np.float32).copy(), (.5*(fx[:, 1:]+fx[:, :-1])/np.maximum(h, .02)).astype(np.float32), (.5*(fy[1:]+fy[:-1])/np.maximum(h, .02)).astype(np.float32)))
+        if i % 9 == 0: keep.append((i*dt, h.astype(np.float32).copy(), (.5*(fx[:, 1:]+fx[:, :-1])/np.maximum(h, .02)).astype(np.float32), (.5*(fy[1:]+fy[:-1])/np.maximum(h, .02)).astype(np.float32)))
         s = bed+h; dx_ = s[:, :-1]-s[:, 1:]; hx = np.maximum(np.maximum(s[:, :-1], s[:, 1:])-np.maximum(bed[:, :-1], bed[:, 1:]), 0); fx[:, 1:-1] = (fx[:, 1:-1]+dt*g*hx*dx_/DX)/(1+dt*.9/np.maximum(hx, .012)**.6*.25)*(hx > 1e-4)
         dy_ = s[:-1]-s[1:]; hy = np.maximum(np.maximum(s[:-1], s[1:])-np.maximum(bed[:-1], bed[1:]), 0); fy[1:-1] = (fy[1:-1]+dt*g*hy*dy_/DX)/(1+dt*.9/np.maximum(hy, .012)**.6*.25)*(hy > 1e-4)
         fx[:, 1:-1] = np.clip(fx[:, 1:-1], -3*hx, 3*hx); fy[1:-1] = np.clip(fy[1:-1], -3*hy, 3*hy)
@@ -56,6 +56,6 @@ if True:
         fx[:, 1:-1] = np.where(fx[:, 1:-1] > 0, fx[:, 1:-1]*k[:, :-1], fx[:, 1:-1]*k[:, 1:]); fy[1:-1] = np.where(fy[1:-1] > 0, fy[1:-1]*k[:-1], fy[1:-1]*k[1:])
         h = np.maximum(h-dt/DX*(np.diff(fx, axis=1)+np.diff(fy, axis=0))+dt*q*src, 0); lo = Y < 2.5; h[lo] = np.maximum(-bed[lo], 0)
 
-    np.savez_compressed('/home/claude/bts/flood.npz', t=[k[0] for k in keep], h=[k[1] for k in keep], vx=[k[2] for k in keep], vy=[k[3] for k in keep], bed=bed, gx=gx, gy=gy); print('flood', len(keep), time.time()-t0)
-    for k in keep[::6]:
+    np.savez('/home/claude/bts/flood.npz', t=[k[0] for k in keep], h=[k[1] for k in keep], vx=[k[2] for k in keep], vy=[k[3] for k in keep], bed=bed, gx=gx, gy=gy); print('flood', len(keep), time.time()-t0)
+    for k in keep[::40]:
         w=(k[1]>.006)&(Y<11.0)&(Y>5.9); print(round(k[0],1), 'front y', Y[w].min().round(2) if w.any() else None)

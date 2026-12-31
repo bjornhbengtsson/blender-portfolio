@@ -32,20 +32,26 @@ def stones_at(t):
 stones_at.c = {}
 # ---- the lens
 FEND = math.degrees(2*math.atan(math.tan(math.radians(G['VERSE'][2]/2))*1920/1738))      # the film's own last picture, whole, in the taller frame
+back = lambda d: tuple(Vector(EYE)-(Vector(AIM)-Vector(EYE)).normalized()*d); DOWN = (.05, 11, .74)      # standing a step behind the canvas, looking a little low, so it hangs high and leaves room under it
 CAM = dict(
- one=[(0, (.62, 5.75, .92), (.42, 9.4, .74), 50), (8, (.62, 6.25, .96), (.42, 9.4, .80), 50)],
+ one=[(0, (.52, 6.95, 1.20), (.36, 10.6, .92), 52), (8, (.50, 7.25, 1.24), (.36, 10.6, .98), 52)],
  two=[(13.5, EYE, AIM, FV2), (15.9, EYE, AIM, FV2), (18.2, (.15, -5.6, 4.1), (.2, 9, 1.7), 46), (21.3, (-23, -30.5, 25.5), (1., 14.6, .2), 46), (24.3, (20, -25, 11.5), (2.0, 14.6, .8), 46), (27.6, (-15, -24, 19.), (.8, 13., .2), 46), (30.4, *H1), (32.6, (-1.7, 4.0, 1.0), (-.35, 7.3, .5), 46), (35.4, *H2), (37.2, (1.2, 8.4, 2.0), (-.6, 11.1, 1.95), 49),
       (38.6, (1.25, 9.1, 1.30), (.15, 11.3, 1.72), 46), (40.4, (1.2, 8.9, 1.32), (.2, 11.2, 1.68), 46), (44.2, (.75, 1.9, 3.0), (.45, 8.4, .75), 52), (46.8, (.95, 3.7, 1.7), (.42, 8.5, .88), 52), (51., (.9, 4.4, 1.2), (.38, 8.6, .92), 52), (53.8, (.55, 5.7, .80), (-1.35, 8.1, 1.02), 46), (57., (.25, 6.6, 1.15), (-1.7, 9.2, 1.7), 46), (60.2, (-1.05, 9.55, 2.62), (-2.6, 11.6, 2.75), 40), (63.6, (1.2, 12.9, 4.3), (-1.2, 24, 5.7), 56),
-      (66.9, (-.52, 4.25, .58), (-1.03, 5.02, .13), 37), (69.8, (-.62, 4.43, .48), (-1.03, 5.03, .13), 37), (72.2, (.20, 3.5, .86), (.17, 4.86, -.12), 38), (73.6, (.06, 3.5, .86), (.03, 4.88, -.12), 38), (77., (15, -31, 15), (2, 15, 1.9), 46), (79.8, (.6, -7.4, 5.2), (.1, 10, 1.4), 46), (82.2, EYE, AIM, FV2), (82.9, EYE, AIM, FV2), (86.6, (.17, .55, 1.98), (.05, 11, 1.28), 50), (90.7, (.17, .70, 1.97), (.05, 11, 1.26), 50), (95., *G['VERSE'][:2], FEND), (103.1, *G['VERSE'][:2], FEND)])
+      (66.9, (-.52, 4.25, .58), (-1.03, 5.02, .13), 37), (69.8, (-.62, 4.43, .48), (-1.03, 5.03, .13), 37), (72.2, (.20, 3.5, .86), (.17, 4.86, -.12), 38), (73.6, (.06, 3.5, .86), (.03, 4.88, -.12), 38), (77., (15, -31, 15), (2, 15, 1.9), 46), (79.8, (.6, -7.4, 5.2), (.1, 10, 1.4), 46), (82., back(.62), DOWN, FV2), (85.6, back(.52), DOWN, FV2), (86.8, EYE, AIM, FV2), (87.1, EYE, AIM, FV2), (89.8, (.17, .45, 1.98), (.05, 11, 1.28), 50), (90.4, (.17, .47, 1.98), (.05, 11, 1.28), 50), (94.8, *G['VERSE'][:2], FEND), (103.1, *G['VERSE'][:2], FEND)])
 PATH = {k_: PC([q[0] for q in v], np.array([[*q[1], *q[2], q[3]] for q in v], float)) for k_, v in CAM.items()}
 def lens(t): v = PATH['one' if t < 8 else 'two'](t); look(v[:3], v[3:6], v[6]); return v
 FT_, FY_ = [0, 1.6, 3.2, 4.9, 6.5, 8.5, 9.5], [10.9, 10.15, 9.34, 7.93, 6.28, 3., .3]      # how far the first water really gets, seconds after it spills
 TAIL = os.environ.get('TAIL')      # a second stretch of the same still shot, blended over the first so the water never runs out
-def frame_no(t): return int(round(290+(t-98)*24)) if TAIL else int(round((100+(t-13.5)*24) if t < 27 else (t-38)*24 if t < 54.5 else 100+(t-54.5)*24 if t < 68 else (240+(t-70.8)*24 if t < 75 else (t-75)*24 if t < 82.25 else 22+(t-82.25)*24) if t >= 70.8 else 300+(t-68)*24)) % 432
+def frame_no(t): return int(round(290+(t-98)*24)) if TAIL else int(round((100+(t-13.5)*24) if t < 27 else (t-38)*24 if t < 54.5 else 100+(t-54.5)*24 if t < 68 else (240+(t-70.8)*24 if t < 75 else (t-75)*24 if t < 86.9 else 22+(t-86.9)*24) if t >= 70.8 else 300+(t-68)*24)) % 432
+def breathe(t):      # ripples run and the plants sway: the film's own clock and wind (pose() in world.py)
+    for v in G['TIMES']: v.outputs[0].default_value = 3+t
+    x, y, se, sr = G['sp_'][:, 0], G['sp_'][:, 1], G['se_'], G['sr_']; gust = .5+.5*np.sin(t*1.25-x*.42+y*.20); am = G['sa_']*(.45+.55*gust)*1.25; wx = am*(.55*gust+.75*np.sin(t*4.2*(.8+.4*np.sin(sr)**2)+sr-x*.8)); wy = am*.5*np.sin(t*3.3+sr*1.7); cz, sz = np.cos(se[:, 2]), np.sin(se[:, 2])
+    ex, ey = se[:, 0]+wy*cz-wx*sz, se[:, 1]-wy*sz-wx*cz
+    for i, (o, _) in enumerate(G['SW']): o.rotation_euler = (float(ex[i]), float(ey[i]), float(se[i, 2]))
 FAR = [o for q in ('fir', 'young') for o in K[q] if not o['in']]; SOFT = [q for q in PLANTS if q not in ('fir', 'young', 'boughs')]
 mode = [None]; BEAMS = S.compositing_node_group
 def world_a():
-    if mode[0] != 'A': reset(False); mode[0] = 'A'; sun.energy = SUN0; S.compositing_node_group = BEAMS; FOAMV.outputs[0].default_value = 1; r.film_transparent = False; dn.default_value = M['drop']; ob['crawdad'].data.materials[0] = M['creature']
+    if mode[0] != 'A': reset(False); mode[0] = 'A'; S.view_settings.exposure = G['K']['ev']; sun.energy = SUN0; S.compositing_node_group = BEAMS; FOAMV.outputs[0].default_value = 1; r.film_transparent = False; dn.default_value = M['drop']; ob['crawdad'].data.materials[0] = M['creature']
 def world_b():
     if mode[0] != 'B':
         reset(True); mode[0] = 'B'; ob['shade'].hide_render = True; ob['island'].data.materials[0] = EARTH; ob['ledge'].data.materials[0] = ROCK; dn.default_value = DROP; light(-9.); r.image_settings.color_mode = 'RGBA'; hide(['boughs']); ob['drift'].data.materials[0] = M['stem']
@@ -53,17 +59,18 @@ def world_b():
 def size(o, a, tall=False):
     o.hide_render = a < .015
     if a >= .015: o.scale = (o['s']*a**(1.35 if tall else 1.),)*2+(o['s']*a,)
+LEAD = 1.15      # the solver needs this long to bring the pool over the log; the drops are already falling, so start it early
 def state(t):
-    fno = frame_no(t); sky = 1.
+    fno = frame_no(t); breathe(t)
     if t < 8:
-        world_a(); f = t-1.3; hide(['crawdad', 'trout', 'water up']); light(17, .5+.16*e(2, 7, t)); S.view_settings.exposure = .9; h = flood(max(f, 0)); foam(None); d = ob['drops']; d.hide_render = f < .15; fr = np.interp(f, FT_, FY_)
+        world_a(); f = t-1.3; hide(['crawdad', 'trout', 'water up']); light(17, .5+.16*e(2, 7, t)); S.view_settings.exposure = .9; h = flood(max(f+LEAD, 0) if f > 0 else 0); foam(100+int(t*24)); FOAMV.outputs[0].default_value = .5; d = ob['drops']; d.hide_render = f < .15; fr = np.interp(f+LEAD, FT_, FY_)-.15
         ix = lambda P: h[np.clip(((P[:, 1]-FL['gy'][0])/.03).astype(int), 0, h.shape[0]-1), np.clip(((P[:, 0]-FL['gx'][0])/.03).astype(int), 0, h.shape[1]-1)]
         if f >= .15: drops(int(f*24), lambda P: ((P[:, 1] > 10.6) & (P[:, 2] > 2.05-4.9*f*f)) | ((ix(P) > .008) & (P[:, 1] > fr) & (P[:, 1] <= 10.6)))
         ob['water up'].hide_render = False; return
     G['creatures']((t-61.2) if t > 40 else 9.)
-    if t < 15.9 or t >= 82.4:
+    if t < 15.9 or t >= 86.9:
         if mode[0] == 'A0': mode[0] = None
-        world_a(); hide([]); ob['water'].data = WM; S.view_settings.exposure = G['K']['ev']; light(-4.8); foam(fno); drops(fno); FOGV.outputs[0].default_value = (1-.75*e(14.6, 15.9, t)) if t < 20 else .25+.75*e(82.4, 84., t); return
+        world_a(); hide([]); ob['water'].data = WM; S.view_settings.exposure = G['K']['ev']; FOAMV.outputs[0].default_value = 1; light(-4.8); foam(fno); drops(fno); FOGV.outputs[0].default_value = (1-.75*e(14.6, 15.9, t)) if t < 20 else .25+.75*e(86.9, 88.6, t); return
     world_b(); ob['water'].data = WM; S.view_settings.exposure = G['K']['ev']; FOGV.outputs[0].default_value = .25*(1-e(16., 17.5, t)) if t < 40 else .25*e(81., 82.3, t)
     away = 1-e(16., 17.8, t) if t < 40 else e(80.2, 82., t)
     for o in FAR: size(o, away)
@@ -110,7 +117,7 @@ def state(t):
 def skyness(t): return 1-e(36.6, 38.2, t)*(1-e(45.2, 47., t))
 if __name__ == '__main__':
     if args and args[0] == '@': TT = [float(a) for a in args[1:]]
-    else: fps = int(args[0]); a, b = (float(args[1]), float(args[2])) if len(args) > 2 else (0., 99.); TT = [i/fps for i in range(math.ceil(a*fps), math.ceil(b*fps))]
+    else: fps = int(args[0]); a, b = (float(args[1]), float(args[2])) if len(args) > 2 else (0., 103.05); TT = [i/fps for i in range(math.ceil(a*fps), math.ceil(b*fps))]
     tp = OUTD+'/track.json'; T = json.load(open(tp)) if os.path.exists(tp) else {}
     for t in TT:
         n = round(t*24); p = f'{OUTD}/{n:05d}.png'
