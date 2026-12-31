@@ -56,6 +56,6 @@ if True:
         fx[:, 1:-1] = np.where(fx[:, 1:-1] > 0, fx[:, 1:-1]*k[:, :-1], fx[:, 1:-1]*k[:, 1:]); fy[1:-1] = np.where(fy[1:-1] > 0, fy[1:-1]*k[:-1], fy[1:-1]*k[1:])
         h = np.maximum(h-dt/DX*(np.diff(fx, axis=1)+np.diff(fy, axis=0))+dt*q*src, 0); lo = Y < 2.5; h[lo] = np.maximum(-bed[lo], 0)
 
-    np.savez('/home/claude/bts/flood.npz', t=[k[0] for k in keep], h=[k[1] for k in keep], vx=[k[2] for k in keep], vy=[k[3] for k in keep], bed=bed, gx=gx, gy=gy); print('flood', len(keep), time.time()-t0)
+    np.savez(__import__('where').CACHE+'/flood.npz', t=[k[0] for k in keep], h=[k[1] for k in keep], vx=[k[2] for k in keep], vy=[k[3] for k in keep], bed=bed, gx=gx, gy=gy); print('flood', len(keep), time.time()-t0)
     for k in keep[::40]:
         w=(k[1]>.006)&(Y<11.0)&(Y>5.9); print(round(k[0],1), 'front y', Y[w].min().round(2) if w.any() else None)

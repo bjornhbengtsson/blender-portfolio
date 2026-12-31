@@ -1,4 +1,7 @@
 renders/
+cache/
+pylibs/
 __pycache__/
 *.blend1
 *.blend2
+MORNING.md

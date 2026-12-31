@@ -1,7 +1,7 @@
 """River making-of, storyboard frames.   python board.py [numbers]   ->  raw/NN.png, track.json"""
 import sys, os, json, math, time
-sys.path.insert(0, '/home/claude/bts'); from load import load
-only = [int(a) for a in sys.argv[1:]]; BT = '/home/claude/bts'
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from load import load; import where
+only = [int(a) for a in sys.argv[1:]]; BT = where.CACHE
 HH = int(os.environ.get('H', 960)); SPP = int(os.environ.get('SPP', 24))
 G = load(HH); import bpy, numpy as np, cv2
 from mathutils import Vector, noise as mn
@@ -75,9 +75,11 @@ def grow(kinds, f):
 FL = np.load(BT+'/flood.npz')
 def flood(t):
     """the first water down the empty bed, from the film's own solver, t seconds after the pool spills"""
-    i = min(int(np.searchsorted(FL['t'], t)), len(FL['t'])-1); h = FL['h'][i].astype(float); bed = FL['bed']; gx, gy = FL['gx'], FL['gy']; wet = h > .006; d, near = edt(~wet, return_indices=True); lev = np.where(wet, bed+h, (bed+h)[tuple(near)]-.02*d); z = gaussian_filter(lev, .6); X, Y = np.meshgrid(gx, gy); f = cv2.INTER_LINEAR
-    ny, nx = X.shape; up = lambda a, m=cv2.INTER_CUBIC: cv2.resize(a.astype(np.float32), (2*nx-1, 2*ny-1), interpolation=m); X2, Y2 = np.meshgrid(np.linspace(gx[0], gx[-1], 2*nx-1), np.linspace(gy[0], gy[-1], 2*ny-1)); Z2 = up(z); W = up(wet.astype(float), f); Q = G['grid'](2*nx-1, 2*ny-1); ok = (W.ravel()[Q].min(1) > .30) & (np.ptp(Z2.ravel()[Q], axis=1) < .13); sp = np.hypot(FL['vx'][i], FL['vy'][i])
-    ob['water'].data = G['mesh']('flood', np.stack([X2, Y2, Z2], -1).reshape(-1, 3), Q[ok], mats=[M['water']], smooth=True, uv=dict(depth=up(np.maximum(h, 0), f).ravel(), speed=up(np.clip(sp/2.2, 0, 1), f).ravel())); return h
+    i = min(int(np.searchsorted(FL['t'], t)), len(FL['t'])-1); h = FL['h'][i].astype(float); bed = FL['bed']; gx, gy = FL['gx'], FL['gy']; wet = h > .006; d, near = edt(~wet, return_indices=True); w_ = np.clip(h, 0, .25)**1.5+1e-7*(h > 1e-4); wide = gaussian_filter(w_, 3.2)+1e-12; lev = gaussian_filter(w_*(bed+h), 3.2)/wide; tight = gaussian_filter(w_, 1.3)+1e-12; mix_ = np.clip((np.hypot(*np.gradient(lev))/.03-.25)/.5, 0, 1); z = gaussian_filter(np.where(tight > 1e-9, lev*(1-mix_*.5)+gaussian_filter(w_*(bed+h), 1.3)/tight*mix_*.5, lev), .8); near_wet = gaussian_filter(wet.astype(float), 1.2); into = np.clip(edt(wet)/9., 0, 1)**.7; low = np.minimum(z, gaussian_filter(np.minimum(bed, z), 1.2)+.012); z = gaussian_filter(low+(z-low)*into, .7);      # its front edge runs along the ground
+         # water lies flat and stones stand through it, instead of a film draped over each one
+    X, Y = np.meshgrid(gx, gy); f = cv2.INTER_LINEAR
+    ny, nx = X.shape; up = lambda a, m=cv2.INTER_CUBIC: cv2.resize(a.astype(np.float32), (2*nx-1, 2*ny-1), interpolation=m); X2, Y2 = np.meshgrid(np.linspace(gx[0], gx[-1], 2*nx-1), np.linspace(gy[0], gy[-1], 2*ny-1)); Z2 = up(z); W = up(near_wet, f); Q = G['grid'](2*nx-1, 2*ny-1); ok = (W.ravel()[Q].min(1) > .22) & (np.ptp(Z2.ravel()[Q], axis=1) < .10); sp = np.hypot(FL['vx'][i], FL['vy'][i])
+    ob['water'].data = G['mesh']('flood', np.stack([X2, Y2, Z2], -1).reshape(-1, 3), Q[ok], mats=[M['water']], smooth=True, uv=dict(depth=up(np.maximum(z-bed, 0), f).ravel(), speed=up(np.clip(sp/2.2, 0, 1), f).ravel())); return h
 def drops(f, keep=None, raw=False):
     d = np.load(f'{G["HERE"]}/drops/{f:04d}.npz'); P, V, F, Sz, I = d['P'], d['V'].astype(np.float32), d['F'].astype(np.float32), d['S'], d['I']
     if raw: q = (P, V, np.clip(Sz*1.1, .003, .008))

@@ -1,7 +1,8 @@
 """Lays the painting, the verse and the frame notes over raw/.  python words.py  ->  out/NN.jpg, all.jpg, index.html"""
 import json, os, sys, html, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import where
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
-B = os.path.dirname(os.path.abspath(__file__)); W, H = 1080, 1920; FT = os.environ.get('FONT', '/home/claude/blender-portfolio/projects/hinds-feet-on-high-places-behind-the-scenes/film/tools/titles/fonts/EBGaramond-Latin.ttf'); INK = (250, 243, 228); art = Image.open(os.environ.get('ART', '/mnt/user-data/uploads/6abee895-image.jpg')).convert('RGB'); T = json.load(open(B+'/track.json')); PH = 1738
+B = os.path.dirname(os.path.abspath(__file__)); W, H = 1080, 1920; FT = where.FONT; INK = (250, 243, 228); art = Image.open(where.ART).convert('RGB'); PH = 1738
 TITLE = ['There is a river whose streams', 'shall make glad the city of God,', 'The holy place of the tabernacle', 'of the Most High', 's:Psalm 46']; CREDIT = ['s:Painted by Bjorn Bengtsson  ·  bjornbengtsson.com', 's:Oil on canvas, 30 × 48 in, 2025']; V1, V2, V3 = ['There is a river'], ['whose streams shall make glad', 'the city of God,'], TITLE+['s:', 's:Bjorn Bengtsson  ·  bjornbengtsson.com']
 #     n: (second, beat, words, height, canvas 0-1, note, camera)
 A = {1: (1.5, 'The dry bed', None, .7, 0, 'Shade. The stream bed before any water: only stones.', 'Low, among the stones, looking up at the log. Still.'),
@@ -41,19 +42,21 @@ def hang(im, c):
     c = np.array(c)[:, :2]*(W, H); a0 = art; tall = np.linalg.norm(c[3]-c[0]); f = min(1, tall/art.height*1.5); a0 = art.resize((max(4, round(art.width*f)), max(4, round(art.height*f))), Image.LANCZOS); uv = ((0, 0), (a0.width, 0), (a0.width, a0.height), (0, a0.height)); M, b = [], []
     for (x, y), (u, v) in zip(c, uv): M += [[x, y, 1, 0, 0, 0, -u*x, -u*y], [0, 0, 0, x, y, 1, -v*x, -v*y]]; b += [u, v]
     k = np.linalg.solve(np.array(M, float), np.array(b, float)); m = Image.new('L', (2*W, 2*H)); ImageDraw.Draw(m).polygon([tuple(p*2) for p in c], fill=255); rim = Image.new('L', (W, H)); ImageDraw.Draw(rim).line([tuple(p) for p in np.r_[c, c[:1]]], fill=255, width=6, joint='curve'); im = Image.composite(Image.new('RGB', im.size, (246, 240, 226)), im, rim); return Image.composite(a0.transform(im.size, Image.PERSPECTIVE, k, Image.BICUBIC), im, m.resize((W, H), Image.LANCZOS))
-os.makedirs(B+'/out', exist_ok=True); cards = []; small = []
-for n, (t, beat, words, at, cv, note, camera) in A.items():
-    p = f'{B}/raw/{n:02d}.png'
-    if cv == 2: im = Image.new('RGB', (W, H), (9, 8, 7)); a = art.resize((640, round(640*art.height/art.width)), Image.LANCZOS); im.paste(a, ((W-640)//2, 412)); im = lettering(im, CREDIT, 1492/1920)
-    elif os.path.exists(p):
-        im = Image.open(p)
-        if im.mode == 'RGBA': bg = Image.new('RGBA', im.size, (5, 9, 15, 255)); im = Image.alpha_composite(bg, im)
-        im = im.convert('RGB').resize((W, H), Image.LANCZOS)
-    else: continue
-    if words: im = lettering(im, words, at, 52 if n in (3, 24, 25) else 60)
-    if cv == 1: im = hang(im, T[str(n)])
-    im.save(f'{B}/out/{n:02d}.jpg', quality=90); s = im.resize((360, 640), Image.LANCZOS); q = ImageDraw.Draw(s); q.rounded_rectangle((8, 8, 52, 40), 6, fill=(0, 0, 0)); q.text((30, 24), str(n), font=F(24), fill=(255, 255, 255), anchor='mm'); small.append(s); cards.append(f'<div><img src="{n:02d}.jpg" alt="Frame {n}"><p><b>{n}</b> &nbsp;{t:g} s &nbsp;{beat}</p><p>{html.escape(note)}</p><p class="c">Camera: {html.escape(camera)}</p></div>')
-def sheet(ims, cols, name): R = -(-len(ims)//cols); o = Image.new('RGB', (cols*364-4, R*644-4), (17, 17, 17)); [o.paste(s, (i % cols*364, i//cols*644)) for i, s in enumerate(ims)]; o.save(f'{B}/out/{name}.jpg', quality=88)
-sheet(small, 7, 'all'); len(small) == 25 and [sheet(small[:8], 4, 'part-1'), sheet(small[8:16], 4, 'part-2'), sheet(small[16:], 5, 'part-3')]
-open(B+'/out/index.html', 'w').write(f'<!doctype html><meta charset="utf-8"><title>Storyboard, {END} s</title><style>body{{background:#111;color:#ddd;font:15px system-ui,sans-serif;margin:24px}}img{{width:100%;display:block}}.g{{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:24px 16px}}b{{color:#fff;font-size:18px}}p{{margin:6px 0 0}}.c{{color:#999}}</style><h1>There Is a River, Behind the Scenes: storyboard, {END} s</h1><div class="g">'+'\n'.join(cards)+'</div>')
-print(len(cards), 'frames')
+if __name__ == '__main__':
+    T = json.load(open(where.CACHE+'/track.json'))
+    os.makedirs(where.FILM+'/storyboard', exist_ok=True); cards = []; small = []
+    for n, (t, beat, words, at, cv, note, camera) in A.items():
+        p = f'{where.CACHE}/raw/{n:02d}.png'
+        if cv == 2: im = Image.new('RGB', (W, H), (9, 8, 7)); a = art.resize((640, round(640*art.height/art.width)), Image.LANCZOS); im.paste(a, ((W-640)//2, 412)); im = lettering(im, CREDIT, 1492/1920)
+        elif os.path.exists(p):
+            im = Image.open(p)
+            if im.mode == 'RGBA': bg = Image.new('RGBA', im.size, (5, 9, 15, 255)); im = Image.alpha_composite(bg, im)
+            im = im.convert('RGB').resize((W, H), Image.LANCZOS)
+        else: continue
+        if words: im = lettering(im, words, at, 52 if n in (3, 24, 25) else 60)
+        if cv == 1: im = hang(im, T[str(n)])
+        im.save(f'{where.FILM}/storyboard/{n:02d}.jpg', quality=90); s = im.resize((360, 640), Image.LANCZOS); q = ImageDraw.Draw(s); q.rounded_rectangle((8, 8, 52, 40), 6, fill=(0, 0, 0)); q.text((30, 24), str(n), font=F(24), fill=(255, 255, 255), anchor='mm'); small.append(s); cards.append(f'<div><img src="{n:02d}.jpg" alt="Frame {n}"><p><b>{n}</b> &nbsp;{t:g} s &nbsp;{beat}</p><p>{html.escape(note)}</p><p class="c">Camera: {html.escape(camera)}</p></div>')
+    def sheet(ims, cols, name): R = -(-len(ims)//cols); o = Image.new('RGB', (cols*364-4, R*644-4), (17, 17, 17)); [o.paste(s, (i % cols*364, i//cols*644)) for i, s in enumerate(ims)]; o.save(f'{where.FILM}/storyboard/{name}.jpg', quality=88)
+    sheet(small, 7, 'all'); len(small) == 25 and [sheet(small[:8], 4, 'part-1'), sheet(small[8:16], 4, 'part-2'), sheet(small[16:], 5, 'part-3')]
+    open(where.FILM+'/storyboard/index.html', 'w').write(f'<!doctype html><meta charset="utf-8"><title>Storyboard, {END} s</title><style>body{{background:#111;color:#ddd;font:15px system-ui,sans-serif;margin:24px}}img{{width:100%;display:block}}.g{{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:24px 16px}}b{{color:#fff;font-size:18px}}p{{margin:6px 0 0}}.c{{color:#999}}</style><h1>There Is a River, Behind the Scenes: storyboard, {END} s</h1><div class="g">'+'\n'.join(cards)+'</div>')
+    print(len(cards), 'frames')

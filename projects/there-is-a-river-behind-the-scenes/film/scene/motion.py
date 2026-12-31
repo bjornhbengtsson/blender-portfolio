@@ -1,10 +1,11 @@
-"""The making-of, moving.   python motion.py FPS [t0 t1 | @ t t t]   ->  mo/NNNNN.png (named by 1/24 s), mo/track.json
+"""The making-of, moving.   Frames are named by their 24th of a second on its own clock, on which the painting's title does not wait.
 One clock for everything. Two worlds: the film's own (A) and the piece cut out of it (B). They change places only while the lens is at the painter's eye."""
 import sys, os
-args = sys.argv[1:]; sys.argv = ['board.py']; os.environ.setdefault('H', '512'); os.environ.setdefault('SPP', '4')
-exec(compile(open('/home/claude/bts/board.py').read().split("if __name__ == '__main__'")[0], 'board.py', 'exec'))
+args = sys.argv[1:] if __name__ == '__main__' else []; sys.argv = ['board.py']; os.environ.setdefault('H', '512'); os.environ.setdefault('SPP', '4')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); BOARD_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'board.py')
+exec(compile(open(BOARD_, encoding='utf-8').read().split("if __name__ == '__main__'")[0], 'board.py', 'exec'))
 from scipy.interpolate import PchipInterpolator as PC
-OUTD = BT+'/'+os.environ.get('OUT', 'mo'); os.makedirs(OUTD, exist_ok=True)
+OUTD = os.environ.get('OUT') or where.OUT; os.makedirs(OUTD, exist_ok=True)
 e = lambda a, b, t: float(np.clip((t-a)/(b-a), 0, 1)**2*(3-2*np.clip((t-a)/(b-a), 0, 1)))
 # ---- materials that can turn from one thing into another on a dial
 def dial(): return bpy.data.node_groups.new('dial', 'ShaderNodeTree')
@@ -41,8 +42,7 @@ CAM = dict(
 PATH = {k_: PC([q[0] for q in v], np.array([[*q[1], *q[2], q[3]] for q in v], float)) for k_, v in CAM.items()}
 def lens(t): v = PATH['one' if t < 8 else 'two'](t); look(v[:3], v[3:6], v[6]); return v
 FT_, FY_ = [0, 1.6, 3.2, 4.9, 6.5, 8.5, 9.5], [10.9, 10.15, 9.34, 7.93, 6.28, 3., .3]      # how far the first water really gets, seconds after it spills
-TAIL = os.environ.get('TAIL')      # a second stretch of the same still shot, blended over the first so the water never runs out
-def frame_no(t): return int(round(290+(t-98)*24)) if TAIL else int(round((100+(t-13.5)*24) if t < 27 else (t-38)*24 if t < 54.5 else 100+(t-54.5)*24 if t < 68 else (240+(t-70.8)*24 if t < 75 else (t-75)*24 if t < 86.9 else 22+(t-86.9)*24) if t >= 70.8 else 300+(t-68)*24)) % 432
+def frame_no(t): return int(round((100+(t-13.5)*24) if t < 27 else (t-38)*24 if t < 54.5 else 100+(t-54.5)*24 if t < 68 else (240+(t-70.8)*24 if t < 75 else (t-75)*24 if t < 86.9 else 22+(t-86.9)*24) if t >= 70.8 else 300+(t-68)*24)) % 432
 def breathe(t):      # ripples run and the plants sway: the film's own clock and wind (pose() in world.py)
     for v in G['TIMES']: v.outputs[0].default_value = 3+t
     x, y, se, sr = G['sp_'][:, 0], G['sp_'][:, 1], G['se_'], G['sr_']; gust = .5+.5*np.sin(t*1.25-x*.42+y*.20); am = G['sa_']*(.45+.55*gust)*1.25; wx = am*(.55*gust+.75*np.sin(t*4.2*(.8+.4*np.sin(sr)**2)+sr-x*.8)); wy = am*.5*np.sin(t*3.3+sr*1.7); cz, sz = np.cos(se[:, 2]), np.sin(se[:, 2])
@@ -51,27 +51,37 @@ def breathe(t):      # ripples run and the plants sway: the film's own clock and
 FAR = [o for q in ('fir', 'young') for o in K[q] if not o['in']]; SOFT = [q for q in PLANTS if q not in ('fir', 'young', 'boughs')]
 mode = [None]; BEAMS = S.compositing_node_group
 def world_a():
-    if mode[0] != 'A': reset(False); mode[0] = 'A'; S.view_settings.exposure = G['K']['ev']; sun.energy = SUN0; S.compositing_node_group = BEAMS; FOAMV.outputs[0].default_value = 1; r.film_transparent = False; dn.default_value = M['drop']; ob['crawdad'].data.materials[0] = M['creature']
+    if mode[0] != 'A':
+        for n_, m_ in WHOLE.items(): ob[n_].data = m_
+        reset(False); mode[0] = 'A'; S.view_settings.exposure = G['K']['ev']; sun.energy = SUN0; S.compositing_node_group = BEAMS; FOAMV.outputs[0].default_value = 1; r.film_transparent = False; dn.default_value = M['drop']; ob['crawdad'].data.materials[0] = M['creature']
 def world_b():
     if mode[0] != 'B':
         reset(True); mode[0] = 'B'; ob['shade'].hide_render = True; ob['island'].data.materials[0] = EARTH; ob['ledge'].data.materials[0] = ROCK; dn.default_value = DROP; light(-9.); r.image_settings.color_mode = 'RGBA'; hide(['boughs']); ob['drift'].data.materials[0] = M['stem']
         for o, m2, *_ in ST: o.data = m2
+import unfold; GARDEN = unfold.Garden(bpy); WHOLE = {o.name: o.data for q in SOFT for o in K[q]}
+def unfurl(o, a):
+    o.hide_render = a < .012
+    if a >= .012: o.data, z = GARDEN.stage(WHOLE[o.name], a); o.scale = (o['s']*z,)*3
 def size(o, a, tall=False):
     o.hide_render = a < .015
     if a >= .015: o.scale = (o['s']*a**(1.35 if tall else 1.),)*2+(o['s']*a,)
 LEAD = 1.15      # the solver needs this long to bring the pool over the log; the drops are already falling, so start it early
+LEVEL = []
+def level_river():      # the settled river with the flat surface of the first flood, for the shots with the lens just above it
+    if not LEVEL: flood(8.7); LEVEL.append(ob['water'].data)
+    return LEVEL[0]
 def state(t):
     fno = frame_no(t); breathe(t)
     if t < 8:
-        world_a(); f = t-1.3; hide(['crawdad', 'trout', 'water up']); light(17, .5+.16*e(2, 7, t)); S.view_settings.exposure = .9; h = flood(max(f+LEAD, 0) if f > 0 else 0); foam(100+int(t*24)); FOAMV.outputs[0].default_value = .5; d = ob['drops']; d.hide_render = f < .15; fr = np.interp(f+LEAD, FT_, FY_)-.15
+        world_a(); f = t-1.3; hide(['crawdad', 'trout', 'water up']); S.cycles.sample_clamp_direct = 1.5; light(17, .5+.16*e(2, 7, t)); S.view_settings.exposure = .9; h = flood(max(f+LEAD, 0) if f > 0 else 0); foam(100+int(t*24)); FOAMV.outputs[0].default_value = .5; d = ob['drops']; d.hide_render = f < .15; fr = np.interp(f+LEAD, FT_, FY_)-.15
         ix = lambda P: h[np.clip(((P[:, 1]-FL['gy'][0])/.03).astype(int), 0, h.shape[0]-1), np.clip(((P[:, 0]-FL['gx'][0])/.03).astype(int), 0, h.shape[1]-1)]
         if f >= .15: drops(int(f*24), lambda P: ((P[:, 1] > 10.6) & (P[:, 2] > 2.05-4.9*f*f)) | ((ix(P) > .008) & (P[:, 1] > fr) & (P[:, 1] <= 10.6)))
         ob['water up'].hide_render = False; return
-    G['creatures']((t-61.2) if t > 40 else 9.)
+    S.cycles.sample_clamp_direct = 0; G['creatures']((t-61.2) if t > 40 else 9.)
     if t < 15.9 or t >= 86.9:
         if mode[0] == 'A0': mode[0] = None
         world_a(); hide([]); ob['water'].data = WM; S.view_settings.exposure = G['K']['ev']; FOAMV.outputs[0].default_value = 1; light(-4.8); foam(fno); drops(fno); FOGV.outputs[0].default_value = (1-.75*e(14.6, 15.9, t)) if t < 20 else .25+.75*e(86.9, 88.6, t); return
-    world_b(); ob['water'].data = WM; S.view_settings.exposure = G['K']['ev']; FOGV.outputs[0].default_value = .25*(1-e(16., 17.5, t)) if t < 40 else .25*e(81., 82.3, t)
+    world_b(); ob['water'].data = level_river() if 45 < t < 60 else WM; S.view_settings.exposure = G['K']['ev']; FOGV.outputs[0].default_value = .25*(1-e(16., 17.5, t)) if t < 40 else .25*e(81., 82.3, t)
     away = 1-e(16., 17.8, t) if t < 40 else e(80.2, 82., t)
     for o in FAR: size(o, away)
     sink = e(24.6, 27.2, t); back = t >= 27.2
@@ -88,7 +98,9 @@ def state(t):
             elif q in ('fir', 'young', 'near fir'): s0 = 61.+max(y-18, 0)*.10+l*.8; a = e(s0, s0+1.9, t)
             elif q == 'rhodo': a = e(56.8+l*.8, 58.6+l*.9, t)
             else: s0 = 51.9+min(bank, 6)*.6+l*1.5+(1.1 if y > 11.6 else 0); a = e(s0, s0+2.2, t)
-            size(o, a, True)
+            if back and q in SOFT and q != 'near fir': unfurl(o, a)
+            else: size(o, a, True)
+    GARDEN.tidy()
     # -- stones, pebbles, log
     if back: stones_at(t)
     else:
@@ -103,23 +115,41 @@ def state(t):
     # -- water
     wz = -.5*e(24.6, 26., t) if not back else -.35*(1-e(45.2, 47., t)); wet = t < 26. or t > 45.2
     for n_ in ('water', 'water up', 'water cut', 'water face'): ob[n_].hide_render = not wet; ob[n_].location.z = wz
-    fo = 1-e(24.4, 25.2, t) if not back else e(48.2, 50.6, t); FOAMV.outputs[0].default_value = fo; foam(fno)
+    fo = 1-e(24.4, 25.2, t) if not back else e(48.2, 50.6, t)*(.66+.34*e(56., 62., t)); FOAMV.outputs[0].default_value = fo; foam(fno)
     d = ob['drops']; d.hide_render = 25.2 < t < 38.1
     if not d.hide_render:
         if t < 26: drops(fno); thin = fo
         elif t < 46.9:
             f = t-38.1; fr = np.interp(f, FT_, FY_); k_ = .12+.88*e(38.4, 41., t); drops(fno, None, raw=True); me = d.data; n = len(me.vertices); P = np.empty(n*3, np.float32); me.vertices.foreach_get('co', P); P = P.reshape(-1, 3); ra = np.empty(n, np.float32); me.attributes['rad'].data.foreach_get('value', ra); L_ = np.random.default_rng(5).random(n)
             ok = np.where(P[:, 1] > 10.5, (P[:, 2] > 2.05-4.9*f*f) & (L_ < k_), P[:, 1] > fr) & (P[:, 1] > .6); me.attributes['rad'].data.foreach_set('value', np.where(ok, ra, 0)*(1-e(45.4, 46.9, t))); me.update(); thin = None
-        else: drops(fno); thin = e(47.6, 50., t)
+        else: drops(fno); thin = e(47.6, 50., t)*(.8+.2*e(56., 62., t))
         if thin is not None and thin < 1:
             me = d.data; ra = np.empty(len(me.vertices), np.float32); me.attributes['rad'].data.foreach_get('value', ra); me.attributes['rad'].data.foreach_set('value', ra*max(thin, 0)); d.hide_render = thin < .02
     cw = ob['crawdad']; cw.data.materials[0] = CREAT; cw.hide_render = 25.6 < t < 64.; ob['trout'].hide_render = 25.6 < t < 64.
+def clear_lens(p):      # drops this close to the lens read as white paint on the stones, so they thin out
+    me = ob['drops'].data; n = len(me.vertices)
+    if ob['drops'].hide_render or not n: return
+    P = np.empty(n*3, np.float32); me.vertices.foreach_get('co', P); ra = np.empty(n, np.float32); me.attributes['rad'].data.foreach_get('value', ra); d = np.linalg.norm(P.reshape(-1, 3)-np.asarray(p, np.float32), axis=1); me.attributes['rad'].data.foreach_set('value', ra*np.clip((d-1.5)/1.3, 0, 1)**.7); me.update()
 def skyness(t): return 1-e(36.6, 38.2, t)*(1-e(45.2, 47., t))
-if __name__ == '__main__':
-    if args and args[0] == '@': TT = [float(a) for a in args[1:]]
-    else: fps = int(args[0]); a, b = (float(args[1]), float(args[2])) if len(args) > 2 else (0., 103.05); TT = [i/fps for i in range(math.ceil(a*fps), math.ceil(b*fps))]
-    tp = OUTD+'/track.json'; T = json.load(open(tp)) if os.path.exists(tp) else {}
-    for t in TT:
-        n = round(t*24); p = f'{OUTD}/{n:05d}.png'
-        if 8 <= t < 13.5 or os.path.exists(p): continue
-        t0 = time.time(); state(t); lens(t); t1 = time.time(); r.filepath = p[:-4]+'.part.png'; bpy.ops.render.render(write_still=True); os.replace(r.filepath, p); T[str(n)] = canvas(); json.dump(T, open(tp, 'w')); print('BOARD', t, round(t1-t0, 1), round(time.time()-t0, 1), flush=True)
+def graphics_card():
+    pf = bpy.context.preferences.addons['cycles'].preferences
+    for kind in ('OPTIX', 'CUDA', 'HIP', 'ONEAPI', 'METAL'):
+        try: pf.compute_device_type = kind
+        except TypeError: continue
+        pf.refresh_devices()
+        if any(d.type == kind for d in pf.devices):
+            for d in pf.devices: d.use = d.type == kind
+            S.cycles.device = 'GPU'; print('GPU', kind, [d.name for d in pf.devices if d.use], flush=True); return
+    print('NO GPU FOUND: stopping, this would take days on the processor', flush=True); os._exit(3)
+def frames():
+    """Every 24th of a second but the painting alone, which is laid on afterwards. Even ones first, so half way through there is a whole film to look at."""
+    n = [n for n in range(103*24) if not 192 <= n < 324]; return [i for i in n if i % 2 == 0]+[i for i in n if i % 2]
+def draw(numbers, most=10**6):
+    """Draws the missing ones among numbers, at most `most`. Returns how many are still missing."""
+    r.use_persistent_data = os.environ.get('RIVER_PERSIST', '1') == '1'; bpy.context.preferences.edit.use_global_undo = False; tp = OUTD+'/track.json'; T = json.load(open(tp)) if os.path.exists(tp) else {}
+    left = [n for n in numbers if not os.path.exists(f'{OUTD}/{n:05d}.png')]; done = 0
+    for n in left[:most]:
+        p = f'{OUTD}/{n:05d}.png'; t = n/24; t0 = time.time(); state(t); clear_lens(lens(t)[:3]) if t < 8 or t > 47 else lens(t); t1 = time.time(); r.filepath = p[:-4]+'.part.png'; bpy.ops.render.render(write_still=True); os.replace(r.filepath, p); T[str(n)] = canvas(); json.dump(T, open(tp+'.new', 'w')); os.replace(tp+'.new', tp); done += 1; dt = time.time()-t0; print(f'frame {n} {t1-t0:.1f} {dt:.1f} s | {len(left)-done} left, about {(len(left)-done)*dt/3600:.1f} h', flush=True)
+    return len(left)-done
+if __name__ == '__main__':      # python motion.py N N N, on the processor, for stills
+    draw([int(a) for a in args])

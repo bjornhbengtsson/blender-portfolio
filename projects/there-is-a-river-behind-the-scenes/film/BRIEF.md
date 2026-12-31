@@ -1,6 +1,6 @@
 # There Is a River, Behind the Scenes
 
-Status: storyboard approved 30 December 2026, no changes asked. Motion test made the same day, waiting for Bjorn. `scene/motion.py` draws it, `scene/assemble.py` lays the painting and words over it.
+Status: storyboard, movement, words and sound approved by Bjorn, 31 December 2026. Next: the final render, in `HANDOFF.md`.
 
 - **Asked for (Bjorn, 30 December 2026):** a behind the scenes of how the film was made, inspired by the Psalm 18 one in this repo
 - **Story:** A dry stream bed waits. The painting opens into its world, the world goes back to bare earth, and the river makes it glad again.
@@ -26,8 +26,7 @@ The frames, times, cameras and notes are in `storyboard/index.html`.
 - **The inspiration in Bjorn's own words.** Not written for him; asked 30 December 2026.
 - "Watch the painting come to life" is his line from the Psalm 18 one, reused as a proposal. No Hebrew, as he chose there.
 - The building of the world is an animation of the finished scene, not a recording of the work.
-- In the storyboard the young plants are only scaled down. In the film each must unfold (`grow.py` in the Psalm 18 one).
-- `scene/board.py` and `load.py` still point at the cloud folder. Fix before any handoff.
+- The shrubs, ferns and grass unfold leaf by leaf (`scene/unfold.py`). The firs still rise by growing in size.
 
 ## Changed by Bjorn
 
